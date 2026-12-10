@@ -1,0 +1,124 @@
+{
+ "run_id": "gen-20261210T175941Z-pedal-designer",
+ "branch": "gen-20261210T175941Z-pedal-designer",
+ "sequence": 1,
+ "protocol_versions": {
+  "core": "4.0",
+  "software-ci": "1.0",
+  "audio": "1.0",
+  "skills_commit": "43f439531341b8a2f1168d195572d4a8961d4dff"
+ },
+ "profiles": [
+  "software"
+ ],
+ "mode_flags": {
+  "audio": true,
+  "courseware": false,
+  "software.deploys": false
+ },
+ "rigour": "standard",
+ "environment_class": "stable",
+ "diagnostic": {
+  "subagents": "Agent tool present; capacity unverified",
+  "github": {
+   "target": "qualitycoding/pedal-designer",
+   "visibility": "public (api.github.com unauthenticated, 2026-12-10)",
+   "push": "ok: main pushed 0b58437, dry-run push of refs/heads/probe ok",
+   "default_branch": "main (read from api.github.com after first push)",
+   "gh_cli": "GH_TOKEN invalid; gh unauthenticated works for public reads",
+   "create_repository": "not available to this session",
+   "workflow_write": "unprobed at 0.1; probed in round 1 spike"
+  },
+  "sandbox": {
+   "exec": true,
+   "python": "3.13.18",
+   "gxx": "/usr/bin/g++",
+   "cmake": "/usr/bin/cmake",
+   "dotnet": "absent",
+   "nproc": 2
+  },
+  "hosts_2026-12-10": {
+   "api.github.com": 200,
+   "github.com(git)": "ok",
+   "raw.githubusercontent.com": 301,
+   "pypi.org": 200,
+   "registry.npmjs.org": 200,
+   "arxiv.org": 200,
+   "blocked_403": [
+    "www.nuget.org",
+    "api.nuget.org",
+    "dotnet.microsoft.com",
+    "builds.dotnet.microsoft.com",
+    "download.visualstudio.microsoft.com",
+    "sourceforge.net",
+    "ngspice.sourceforge.net",
+    "www.livespice.org",
+    "dafx26.mit.edu",
+    "www.steinberg.net",
+    "iplug2.github.io",
+    "kvraudio.com",
+    "www.reddit.com",
+    "cdn.jsdelivr.net"
+   ]
+  },
+  "environment_class_evidence": "Clones made in the previous turn (17:55 UTC) present in this turn; a setsid background sleep survived across tool calls (pid 602 seen in the next call); boot_id 01e73217-36ff-4bde-bf8a-cbd8d8dba13a; matches K-20261112T134530Z (Claude cloud stable). Caveat: the host stops background programs a few minutes after a reply ends, so no process is relied on across turns.",
+  "implementer_credentials": "none beyond push to the target repository; no registry or deposit tokens (no release in v1)"
+ },
+ "tier_map": {
+  "T1": "fable",
+  "T2": "opus",
+  "T3": "sonnet",
+  "T4": "haiku"
+ },
+ "tier_substitutions": [],
+ "phase": "0",
+ "subphase": "0.3",
+ "rounds": {
+  "research": 0,
+  "exploration": 0,
+  "proof_review": 0,
+  "cold_read": 0,
+  "premortem": 0,
+  "audit": 0
+ },
+ "completed": [
+  "0.1",
+  "0.2",
+  "0.3"
+ ],
+ "pending": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5"
+ ],
+ "not_applicable": [
+  "2A",
+  "2C",
+  "2D",
+  "0.3.3",
+  "0.3.4",
+  "0.3.5",
+  "R2b",
+  "1.5",
+  "3.11",
+  "plan/OPERATIONS.md"
+ ],
+ "artifacts": {},
+ "in_flight": null,
+ "lesson_store": {
+  "location": "https://github.com/qualitycoding/Lessons",
+  "commit_read": "e3ced53f4ee59ee91ee4e3a8f73b48461b2a46f2",
+  "readable": true
+ },
+ "knowledge_store": {
+  "location": "https://github.com/qualitycoding/knowledge",
+  "commit_read": "0c243bd1bade68f09209007b45ca3f9107d57602",
+  "readable": true
+ },
+ "lessons_loaded": [],
+ "lessons_recorded": [],
+ "knowledge_added": [],
+ "updated_at": "2026-12-10T18:05:00Z"
+}
