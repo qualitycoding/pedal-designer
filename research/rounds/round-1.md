@@ -28,7 +28,7 @@ Steps run: R0 (see research/PRIOR_KNOWLEDGE.md), R1 (research/QUESTIONS.md), R2 
 | 10 | AudioPlugSharp @4701cd9 | https://github.com/mikeoliphant/AudioPlugSharp | 2026-12-10 | corroborating | C-026 | MIT (LICENSE file) |
 | 11 | NAudio HEAD 2026-12-10 | https://github.com/naudio/NAudio | 2026-12-10 | used | C-025 | MIT (LICENSE file) |
 | 12 | actions/runner-images @1937559 README | https://github.com/actions/runner-images | 2026-12-10 | used | C-023 | MIT (repository LICENSE, not read; README facts only) |
-| 13 | git ls-remote tags of actions/checkout, setup-dotnet, setup-node, upload-artifact, cache, Tracktion/pluginval, iPlug2, vst3sdk, SpiceForge, LiveSPICE, AudioPlugSharp, chowdsp_wdf | https://github.com/ | 2026-12-10 | used | C-024 pins | n/a (tag metadata) |
+| 13 | git ls-remote tags of actions/checkout, setup-dotnet, setup-node, upload-artifact, cache, Tracktion/pluginval, iPlug2, vst3sdk, SpiceForge, LiveSPICE, AudioPlugSharp, chowdsp_wdf | https://github.com/actions/checkout (and the other repositories named) | 2026-12-10 | used | C-024 pins | n/a (tag metadata) |
 | 14 | Ubuntu 24.04 archive (apt-cache policy, packages dotnet-sdk-10.0, ngspice) | http://archive.ubuntu.com/ubuntu | 2026-12-10 | used | C-021 | Ubuntu archive terms; ngspice BSD-3-Clause per Debian copyright (not read: recorded as unknown in register) |
 | 15 | PyPI JSON for dotnet-sdk, dotnet, pythonnet, dotnetcore2 | https://pypi.org/pypi/ | 2026-12-10 | not relevant | no .NET 10 SDK on PyPI | n/a |
 | 16 | npm registry dotnet-sdk-10.0 | https://registry.npmjs.org/dotnet-sdk-10.0 | 2026-12-10 | not relevant | not found | n/a |

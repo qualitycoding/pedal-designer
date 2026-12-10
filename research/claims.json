@@ -587,9 +587,18 @@
     "locator": "LinearOversampler, Upsample and Downsample",
     "accessed": "2026-12-10",
     "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Circuit/Simulation/Simulation.cs",
+    "doi": "",
+    "title": "LiveSPICE Simulation.cs (Dillon Sharlet)",
+    "version": "b4403c1",
+    "locator": "lines 264-300 (input interpolation), 396 (output / Oversample)",
+    "accessed": "2026-12-10",
+    "tier": 1
    }
   ],
-  "confidence": "single-source",
+  "confidence": "corroborated",
   "evidence_class": "n/a",
   "contradicted_by": [],
   "informs": [
@@ -634,9 +643,18 @@
     "locator": "lines 1-60",
     "accessed": "2026-12-10",
     "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/DesignDocs/LessonsLearned.md",
+    "doi": "",
+    "title": "LessonsLearned.md",
+    "version": "73b0f3f",
+    "locator": "line 494 (--pot-at, --switch-at, --pot-ramp)",
+    "accessed": "2026-12-10",
+    "tier": 1
    }
   ],
-  "confidence": "single-source",
+  "confidence": "corroborated",
   "evidence_class": "n/a",
   "contradicted_by": [],
   "informs": [
@@ -657,9 +675,18 @@
     "locator": "Building, circuit.check, lines 386-401",
     "accessed": "2026-12-10",
     "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForgeServer/Documents/CircuitChecker.cs",
+    "doi": "",
+    "title": "CircuitChecker.cs",
+    "version": "73b0f3f",
+    "locator": "lines 69-90",
+    "accessed": "2026-12-10",
+    "tier": 1
    }
   ],
-  "confidence": "single-source",
+  "confidence": "corroborated",
   "evidence_class": "n/a",
   "contradicted_by": [],
   "informs": [
