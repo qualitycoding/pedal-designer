@@ -1,0 +1,4 @@
+numpy latest=2.5.5 requires_python= >=3.12
+pytest latest=9.2.0 requires_python= >=3.10
+playwright latest=1.65.3 requires_python= >=3.10
+installed numpy 2.5.5 pytest 9.2.0
