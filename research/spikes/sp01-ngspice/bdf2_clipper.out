@@ -1,0 +1,5 @@
+oversample  1x  fs=  48000  rms error vs ngspice =   -49.2 dB
+oversample  2x  fs=  96000  rms error vs ngspice =   -59.4 dB
+oversample  4x  fs= 192000  rms error vs ngspice =   -70.4 dB
+oversample  8x  fs= 384000  rms error vs ngspice =   -81.9 dB
+oversample 16x  fs= 768000  rms error vs ngspice =   -92.4 dB

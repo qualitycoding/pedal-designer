@@ -1,0 +1,16 @@
+* SP01b diode clipper with LiveSPICE-matched temperature (VT=25.35 mV)
+V1 in 0 SIN(0 1 1000)
+R1 in out 2.2k
+C1 out 0 10n
+D1 out 0 DLS
+D2 0 out DLS
+.model DLS D (IS=2.52n N=1.752)
+.options temp=21.02 tnom=21.02 method=trap reltol=1e-7 abstol=1e-14 vntol=1e-10 gmin=1e-15
+.tran 0.1u 5m 0 0.1u
+.control
+run
+linearize v(out)
+wrdata clipper_t_out.txt v(out)
+quit
+.endc
+.end

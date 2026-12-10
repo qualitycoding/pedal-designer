@@ -1,0 +1,836 @@
+[
+ {
+  "id": "C-001",
+  "claim": "SpiceForge is released under the MIT licence.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/LICENSE",
+    "doi": "",
+    "title": "SpiceForge LICENSE",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "LICENSE lines 1-3",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/README.md",
+    "doi": "",
+    "title": "SpiceForge README",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "section License",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-002",
+   "A-003"
+  ]
+ },
+ {
+  "id": "C-002",
+  "claim": "SpiceForge simulates LiveSPICE schematics in real time with pots and switches as runtime parameters that never trigger a re-solve.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/README.md",
+    "doi": "",
+    "title": "SpiceForge README",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "section What it adds",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/DynamicPots.cs",
+    "doi": "",
+    "title": "DynamicPots.cs",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "lines 55-84 (Set by name or group)",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/DesignDocs/CircuitBenchmarks.md",
+    "doi": "",
+    "title": "CircuitBenchmarks.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "Live column definition",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-002"
+  ]
+ },
+ {
+  "id": "C-003",
+  "claim": "SpiceForge runs on Windows and Linux: a .NET 10 server with a browser editor (SpiceForgeWebUI, TypeScript, no runtime npm dependencies) and audio through ASIO, JACK or ALSA.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/README.md",
+    "doi": "",
+    "title": "SpiceForge README",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "first paragraph and Building",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/CREDITS.md",
+    "doi": "",
+    "title": "CREDITS.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "NuGet packages; npm packages (build only)",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/tree/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/.github/workflows",
+    "doi": "",
+    "title": "SpiceForge workflows",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "build.yml runs-on matrix; dotnet-version 10.0.x",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-002",
+   "D-009"
+  ]
+ },
+ {
+  "id": "C-004",
+  "claim": "SpiceForge has no C++ code emitter: its Open issues list says the C++ emitter has not been started.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/DesignDocs/LessonsLearned.md",
+    "doi": "",
+    "title": "LessonsLearned.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "Open issues, 4th bullet",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/tree/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "doi": "",
+    "title": "SpiceForge source tree",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "no .cpp/.h emitter: grep of *.cs for C++ emission found none",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-003"
+  ]
+ },
+ {
+  "id": "C-005",
+  "claim": "SpiceForge's compiled engine builds one System.Linq.Expressions lambda per timestep (StepFunction) that reads live coefficients from runtime arrays; the tree is reachable (LastStepForTesting).",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/CompiledCircuit.cs",
+    "doi": "",
+    "title": "CompiledCircuit.cs",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "lines 11-75, 240-266",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-003"
+  ]
+ },
+ {
+  "id": "C-006",
+  "claim": "SpiceForge's DAW plug-in is a generic loader with a fixed pool of 16 pot and 8 switch host parameters named 'Pot 1' and so on, mapped to a schematic's controls in order.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/DesignDocs/LessonsLearned.md",
+    "doi": "",
+    "title": "LessonsLearned.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "The plugin on AudioPlugSharp 0.8, 3rd bullet",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForgePlugin/SpiceForgePlugin/SpiceForgeEditor.cs",
+    "doi": "",
+    "title": "SpiceForgeEditor.cs",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "lines 238-269, 333",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-003",
+   "A-008"
+  ]
+ },
+ {
+  "id": "C-007",
+  "claim": "LiveSPICE supports subcircuits: a Circuit is a Component, Port components are its external terminals, and SpiceForge sets pots and switches inside subcircuits by name or group.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Circuit/Components/Port.cs",
+    "doi": "",
+    "title": "Port.cs",
+    "version": "b4403c107a989813409424651eddfd400472f953",
+    "locator": "lines 5-33",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Circuit/Circuit.cs",
+    "doi": "",
+    "title": "Circuit.cs",
+    "version": "b4403c107a989813409424651eddfd400472f953",
+    "locator": "lines 10-36",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/CircuitLoader.cs",
+    "doi": "",
+    "title": "CircuitLoader.cs",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "lines 105-175",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/DesignDocs/UISpec.md",
+    "doi": "",
+    "title": "UISpec.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "Component library panel: subcircuit schematics",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-006"
+  ]
+ },
+ {
+  "id": "C-008",
+  "claim": "LiveSPICE's Quantity.Parse takes an SI prefix only as the last character after a digit or space, so RKM notation such as '4k7' is not read as 4700.",
+  "kind": "software",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Circuit/Utils/Quantity.cs",
+    "doi": "",
+    "title": "Quantity.cs",
+    "version": "b4403c107a989813409424651eddfd400472f953",
+    "locator": "lines 49-78",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-005"
+  ]
+ },
+ {
+  "id": "C-009",
+  "claim": "iPlug2 at commit 533d99d builds VST3 plug-ins on Linux (X11) with CMake and runs a Linux CI job; on Linux a VST3 editor needs the host's IRunLoop.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/iPlug2/iPlug2/blob/533d99def597952eb046becd70c86adc34090ff2/Documentation/cmake.md",
+    "doi": "",
+    "title": "iPlug2 cmake.md",
+    "version": "533d99def597952eb046becd70c86adc34090ff2",
+    "locator": "format table line 390; Linux notes lines 682-714",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/iPlug2/iPlug2/blob/533d99def597952eb046becd70c86adc34090ff2/Scripts/cmake/VST3.cmake",
+    "doi": "",
+    "title": "VST3.cmake",
+    "version": "533d99def597952eb046becd70c86adc34090ff2",
+    "locator": "lines 69-72, 200-208",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/iPlug2/iPlug2/blob/533d99def597952eb046becd70c86adc34090ff2/.github/workflows/cmake-ci.yml",
+    "doi": "",
+    "title": "cmake-ci.yml",
+    "version": "533d99def597952eb046becd70c86adc34090ff2",
+    "locator": "job linux-ninja lines 924-958",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-004",
+   "A-005"
+  ]
+ },
+ {
+  "id": "C-010",
+  "claim": "iPlug2 is licensed under a zlib-style licence, not MIT as the source document states; its bundled WDL, NanoVG and NanoSVG are zlib or zlib-like, RTAudio and RTMidi MIT.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/iPlug2/iPlug2/blob/533d99def597952eb046becd70c86adc34090ff2/LICENSE.txt",
+    "doi": "",
+    "title": "iPlug2 LICENSE.txt",
+    "version": "533d99def597952eb046becd70c86adc34090ff2",
+    "locator": "lines 1-30",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [
+   "Owner's research document, Gap 4 and roadmap item 4 (states iPlug2 is MIT)"
+  ],
+  "informs": [
+   "D-004",
+   "D-010",
+   "A-005"
+  ]
+ },
+ {
+  "id": "C-011",
+  "claim": "Steinberg's VST3 SDK at tag v3.8.1_build_84 (commit 3cdf9ca) is under the MIT licence.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/steinbergmedia/vst3sdk/blob/3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96/LICENSE.txt",
+    "doi": "",
+    "title": "vst3sdk LICENSE.txt",
+    "version": "v3.8.1_build_84",
+    "locator": "lines 1-5",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/qualitycoding/knowledge",
+    "doi": "",
+    "title": "K-20261104T005100Z-vst3-sdk-mit-sbom (JUCE 9.0.5 SPDX lists VST3 SDK 3.8.0 as MIT)",
+    "version": "3.8.0",
+    "locator": "knowledge item",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-004",
+   "D-010"
+  ]
+ },
+ {
+  "id": "C-012",
+  "claim": "ngspice 42 from Ubuntu 24.04 (package ngspice 42+ds-3build1) runs batch transient analyses with PWL sources and writes node voltages with wrdata.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/sp01-ngspice/ngspice.log",
+    "doi": "",
+    "title": "spike SP01",
+    "version": "ngspice-42",
+    "locator": "exit 0, 5033 rows",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "research/spikes/sp02-reference-pipeline/make_refs.out",
+    "doi": "",
+    "title": "spike SP02",
+    "version": "ngspice-42",
+    "locator": "both circuits rendered",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-010",
+   "T-011",
+   "D-011"
+  ]
+ },
+ {
+  "id": "C-013",
+  "claim": "An own-code BDF2+Newton model at 8x oversampling with LinearOversampler semantics agrees with the ngspice reference to -107 dB (memoryless diode clipper) and -117 dB (2nd-order RC lowpass) rms; at a different oversampling factor than the reference was built for, error rises to about -60 dB, so references are specific to the factor.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/sp02-reference-pipeline/errors.json",
+    "doi": "",
+    "title": "spike SP02 errors.json",
+    "version": "2026-12-10",
+    "locator": "clipper_F8, rc2_F8, F4, F16",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-010",
+   "T-011"
+  ]
+ },
+ {
+  "id": "C-014",
+  "claim": "At 48 kHz, BDF2 discretisation error on a diode clipper with a 10 nF capacitor falls about 11 dB per doubling of the step rate: -49 dB at 1x to -82 dB at 8x.",
+  "kind": "software",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "research/spikes/sp01-ngspice/bdf2_clipper.out",
+    "doi": "",
+    "title": "spike SP01b",
+    "version": "2026-12-10",
+    "locator": "table",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-010"
+  ]
+ },
+ {
+  "id": "C-015",
+  "claim": "LiveSPICE models a diode as IS*(exp(V/(n*VT))-1) with a linear extension above x=50 and a thermal voltage VT of 25.35 mV, so an ngspice reference needs TEMP=TNOM of about 21.02 degC and N, IS copied.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Circuit/Components/Diode.cs",
+    "doi": "",
+    "title": "Diode.cs",
+    "version": "b4403c107a989813409424651eddfd400472f953",
+    "locator": "lines 35-51",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Circuit/Component.cs",
+    "doi": "",
+    "title": "Component.cs",
+    "version": "b4403c107a989813409424651eddfd400472f953",
+    "locator": "line 64 (VT), lines 234-243 (LinExpm1)",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-010"
+  ]
+ },
+ {
+  "id": "C-016",
+  "claim": "LiveSPICE test schematics 'Floating Diode Clipper' and 'Passive 2ndOrder Lowpass RC' have the topologies V1-R1(100)-A, A-(antiparallel diodes IS=1p n=1)-B, B-R2(100)-GND with output V(A); and V1-R1(100)-n1, C1(10u) n1-GND, R2(100) n1-out, C2(10u) out-GND with output V(out).",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Tests/Circuits/Floating%20Diode%20Clipper.schx",
+    "doi": "",
+    "title": "Floating Diode Clipper.schx",
+    "version": "b4403c107a989813409424651eddfd400472f953",
+    "locator": "whole file, wires traced by hand",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Tests/Circuits/Passive%202ndOrder%20Lowpass%20RC.schx",
+    "doi": "",
+    "title": "Passive 2ndOrder Lowpass RC.schx",
+    "version": "b4403c107a989813409424651eddfd400472f953",
+    "locator": "whole file, wires traced by hand",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-010",
+   "T-011"
+  ]
+ },
+ {
+  "id": "C-017",
+  "claim": "SpiceForge's LinearOversampler interpolates the input linearly from the previous sample to the current one over F steps and outputs the mean of each sample's F steps.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/Oversampler.cs",
+    "doi": "",
+    "title": "Oversampler.cs",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "LinearOversampler, Upsample and Downsample",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-003",
+   "T-010"
+  ]
+ },
+ {
+  "id": "C-018",
+  "claim": "SpiceForge's live compiled engine took 1.18 us per output sample for the Fuzz Face and 17.5 us for the Big Muff at 48 kHz, 8x, on a Ryzen 7 5700X under Windows 10.",
+  "kind": "software",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/DesignDocs/CircuitBenchmarks.md",
+    "doi": "",
+    "title": "CircuitBenchmarks.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "Results table",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "A-016"
+  ]
+ },
+ {
+  "id": "C-019",
+  "claim": "SpiceForgeRenderer renders a WAV through a schematic from the command line, with --pot, --switch, --pot-at, --oversample and --resampling options.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForgeRenderer/Program.cs",
+    "doi": "",
+    "title": "SpiceForgeRenderer Program.cs",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "lines 1-60",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-011"
+  ]
+ },
+ {
+  "id": "C-020",
+  "claim": "The server's circuit.check op builds the circuit without solving it and reports duplicate names and unresolved types as errors, unconnected terminals and deprecated components as warnings.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/DesignDocs/WebSocketApi.md",
+    "doi": "",
+    "title": "WebSocketApi.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "Building, circuit.check, lines 386-401",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-007"
+  ]
+ },
+ {
+  "id": "C-021",
+  "claim": "The planning sandbox reaches the Ubuntu archive (dotnet-sdk-10.0 10.0.115 and ngspice installed), github.com over git, api.github.com, pypi.org and registry.npmjs.org, but not nuget.org, dotnet.microsoft.com, sourceforge.net, steinberg.net, iplug2.github.io or cdn.jsdelivr.net.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": ".checkpoints/state.json",
+    "doi": "",
+    "title": "0.1 diagnostic",
+    "version": "2026-12-10",
+    "locator": "diagnostic.hosts_2026-12-10",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "research/rounds/round-1.md",
+    "doi": "",
+    "title": "round 1 install log",
+    "version": "2026-12-10",
+    "locator": "Environment probes",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-009"
+  ]
+ },
+ {
+  "id": "C-022",
+  "claim": "In this session a dotnet build of a cloned third-party repository was refused by the permission classifier, so SpiceForge cannot be built or run in the planning sandbox; this session can push workflow files to the target repository.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/rounds/round-1.md",
+    "doi": "",
+    "title": "round 1 probes",
+    "version": "2026-12-10",
+    "locator": "Environment probes",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-009"
+  ]
+ },
+ {
+  "id": "C-023",
+  "claim": "GitHub-hosted runner labels ubuntu-24.04 and windows-2022 exist; windows-2025 carries Visual Studio 2026; iPlug2's own Windows CI uses windows-2022.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/actions/runner-images/blob/1937559d16e74ef8152d9c781d2ebafd2501d8b5/README.md",
+    "doi": "",
+    "title": "runner-images README",
+    "version": "1937559",
+    "locator": "lines 25-36",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/iPlug2/iPlug2/blob/533d99def597952eb046becd70c86adc34090ff2/.github/workflows/cmake-ci.yml",
+    "doi": "",
+    "title": "iPlug2 cmake-ci.yml",
+    "version": "533d99def597952eb046becd70c86adc34090ff2",
+    "locator": "runs-on windows-2022",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-012"
+  ]
+ },
+ {
+  "id": "C-024",
+  "claim": "Action tags exist at these commits: actions/checkout v7.0.1 3d3c42e5, actions/setup-dotnet v6.1.0 0f4a354d, actions/setup-node v7.2.0 8fccf151, actions/upload-artifact v7.0.2 cf430e03, actions/cache v6.1.0 55cc8345; Tracktion/pluginval v1.0.4 tag object c6dfeaea, commit ed19c2c1.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/actions/checkout",
+    "doi": "",
+    "title": "git ls-remote --tags of each repository",
+    "version": "2026-12-10",
+    "locator": "tag refs",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-012"
+  ]
+ },
+ {
+  "id": "C-025",
+  "claim": "NAudio (MIT) calls ASIO drivers through its own COM definitions and ships no Steinberg ASIO SDK code, so SpiceForge's ASIO support carries no GPLv3 obligation from the ASIO SDK.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/naudio/NAudio/blob/HEAD/LICENSE",
+    "doi": "",
+    "title": "NAudio LICENSE",
+    "version": "HEAD 2026-12-10",
+    "locator": "lines 1-3",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/naudio/NAudio/blob/HEAD/src/NAudio.Asio/README.md",
+    "doi": "",
+    "title": "NAudio.Asio README",
+    "version": "HEAD 2026-12-10",
+    "locator": "line 21",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/CREDITS.md",
+    "doi": "",
+    "title": "SpiceForge CREDITS.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "NAudio entry",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-010"
+  ]
+ },
+ {
+  "id": "C-026",
+  "claim": "The SpiceForge plug-in's editor depends on UILayout (MPL-2.0, file-level) and MonoGame (MS-PL); AudioPlugSharp is MIT.",
+  "kind": "software",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/CREDITS.md",
+    "doi": "",
+    "title": "CREDITS.md",
+    "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
+    "locator": "Submodules, NuGet packages",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/AudioPlugSharp/blob/4701cd9f0739723248f0da08be249e067dfd6b20/LICENSE",
+    "doi": "",
+    "title": "AudioPlugSharp LICENSE",
+    "version": "4701cd9",
+    "locator": "lines 1-3",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-010"
+  ]
+ },
+ {
+  "id": "C-027",
+  "claim": "pluginval v1.0.4 is the latest stable release; its CLI takes --strictness-level and --timeout-ms, always validates in process, and exit 0 alone does not prove coverage.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/qualitycoding/knowledge",
+    "doi": "",
+    "title": "K-20261007T160012Z-c-013, K-20261007T160014Z-c-014, K-20261104T005300Z (knowledge store)",
+    "version": "v1.0.4",
+    "locator": "knowledge items",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/Tracktion/pluginval",
+    "doi": "",
+    "title": "git ls-remote --tags",
+    "version": "v1.0.4",
+    "locator": "tag ref",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-020",
+   "D-012"
+  ]
+ }
+]

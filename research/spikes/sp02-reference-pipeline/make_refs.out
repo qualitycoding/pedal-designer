@@ -1,0 +1,6 @@
+clipper  F= 4: rms error vs ngspice  -58.12 dB
+clipper  F= 8: rms error vs ngspice -107.08 dB
+clipper  F=16: rms error vs ngspice  -64.13 dB
+rc2      F= 4: rms error vs ngspice  -62.06 dB
+rc2      F= 8: rms error vs ngspice -116.75 dB
+rc2      F=16: rms error vs ngspice  -68.05 dB
