@@ -2,7 +2,7 @@
 """Editor smoke tests through a real browser (A-008; lesson L-20261128T175500Z: page glue needs a test that runs the
 page script). They run in CI, where Playwright's Chromium is installed (plan/ENVIRONMENT.md). The server is started
 by `pd serve --port <port>`, which prints one line `URL: <url>` once it is listening (plan/DECISIONS.md, Interfaces);
-the page elements are found by the data-testid values the Interfaces table lists."""
+the page elements are found by the data-testid values listed in plan/DECISIONS.md, Interfaces, 'Editor test ids'."""
 import re, socket, subprocess, time
 import pytest
 from conftest import CIRCUITS, pd_command

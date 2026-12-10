@@ -14,10 +14,16 @@ FS = 48000
 SKIP_SAMPLES = 480  # the first 10 ms, before both engine and reference have settled from t = 0
 
 def pd_command():
+    """The pd command line from PD_CLI, with its executable resolved to an absolute path against the current PATH,
+    so tests that run pd with a restricted PATH (T-025) still start it."""
+    import shutil
     cmd = os.environ.get('PD_CLI')
     if not cmd:
         pytest.fail('PD_CLI is not set: it must name the pd command (plan/DECISIONS.md D-009)')
-    return shlex.split(cmd)
+    argv = shlex.split(cmd, posix=(os.name != 'nt'))
+    exe = shutil.which(argv[0])
+    assert exe, f'PD_CLI executable {argv[0]!r} not found on PATH'
+    return [exe] + argv[1:]
 
 class Result:
     def __init__(self, proc):

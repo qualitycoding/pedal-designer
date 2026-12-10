@@ -54,30 +54,38 @@ Every workflow step that pipes uses `shell: bash` with `set -euo pipefail` (skil
 
 ## Hosts the plan depends on (probe record, planning sandbox only)
 
-| Host | Planning sandbox 2026-12-10 | Used by | Fallback |
+| URL probed | Planning sandbox 2026-12-10 | Used by | Fallback |
 |---|---|---|---|
-| github.com (git) | reachable | clone upstream pins; push | none needed |
-| api.github.com | reachable unauthenticated (public repository) | reading check runs and annotations | read results in the Actions UI (owner) |
-| nuget.org | refused (403) | `dotnet restore` | restore in CI only (D-009) |
-| archive.ubuntu.com | reachable | dotnet-sdk-10.0, ngspice | CI runner apt |
-| pypi.org | reachable | numpy, pytest, playwright | none needed |
-| playwright browser CDN | not probed | UI smoke test | CI only (D-009) |
+| https://github.com/qualitycoding/pedal-designer (git ls-remote) | reachable | clone, push | none needed |
+| https://api.github.com/repos/qualitycoding/pedal-designer | 200 unauthenticated | check runs and annotations (D-016) | owner reads the Actions page at a gate |
+| https://api.nuget.org/v3/index.json | refused (403) | `dotnet restore` | restore in CI only (D-009) |
+| http://archive.ubuntu.com/ubuntu/ | reachable | dotnet-sdk-10.0, ngspice | CI runner apt |
+| https://pypi.org/simple/pytest/ | 200 | numpy, pytest, playwright | none needed |
+| https://playwright.azureedge.net/ | not probed | Chromium for T-060 to T-062 | CI only |
+| https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip | not probed (release download) | pluginval | CI only |
 
 ## Setup commands
 
 Planning sandbox (executed 2026-12-10, exit 0): `apt-get update && apt-get install -y dotnet-sdk-10.0 ngspice`; `python3 -m pip install --break-system-packages numpy==2.5.5 pytest==9.2.0` (see research/spikes/sp03-pins/pins.out).
 
-Implementer (S-000, Linux):
+Implementer (S-000, Linux). Required everywhere (each must exit 0):
 
 ```
-sudo apt-get update
-sudo apt-get install -y ngspice python3-venv
+git --version
+python3 --version
 python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r tests/requirements.txt
-dotnet --version   # must print 10.0.x
-cmake --version    # must be 3.20 or later
-g++ --version
+.venv/bin/python -m pip install -r tests/requirements.txt
 ```
 
-On Windows the same Python commands run under `bash` (Git Bash on the runner); `.venv/Scripts/activate` replaces `.venv/bin/activate`.
+Use `.venv/bin/python` explicitly in later commands (an `activate` does not persist between tool calls), with `PYTHONDONTWRITEBYTECODE=1`.
+
+Required for local builds only (a failure means the CI-only route of D-009 is used and is logged, not a halt):
+
+```
+sudo apt-get update && sudo apt-get install -y ngspice
+if ! dotnet --version | grep -q '^10\.'; then echo "dotnet 10 missing"; exit 1; fi
+if ! cmake --version | head -1 | grep -Eq 'version (3\.(2[0-9]|[3-9][0-9])|[4-9]\.)'; then echo "cmake >= 3.20 missing"; exit 1; fi
+if ! command -v g++; then echo "g++ missing"; exit 1; fi
+```
+
+On Windows the same commands run under `bash` (Git Bash), with `.venv/Scripts/python` in place of `.venv/bin/python`.

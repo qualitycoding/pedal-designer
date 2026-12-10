@@ -7,13 +7,13 @@ Turn SpiceForge (MIT) into Pedal Designer: a guitar-pedal circuit editor with li
 - Run id: `20261210T175941Z-pedal-designer`. Generation branch: `gen-20261210T175941Z-pedal-designer`. Implementation branch: `impl-20261210T175941Z-pedal-designer` (created in S-000).
 
 ## Reading order
-1. This file. 2. plan/PLAN.md. 3. plan/DECISIONS.md (interfaces, decision rules). 4. plan/GATES.md. 5. plan/ENVIRONMENT.md. 6. plan/TRACEABILITY.md. 7. plan/ASSUMPTIONS.md. 8. research/PRIOR_KNOWLEDGE.md (checklist of prevention rules). 9. plan/TEMPLATES.md (lesson and knowledge templates, tag facets).
+1. This file. 1a. plan/PROFILE.md (profiles, tier map T1 to T4 and the fallback when a tier model or fresh-context agent is unavailable: retry once after the reset, then a disclosed separated pass by the implementer, recorded in EXECUTION_LOG.md). 2. plan/PLAN.md. 3. plan/DECISIONS.md (interfaces, decision rules). 4. plan/GATES.md. 5. plan/ENVIRONMENT.md. 6. plan/TRACEABILITY.md. 7. plan/ASSUMPTIONS.md. 8. research/PRIOR_KNOWLEDGE.md (checklist of prevention rules). 9. plan/TEMPLATES.md (lesson and knowledge templates, tag facets).
 
 ## Environment setup
 Run the commands in plan/ENVIRONMENT.md "Setup commands". The app needs NuGet, so it builds in CI or on the owner's machine, not in a sandbox that cannot reach nuget.org (D-009).
 
 ## The frozen suite
-- Run: `PD_CLI="dotnet artifacts/pd/pd.dll" python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml`.
+- Run: `PYTHONDONTWRITEBYTECODE=1 PD_CLI="$(command -v dotnet) artifacts/pd/pd.dll" .venv/bin/python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml` (the tests also resolve the executable to an absolute path).
 - Verify the freeze first: `sha256sum -c tests/FROZEN_MANIFEST.sha256` (also step 3 of every CI job).
 - Some tests need environment variables: `RUNNER_CLASS` (T-030, T-031), `PLUGINVAL` and `IPLUG2_DIR` (T-024), `CXX` (T-021 to T-023), `LISTEN_BUNDLE` and `LISTEN_SOURCES` (T-070). CI sets them (S-002, S-004, S-009, S-LISTEN).
 - At planning time all 85 tests failed cleanly against `tests/stub/pd_stub.py`; `tests/oracle/pd_oracle.py` showed T-001 to T-003 and T-010/T-011 can pass.
@@ -30,7 +30,8 @@ G-002 (external actions: none planned), G-003 (store push), G-004 (shell fallbac
 - Every substitution of a planned tool, version pin, flag, timeout or config file goes into DEVIATIONS.md when it is made.
 - Execution log: `EXECUTION_LOG.md`, one row per step attempt: UTC time, step ID, attempt number, outcome (`pass`, `fail`, `blocked`), commit hash (of the commit before the row, never a placeholder), short note.
 - Write preconditions as `if ! <check>; then exit 1; fi`, never `check && echo ok`; never send a gate and the command it guards as parallel calls; checkpoint a step only after its Done-when is checked; before editing user-facing text, grep `tests/` for it.
-- Commit messages end with:
+- Write all prose, comments and documentation in British English (Oxford English Dictionary spelling: -ise, -our, -re), citing British sources for language rules.
+- Commit messages end with the attribution lines your environment supplies; if it supplies none, with:
   ```
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
   Claude-Session: https://claude.ai/code/session_015ToSKsX6fFc2g9DJrGpcPR
@@ -39,6 +40,15 @@ G-002 (external actions: none planned), G-003 (store push), G-004 (shell fallbac
 
 ## Lessons and knowledge during the run
 Lessons accumulate in `lessons/` and knowledge items in `knowledge/` on the implementation branch, using the templates in plan/TEMPLATES.md; check them with `python scripts/check_knowledge_schema.py` (exit 0 means valid). Lessons ultimately go to the lesson store (qualitycoding/Lessons) and knowledge items to the knowledge store (qualitycoding/knowledge), in S-KNOW after G-003. The source register is `knowledge/K-20261210T200000Z-source-register-pedal-designer.md`; any source checked during implementation is added to it (`python scripts/check_register.py` checks completeness).
+
+## Cited rules in one line each
+Lesson citations in plan steps are informational; the rule each carries is in research/PRIOR_KNOWLEDGE.md's checklist.
+- Severity (Global Rule 4): Critical = data loss or corruption, silently wrong results, unrecoverable state, a verification that reported success without running, or a security exposure; High = the implementer is blocked or forced to guess, a frozen test proves invalid, or a feature fails with no workaround; Medium = degraded behaviour with a documented workaround; Low = cosmetic or documentation-only. A finding matching several takes the highest.
+- ci-gate-must-be-able-to-fail: 3 every piping `run:` uses bash with pipefail; 7 a check command is shown once failing and once passing before it gates; 8 every test job asserts more than 0 tests ran; 10 report a CI result only with its head SHA; 11 every intake numeric target names the test that fails when it is missed.
+- frozen-test-integrity: 6 hash manifests need LF pinned in `.gitattributes` and the verifier runs on Windows too; 8 every Done-when test is owned by its step or a dependency.
+- plan-external-dependency-probe 6: sandbox facts are labelled and each dependent step has a fallback; the first environment step logs differences instead of halting when a fallback exists.
+- plan-record-integrity 5: a fix of your own mistake found by a review gets its lesson in the same commit.
+- Protocol 3.9: the CI matrix covers every supported platform or records a waiver (D-012). Protocol 2E.4: amendments are run by the planning agent (D-016).
 
 ## Rules restated verbatim from the planning protocol (core v4.0)
 

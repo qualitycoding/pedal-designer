@@ -7,7 +7,8 @@ Reading order: HANDOFF.md, then this file, then plan/DECISIONS.md (interfaces an
 Conventions used in every step:
 - `$PD` means the published `pd` command: on Linux `dotnet artifacts/pd/pd.dll`, on Windows `dotnet artifacts/pd/pd.dll` as well (framework-dependent publish, D-009). It is produced by `dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd`.
 - "The frozen suite" means `python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml` with `PD_CLI="$PD"`. A step's Done-when names the tests that must pass; other tests may still fail until their own step.
-- "CI green for T-x" means: on the head commit of `impl-<run_id>`, the workflow `ci.yml` (created in S-002) shows those tests passed in its JUnit report on both `ubuntu-24.04` and `windows-2022`, read through api.github.com (`/repos/qualitycoding/pedal-designer/commits/<sha>/check-runs` and the uploaded `junit-<os>` artifact) or the Actions page; the result is quoted with the head SHA (skill ci-gate-must-be-able-to-fail rule 10).
+- "CI green for T-x" means: on the head commit of `impl-20261210T175941Z-pedal-designer`, both `test (ubuntu-24.04)` and `test (windows-2022)` check runs have completed and each run's `passed` annotation lists every test id named (D-016), quoted in EXECUTION_LOG.md with the head SHA (skill ci-gate-must-be-able-to-fail rule 10). Tests owned by later steps may still fail (D-016 "Allowed red").
+- All Python commands run with `PYTHONDONTWRITEBYTECODE=1` so no bytecode lands in `tests/`.
 - Every commit message ends with the attribution lines in HANDOFF.md. Commit and push after every step (Rule 6), then `git ls-remote origin refs/heads/impl-<run_id>` must equal `git rev-parse HEAD`.
 
 ### S-000 Environment and access verification
@@ -17,13 +18,13 @@ Conventions used in every step:
 - Inputs: plan/ENVIRONMENT.md; HANDOFF.md
 - Actions:
   1. `git fetch origin gen-20261210T175941Z-pedal-designer && git checkout -b impl-20261210T175941Z-pedal-designer origin/gen-20261210T175941Z-pedal-designer` (the run id is `20261210T175941Z-pedal-designer`; the branch name is written out in full, so nothing is substituted).
-  2. Run the Linux setup commands in plan/ENVIRONMENT.md "Setup commands"; record each command's exit status.
-  3. Check access: `git push --dry-run origin HEAD:refs/heads/impl-20261210T175941Z-pedal-designer` exits 0; `curl -s -o /dev/null -w '%{http_code}' https://api.github.com/repos/qualitycoding/pedal-designer` prints 200; probe each host in plan/ENVIRONMENT.md "Hosts" with `curl -s -m 10 -o /dev/null -w '%{http_code}'` and write the results into EXECUTION_LOG.md, noting every difference from the planning record (lesson L-20261105T220500Z; skill plan-external-dependency-probe rule 6).
-  4. Verify the freeze: `sha256sum -c tests/FROZEN_MANIFEST.sha256` exits 0.
-  5. Create `EXECUTION_LOG.md` with the header `| UTC time | Step | Attempt | Outcome | Commit | Note |` and one row for this step, and `DEVIATIONS.md` with the header `# Deviations`.
+  2. Create `EXECUTION_LOG.md` with the header `| UTC time | Step | Attempt | Outcome | Commit | Note |` and `DEVIATIONS.md` with the header `# Deviations`.
+  3. Run the "Required everywhere" setup commands in plan/ENVIRONMENT.md; record each exit status in EXECUTION_LOG.md. Run the "Required for local builds" commands too and record the result; when one fails, the implementer uses the CI-only route (D-009) and logs it, which is not a halt.
+  4. Check access: `git push --dry-run origin HEAD:refs/heads/impl-20261210T175941Z-pedal-designer`, `git push --dry-run https://github.com/qualitycoding/Lessons HEAD:refs/heads/probe-dry-run` and the same for `https://github.com/qualitycoding/knowledge` each exit 0 (dry runs create nothing); probe each URL in plan/ENVIRONMENT.md "Hosts" with `curl -s -m 10 -o /dev/null -w '%{http_code}' <url>` and write the codes into EXECUTION_LOG.md with every difference from the planning record (lesson L-20261105T220500Z; skill plan-external-dependency-probe rule 6).
+  5. Verify the freeze: `sha256sum -c tests/FROZEN_MANIFEST.sha256` exits 0.
 - Outputs: EXECUTION_LOG.md, DEVIATIONS.md, branch impl-20261210T175941Z-pedal-designer on the remote
 - Evidence produced: none
-- Done when: steps 2 to 4 exit 0; EXECUTION_LOG.md exists with one row whose Outcome is `pass`; `git ls-remote origin refs/heads/impl-20261210T175941Z-pedal-designer` equals `git rev-parse HEAD`.
+- Done when: the commands of actions 3 (required everywhere), 4 and 5 exit 0; EXECUTION_LOG.md exists with one row whose Outcome is `pass`; `git ls-remote origin refs/heads/impl-20261210T175941Z-pedal-designer` equals `git rev-parse HEAD`.
 - Checkpoint: EXECUTION_LOG.md row for S-000
 - On failure: halt and write BLOCKED.md listing exactly what is missing; start no delivery step. A host difference with a recorded fallback is logged, not a halt.
 - Gate: none
@@ -38,19 +39,20 @@ Conventions used in every step:
 - Inputs: plan/DECISIONS.md D-002, D-010; plan/ENVIRONMENT.md pins
 - Actions:
   1. `git remote add upstream https://github.com/mikeoliphant/SpiceForge && git fetch upstream 73b0f3f04f512b176db4f7f6ab7d9587c00e26bd`
-  2. `git merge --allow-unrelated-histories --no-ff -m "Import SpiceForge 73b0f3f as the base (D-002)" FETCH_HEAD`. Resolve the one expected conflict (`README.md`, which both sides have) by keeping SpiceForge's README text below a new first section titled "Pedal Designer" that says: what this fork adds (RKM entry, pre-flight checks, blocks, per-design VST3 export), that it is based on SpiceForge by Mike Oliphant (MIT) and LiveSPICE by Dillon Sharlet (MIT), and the version-1 limitations (no macOS; op-amp-at-rail and BJT-saturation warnings not implemented; no binary releases).
+  2. `git merge --allow-unrelated-histories --no-ff -m "Import SpiceForge 73b0f3f as the base (D-002)" -m "<the two attribution lines from HANDOFF.md>" FETCH_HEAD`. Resolve the one expected conflict (`README.md`, which both sides have) by keeping SpiceForge's README text below a new first section titled "Pedal Designer" that says: what this fork adds (RKM entry, pre-flight checks, blocks, per-design VST3 export), that it is based on SpiceForge by Mike Oliphant (MIT) and LiveSPICE by Dillon Sharlet (MIT), and the version-1 limitations (no macOS; op-amp-at-rail and BJT-saturation warnings not implemented; no binary releases).
   3. `git submodule update --init --recursive` and record `git submodule status --recursive` in EXECUTION_LOG.md; the LiveSPICE commit must be `b4403c107a989813409424651eddfd400472f953` and ComputerAlgebra `20634f1c2465471133abb166a26b321e0003fe5b`.
   4. Create `docs/UPSTREAM_CHANGES.md` with the header `| File | Change | Reason (D-###) |`; every later edit of a file that came from upstream adds a row.
-  5. Add `.gitattributes` with `tests/** text eol=lf` and `tests/**/*.f64 binary` and `tests/**/*.schx text eol=lf` (skill frozen-test-integrity rule 6), then `git add --renormalize tests` and confirm `sha256sum -c tests/FROZEN_MANIFEST.sha256` still exits 0.
-  6. Change the editor window title and the About dialog to "Pedal Designer (based on SpiceForge)"; keep SpiceForge's LICENSE and CREDITS.md; append to CREDITS.md a section "Pedal Designer additions" listing iPlug2 (zlib-style), the VST3 SDK (MIT) and ngspice (BSD-3-Clause, test references only).
+  5. Append to the merged `.gitattributes` (create it if absent) `tests/** text eol=lf` and `tests/**/*.f64 binary` and `tests/**/*.schx text eol=lf` (skill frozen-test-integrity rule 6), then `git add --renormalize tests` and confirm `sha256sum -c tests/FROZEN_MANIFEST.sha256` still exits 0.
+  6. Remove upstream's workflows (`git rm .github/workflows/*.yml`; SpiceForge's build.yml uses `-latest` labels and its release.yml publishes releases, which this plan does not do), recording each in docs/UPSTREAM_CHANGES.md and DEVIATIONS.md; S-002 writes this repository's own workflow.
+  7. Find the window title and About text with `grep -rn "SpiceForge" SpiceForgeServer/About.cs SpiceForgeServer/EditorWindow.cs SpiceForgeWebUI/src --include=*.cs --include=*.ts --include=*.html`; change the user-visible title and About heading to "Pedal Designer (based on SpiceForge)", listing each edited file in docs/UPSTREAM_CHANGES.md; keep SpiceForge's LICENSE and CREDITS.md; append to CREDITS.md a section "Pedal Designer additions" listing iPlug2 (zlib-style), the VST3 SDK (MIT) and ngspice (BSD-3-Clause, test references only).
 - Outputs: merged tree; docs/UPSTREAM_CHANGES.md; .gitattributes; README.md; CREDITS.md
 - Evidence produced: none
-- Done when: `git log --oneline | grep -c "Import SpiceForge 73b0f3f"` prints 1; `git submodule status --recursive` shows the two pinned commits; `sha256sum -c tests/FROZEN_MANIFEST.sha256` exits 0; `test -s docs/UPSTREAM_CHANGES.md`.
+- Done when: `test "$(git log --oneline | grep -c 'Import SpiceForge 73b0f3f')" = 1`; `git submodule status --recursive` shows the two pinned commits; `sha256sum -c tests/FROZEN_MANIFEST.sha256` exits 0; `test -s docs/UPSTREAM_CHANGES.md`; `test -z "$(ls .github/workflows 2>/dev/null)"`.
 - Checkpoint: EXECUTION_LOG.md row; commit pushed
 - On failure: if the fetch of the pinned commit fails, retry 3 times with 10 s back-off, then halt with BLOCKED.md. Never substitute a different commit.
 - Gate: none
 - Relevant decisions/claims: D-002, D-010, C-001, C-003
-- Lessons applied: L-20261028T210000Z (CRLF in hash manifests, via skill frozen-test-integrity)
+- Lessons applied: skill frozen-test-integrity rule 6 (CRLF in hash manifests)
 - Exclusive resources: none
 
 ### S-002 CI workflow
@@ -59,29 +61,30 @@ Conventions used in every step:
 - Depends on: S-001
 - Inputs: plan/ENVIRONMENT.md (runner labels, action pins); plan/DECISIONS.md D-009, D-012
 - Actions:
-  1. Write `.github/workflows/ci.yml` with one job `test` (name `test (${{ matrix.os }})`), `strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, windows-2022]}}`, `runs-on: ${{ matrix.os }}`, `defaults: {run: {shell: bash}}`, `env: {RUNNER_CLASS: ${{ matrix.os }}}`, triggered on `push` and `pull_request`, with a `concurrency` group `ci-${{ github.ref }}`. Steps, each `run:` starting with `set -euo pipefail`:
+  1. Write `.github/workflows/ci.yml` with one job `test` (name `test (${{ matrix.os }})`), `strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, windows-2022]}}`, `runs-on: ${{ matrix.os }}`, `defaults: {run: {shell: bash}}`, `env: {RUNNER_CLASS: ${{ matrix.os }}, PYTHONDONTWRITEBYTECODE: 1}`, `permissions: {contents: read, checks: write}`, triggered on `push` and `pull_request`, with a `concurrency` group `ci-${{ github.ref }}`. Steps, each `run:` starting with `set -euo pipefail`:
      1. `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` with `submodules: recursive`;
      2. `actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73` with `dotnet-version: 10.0.x`; `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` with `node-version: 22`; `actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97` with `python-version: '3.12'`;
      3. `sha256sum -c tests/FROZEN_MANIFEST.sha256`;
-     4. Linux only: `sudo apt-get update && sudo apt-get install -y ngspice xvfb` plus the iPlug2 Linux packages listed in iPlug2's Documentation/cmake.md at commit 533d99d (copy the exact package list into the workflow in S-004);
+     4. Linux only: `sudo apt-get update && sudo apt-get install -y ngspice xvfb ninja-build` plus the iPlug2 Linux packages listed in iPlug2's Documentation/cmake.md at commit 533d99d (copy the exact package list into the workflow in S-004);
      5. `cd SpiceForgeWebUI && npm ci && npm run build`;
-     6. `dotnet build SpiceForge.slnx -c Release` and `dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd` (the project exists from S-003; until then this step fails, which is expected);
+     6. `dotnet build SpiceForge.slnx -c Release`; then `if [ -d PedalDesigner.Cli ]; then dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd; fi` (the project exists from S-003; before it, the pytest step reports every pd-based test as failed, which is allowed red);
      7. `python -m pip install -r tests/requirements.txt` and `python -m playwright install --with-deps chromium` (Linux) or `python -m playwright install chromium` (Windows);
-     8. iPlug2 cache (from S-004 on): `actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` keyed `iplug2-533d99d-vst3-v3.8.1_build_84-${{ matrix.os }}` over `~/.cache/pedal-designer`, then `tools/ci/fetch_iplug2.sh` (written in S-004) which prints `IPLUG2_DIR=<path>` to `$GITHUB_ENV`;
-     9. pluginval: download `https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_<Linux|Windows>.zip`, check its SHA-256 against plan/ENVIRONMENT.md with `sha256sum -c`, unzip, and set `PLUGINVAL` to `tools/ci/pluginval.sh` (Linux; wraps `xvfb-run -a <pluginval> "$@"`) or the unzipped `pluginval.exe` (Windows);
-     10. `PD_CLI="dotnet artifacts/pd/pd.dll" python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml` (the job fails when any frozen test fails);
+     8. iPlug2 cache (added in S-004): `actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` keyed `iplug2-533d99d-vst3-v3.8.1_build_84-${{ matrix.os }}` over `~/.cache/pedal-designer`, then `tools/ci/fetch_iplug2.sh` (written in S-004) which prints `IPLUG2_DIR=<path>` to `$GITHUB_ENV`;
+     9. pluginval (added in S-004): download `https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_<Linux|Windows>.zip` into `$RUNNER_TEMP/pluginval`, check its SHA-256 against plan/ENVIRONMENT.md with `sha256sum -c`, unzip, locate the binary with `find "$RUNNER_TEMP/pluginval" -type f \( -name pluginval -o -name pluginval.exe \)` (exactly one hit, else fail), `chmod +x` it, and write to `$GITHUB_ENV`: on Linux `PLUGINVAL_BIN=<that path>` and `PLUGINVAL=$PWD/tools/ci/pluginval.sh`; on Windows `PLUGINVAL=$(cygpath -m <that path>)`;
+     10. `if: always()` step: `PD_CLI="$(command -v dotnet) artifacts/pd/pd.dll" python -m pytest tests tests_extra -p no:cacheprovider --junitxml=artifacts/junit.xml` (`tests_extra` once it exists; the step fails when any test fails);
      11. `if: always()` step `python scripts/assert_tests_ran.py artifacts/junit.xml` (written in this step): exits 1 when the file is missing or reports zero tests (skill ci-gate-must-be-able-to-fail rule 8);
-     12. `if: always()` `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` uploading `artifacts/junit.xml` as `junit-${{ matrix.os }}` with `if-no-files-found: error`.
-  2. Write `scripts/assert_tests_ran.py` (parses the JUnit XML; prints the counts; exits 1 if `tests == 0` or the file is absent) and show it fails on an empty JUnit file and passes on one with a test case, committing both outputs to `docs/ci/assert_tests_ran_check.txt` (rule 7).
+     12. `if: always()` step `python scripts/junit_annotations.py artifacts/junit.xml` (written in this step): prints `::notice title=passed::` and `::notice title=failed::` lines listing test ids, with `${{ github.sha }}` (D-016);
+     13. `if: always()` `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` uploading `artifacts/junit.xml` as `junit-${{ matrix.os }}` with `if-no-files-found: error`.
+  2. Write `scripts/assert_tests_ran.py` (parses the JUnit XML; prints the counts; exits 1 if `tests == 0` or the file is absent) and `scripts/junit_annotations.py`; show `assert_tests_ran.py` fails on an empty JUnit file and passes on one with a test case, committing both outputs to `docs/ci/assert_tests_ran_check.txt` (rule 7).
   3. Run `python -m pytest tests/test_ci_hygiene.py` locally.
-- Outputs: .github/workflows/ci.yml; scripts/assert_tests_ran.py; docs/ci/assert_tests_ran_check.txt
+- Outputs: .github/workflows/ci.yml; scripts/assert_tests_ran.py; scripts/junit_annotations.py; docs/ci/assert_tests_ran_check.txt
 - Evidence produced: T-080, T-081, T-082
-- Done when: T-080, T-081, T-082 pass locally; docs/ci/assert_tests_ran_check.txt shows one non-zero and one zero exit; the workflow has run on the pushed head SHA (it is expected to be red at this point for tests owned by later steps; the step checks only that the run exists and that its JUnit artifact holds more than 0 tests).
+- Done when: T-080, T-081, T-082 pass locally; docs/ci/assert_tests_ran_check.txt shows one non-zero and one zero exit; both check runs exist for the pushed head SHA and each has a `passed` or `failed` annotation listing 85 test ids in total (most failing: allowed red, D-016).
 - Checkpoint: EXECUTION_LOG.md row with the CI run URL and head SHA
 - On failure: a workflow syntax error is fixed and re-pushed; `dotnet restore` failing follows the D-009 decision rule.
 - Gate: none
 - Relevant decisions/claims: D-009, D-012, C-023, C-024, C-027
-- Lessons applied: L-20261029T000000Z (via skill ci-gate-must-be-able-to-fail), L-20261028T215000Z-vst3-validator-not-in-local-suite, L-20261203T101900Z-popen-breaks-the-windows-build
+- Lessons applied: skill ci-gate-must-be-able-to-fail (rules 3, 7, 8, 10), L-20261028T215000Z-vst3-validator-not-in-local-suite, L-20261203T101900Z-popen-breaks-the-windows-build
 - Exclusive resources: none
 
 ### S-003 The `pd` command: render, controls, serve, server-op
@@ -95,7 +98,8 @@ Conventions used in every step:
   3. `render`: reuse SpiceForgeRenderer's logic (move its argument handling into `PedalDesigner.Core.Render` and call it from both the renderer and `pd`), reading and writing raw little-endian float64 at 48 kHz, LinearOversampler, 8x unless `--oversample`, iteration cap 8, no pot ramp.
   4. `controls`: list pots and switches as SchematicProcessor does (names are qualified from S-006 on).
   5. `server-op`: construct the server's op table (`Api`) without the WebSocket host and call one op; `serve`: start SpiceForgeServer with `--open none --audio None --port <p>` and print `URL: <url>` once listening.
-  6. Reject subcircuit nesting deeper than 64 levels before building (T-042).
+  6. In the one schematic loader shared by every subcommand, run a pre-pass with `XmlReader` (DTDs prohibited, no resolver) that counts the nesting depth of `Component` elements whose `_Type` starts with `Circuit.Circuit,` and refuses depth above 64 with exit 4 before any deserialisation (T-042).
+  7. `dotnet publish` must place the built editor (SpiceForgeWebUI's build output) in `artifacts/pd/wwwroot`, where the server looks by default (ServerOptions `--webRoot`); add a `Content` include to PedalDesigner.Cli.csproj.
 - Outputs: PedalDesigner.Core/, PedalDesigner.Cli/, SpiceForge.slnx, docs/UPSTREAM_CHANGES.md rows
 - Evidence produced: T-006, T-010, T-011
 - Done when: CI green for T-006, T-010, T-011 on both runners (T-042 and T-043 also call `preflight`, so they are owned by S-007 and S-008).
@@ -114,7 +118,9 @@ Conventions used in every step:
 - Actions:
   1. Write `tools/ci/fetch_iplug2.sh`: clone iPlug2 into `~/.cache/pedal-designer/iPlug2-533d99d` with `git clone https://github.com/iPlug2/iPlug2 <dir> && git -C <dir> checkout 533d99def597952eb046becd70c86adc34090ff2` if absent, then `cd <dir>/Dependencies/IPlug && ./download-vst3-sdk.sh v3.8.1_build_84`; verify `git -C <dir>/Dependencies/IPlug/VST3_SDK rev-parse HEAD` prints `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96`; print `IPLUG2_DIR=<dir>`.
   2. Write `tools/ci/pluginval.sh` (`exec xvfb-run -a "$PLUGINVAL_BIN" "$@"`).
-  3. Write the template `PedalDesigner.Export/Template/` as a minimal iPlug2 effect (one pot parameter passing audio through gain), with IGraphics and a knob, and a CI job step that configures and builds its VST3 target with CMake (Ninja on Linux; the iPlug2 `windows-vs2022` preset on Windows), then asserts the bundle and its binary exist (`x86_64-linux/<Name>.so` or `x86_64-win/<Name>.vst3`) and runs pluginval at strictness 5.
+  3. Write the template `PedalDesigner.Export/Template/` as a minimal iPlug2 effect named `PdTemplate` (one pot parameter passing audio through gain), with IGraphics and a knob, and a CI job step that configures and builds its VST3 target with CMake: on Linux `-G Ninja`; on Windows the generator `"Visual Studio 17 2022" -A x64` (run `cmake --list-presets` in iPlug2's folder and log it; use its `windows-vs2022` preset only if listed). Then assert the bundle and its binary exist (`PdTemplate.vst3/Contents/x86_64-linux/PdTemplate.so` or `PdTemplate.vst3/Contents/x86_64-win/PdTemplate.vst3`) and run `"$PLUGINVAL" --strictness-level 5 --timeout-ms 120000 --validate <bundle>`.
+  3a. In fetch_iplug2.sh, on Windows convert the directory with `cygpath -m` before writing `IPLUG2_DIR` to `$GITHUB_ENV`; give both scripts mode 100755 (`git update-index --chmod=+x`).
+  3b. Add ci.yml steps 8 and 9 (S-002 text).
   4. Copy the exact Linux package list from iPlug2's Documentation/cmake.md at 533d99d into ci.yml step 4.
 - Outputs: tools/ci/fetch_iplug2.sh, tools/ci/pluginval.sh, PedalDesigner.Export/Template/, ci.yml additions
 - Evidence produced: none (spike; the frozen T-024 runs in S-010)
@@ -158,7 +164,7 @@ Conventions used in every step:
 - Evidence produced: T-004, T-005
 - Done when: CI green for T-004, T-005, and T-006, T-010, T-011 still green.
 - Checkpoint: EXECUTION_LOG.md row
-- On failure: if SpiceForge's own validation checks (`dotnet run -c Release --project SpiceForge.Validate -- dynamic`) regress, fix before continuing.
+- On failure: if SpiceForge's own validation check regresses, fix before continuing. That check runs as a Linux-only ci.yml step added in this step: `dotnet run -c Release --project SpiceForge.Validate -- dynamic` (its exit status fails the job).
 - Gate: none
 - Relevant decisions/claims: D-006, C-007, C-028
 - Lessons applied: L-20261210T194700Z-control-matching-rules-not-traced
@@ -203,18 +209,19 @@ Conventions used in every step:
 ### S-009 C++ emitter and runtime
 - Tier: T1
 - Profile: software
-- Depends on: S-006
+- Depends on: S-004, S-006
 - Inputs: plan/DECISIONS.md D-003, D-008; SpiceForge CompiledCircuit.cs, CircuitInterpreter.cs, LinearPortReduction.cs, ExpressionEvaluator.cs, Oversampler.cs, SchematicProcessor.cs
 - Actions:
   1. List, for every live array the step lambda reads, the routine that writes it at run time (lesson L-20261210T194600Z) in `docs/export/ENGINE_INVENTORY.md`.
   2. Implement `CppEmitter` (ExpressionVisitor) for the node and call inventory in D-003, refusing anything else with exit 4; emit `Engine.hpp/.cpp` for both lambdas and the array data; format every number through one function that writes a round-trippable literal (`R` format, `std::numeric_limits` for infinities; lesson L-20261009T120007Z).
   3. Port `SolveLinearStep`, `LinearPortReduction.Update` and helpers, the step driver, `LinearOversampler` and the control layer to `pd_runtime.hpp`; each ported routine carries a comment naming its C# source file and line range at 73b0f3f.
-  4. Write `harness/pd_engine_render.cpp` (Interfaces), the manifest, NOTICE.txt and `Plugin.hpp` with `constexpr int kNumParams = n;`.
+  4. The project writer copies `PedalDesigner.Export/Template/` (embedded as resources of PedalDesigner.Export) into `--out` and fills in: `Plugin.hpp` with `constexpr int kNumParams = n;`, `Plugin.cpp` declaring each parameter with its name as a JSON-escaped C++ literal, `config.h`, `CMakeLists.txt`, `NOTICE.txt`, `export.json`, `harness/pd_engine_render.cpp` and `harness/pd_engine_bench.cpp` (Interfaces). S-010 adds the editor layout and the build command; it does not change which files exist.
+  4a. Write `tools/ci/msvc_env.sh`: find Visual Studio with `"/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath`, run `cmd //c "call \"<path>\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul && set"`, write `INCLUDE`, `LIB` and `LIBPATH` to `$GITHUB_ENV`, and the PATH entries that contain `Microsoft Visual Studio` or `Windows Kits` to `$GITHUB_PATH` (PATH itself is never overwritten); add a Windows-only ci.yml step before pytest that runs it and writes `CXX=cl` to `$GITHUB_ENV`; Linux sets `CXX=g++`.
   5. Validate `--name` and `--out` as D-008 states before writing anything.
   6. Expose `pd export emit` and server op `export.emit`.
-- Outputs: PedalDesigner.Export/ (emitter, runtime, templates); docs/export/ENGINE_INVENTORY.md
+- Outputs: PedalDesigner.Export/ (emitter, runtime, templates); docs/export/ENGINE_INVENTORY.md; tools/ci/msvc_env.sh; ci.yml step
 - Evidence produced: T-020, T-021, T-022, T-023, T-026, T-027, T-028, T-053
-- Done when: CI green for T-020, T-021, T-022, T-023, T-026, T-027, T-028, T-053 on both runners. On Linux the tests compile with `CXX=g++`. On Windows the job first runs `tools/ci/msvc_env.sh` (written in this step), which calls `vcvars64.bat` of the Visual Studio 2022 installation found by `vswhere.exe -latest -property installationPath` through `cmd //c` and appends the resulting INCLUDE, LIB and PATH to `$GITHUB_ENV`, and then sets `CXX=cl` (knowledge item K-20261009T092107Z: cl.exe needs the vcvars environment).
+- Done when: CI green for T-020, T-021, T-022, T-023, T-026, T-027, T-028, T-053 on both runners. On Linux the tests compile with `CXX=g++`. On Windows the job runs `tools/ci/msvc_env.sh` first and sets `CXX=cl` (action 4a; knowledge item K-20261009T092107Z: cl.exe needs the vcvars environment).
 - Checkpoint: EXECUTION_LOG.md row
 - On failure: T-022 misses: decision rule in plan/DECISIONS.md. An untranslatable node: decision rule (add a translation plus a non-frozen unit test).
 - Gate: G-005 only through the decision rule
@@ -248,7 +255,8 @@ Conventions used in every step:
 - Depends on: S-009
 - Inputs: tests/test_perf.py; plan/DECISIONS.md Interfaces (`bench`)
 - Actions:
-  1. Implement `pd bench` for the C# engine (SchematicProcessor at 128-sample blocks, Stopwatch around each block, `--pot-sweep` moving every pot with a 0.5 Hz triangle) and for the exported engine (`--engine cpp`: compile the harness's library form and time blocks in a small native bench program built by the command).
+  1. Implement `pd bench` for the C# engine (SchematicProcessor at 128-sample blocks, Stopwatch around each block, `--pot-sweep` moving every pot with a 0.5 Hz triangle) and for the exported engine (`--engine cpp --export-dir <dir>`: compile `<dir>/harness/pd_engine_bench.cpp` with `<dir>/src/Engine.cpp` using the compiler in `CXX`, else `g++` then `cl` on PATH, flags `-std=c++17 -O2 -ffp-contract=off` or `/std:c++17 /O2 /fp:precise /EHsc`; the bench program times each 128-sample block with `std::chrono::steady_clock`, applies the same pot sweep, and prints the JSON of Interfaces, which `pd bench` relays).
+  1a. The figures for `docs/perf/BASELINE.md` come from the T-030/T-031 assertion values the CI job writes to `$GITHUB_STEP_SUMMARY` and to a `::notice title=bench::` annotation (added to ci.yml in this step: the bench JSON printed by a dedicated step before pytest).
   2. Record the first measured figures per runner in `docs/perf/BASELINE.md` (head SHA, runner, figures). These figures are records only; the frozen thresholds stay.
 - Outputs: CLI bench; docs/perf/BASELINE.md
 - Evidence produced: T-030, T-031
@@ -291,7 +299,7 @@ Conventions used in every step:
   2. `docs/LICENSES.md`: the licences of everything an exported plug-in contains (D-010).
 - Outputs: README.md; docs/LICENSES.md
 - Evidence produced: none
-- Done when: `grep -c "T-0" README.md` prints at least 8; docs/LICENSES.md names iPlug2, the VST3 SDK and SpiceForge.
+- Done when: `test "$(grep -c 'T-0' README.md)" -ge 8`; `grep -q iPlug2 docs/LICENSES.md && grep -q 'VST3 SDK' docs/LICENSES.md && grep -q SpiceForge docs/LICENSES.md`.
 - Checkpoint: EXECUTION_LOG.md row
 - On failure: n/a
 - Gate: none
@@ -303,13 +311,13 @@ Conventions used in every step:
 - Tier: T2 (fresh context; authored none of the code)
 - Profile: software
 - Depends on: S-013
-- Inputs: `git diff gen-20261210T175941Z-pedal-designer..impl-20261210T175941Z-pedal-designer`; tests/
+- Inputs: `git diff 73b0f3f04f512b176db4f7f6ab7d9587c00e26bd..HEAD -- . ':!tests' ':!research' ':!lessons' ':!knowledge'` (the fork's own changes, which include every upstream edit listed in docs/UPSTREAM_CHANGES.md); the new projects PedalDesigner.Core, PedalDesigner.Cli, PedalDesigner.Export; tests/
 - Actions:
-  1. Review the full diff for bad code and anti-patterns, untested code paths (each mapped to a frozen test or named as a gap), security issues (XML parsing, paths, process launching in `export build`, the server's token and origin checks unchanged) and dependency currency (`dotnet list package --outdated`, `dotnet list package --vulnerable`, `npm outdated` in SpiceForgeWebUI).
+  1. Review the full diff for bad code and anti-patterns, untested code paths (each mapped to a frozen test or named as a gap), security issues (XML parsing, paths, process launching in `export build`, the server's token and origin checks unchanged) and dependency currency (`dotnet list package --outdated`, `dotnet list package --vulnerable`, `npm outdated` in SpiceForgeWebUI: run as a one-off ci.yml job `deps` on ubuntu-24.04 added in this step, whose output the review quotes; a High or Critical vulnerability fails it).
   2. Classify findings by Global Rule 4; fix Critical and High before any later step; record every fix of the implementer's own mistake as a lesson in the same commit (skill plan-record-integrity rule 5).
 - Outputs: reviews/CODE_REVIEW.md (each finding linked to its fix commit or an R-### entry)
 - Evidence produced: none
-- Done when: reviews/CODE_REVIEW.md exists, lists every finding with severity and status, and has no open Critical or High finding; the frozen suite is still green in CI on the head SHA.
+- Done when: reviews/CODE_REVIEW.md exists, lists every finding with severity and status, and has no open Critical or High finding; on the head SHA every frozen test except T-070 (owned by S-LISTEN) and any accepted at G-005 is in the `passed` annotations of both runs.
 - Checkpoint: EXECUTION_LOG.md row
 - On failure: a reviewer that cannot run (429, no output): retry once after the reset, then a disclosed separated pass by the implementer, recorded as a tier substitution (lesson L-20261119T150000Z).
 - Gate: none
@@ -324,7 +332,7 @@ Conventions used in every step:
 - Inputs: the implementation branch; plan/ASSUMPTIONS.md
 - Actions:
   1. Try to break: hostile and malformed `.schx` and block files (huge, deeply nested, wrong encodings, external entities), value strings (Unicode lookalikes, very long, exponent overflow), export names and paths (Windows reserved names `CON`, `NUL`; trailing dots; long paths), a circuit whose emitted code is enormous, missing or broken toolchains, an interrupted export build, pot automation at every block size, NaN and infinite parameter values at the plug-in boundary.
-  2. Every confirmed break becomes a new frozen test through the Phase 2 machinery (unfreeze, add, red-verify, re-freeze, recorded as an amendment D-###) or an accepted R-### with severity; Critical and High breaks block S-INTEGRATE.
+  2. Every confirmed break becomes a test in `tests_extra/` (unfrozen, run by CI) plus an AMENDMENT_REQUEST.md asking the planner to freeze it (D-016), or an accepted R-### with severity; Critical and High breaks block S-INTEGRATE.
 - Outputs: reviews/ADVERSARIAL_REVIEW.md
 - Evidence produced: new tests if any
 - Done when: reviews/ADVERSARIAL_REVIEW.md lists every attempt with its outcome and has no open Critical or High break.
@@ -341,12 +349,13 @@ Conventions used in every step:
 - Depends on: S-ADVERSARIAL
 - Inputs: plan/DECISIONS.md D-015; plan/GATES.md G-LISTEN; skill scripts copied from qualitycoding/skills @43f439531341b8a2f1168d195572d4a8961d4dff `skills/audio-blind-listening-validation/scripts/make_blind_pairs.py` and `score_blind.py` (Apache-2.0; copied with their licence header into `tools/listen/`)
 - Actions:
+  0. Write the scripts this step runs (`tools/listen/make_di.py`, `make_listen_refs.py`, `render_demos.py`, `build_all.sh` which runs actions 1 to 6 and exports `LISTEN_BUNDLE` and `LISTEN_SOURCES`) and the workflow `.github/workflows/listen-evidence.yml` (trigger: `push` to `impl-20261210T175941Z-pedal-designer` with `if: contains(github.event.head_commit.message, '[gate-evidence G-LISTEN]')`; `runs-on: ubuntu-24.04`; `permissions: {contents: write}`; `concurrency: evidence-G-LISTEN`; `defaults: run: shell: bash`, every run starting `set -euo pipefail`; steps as ci.yml steps 1 to 7 plus `tools/listen/build_all.sh` and a push of `build/listen/bundle`, `build/listen/ref`, the demos, `SHA256SUMS` and `ATTRIBUTION.md` to the orphan branch `evidence/G-LISTEN`). Add a ci.yml step before pytest that, when `git ls-remote origin refs/heads/evidence/G-LISTEN` finds the branch, fetches it into `build/listen` and writes `LISTEN_BUNDLE=$PWD/build/listen/bundle` and `LISTEN_SOURCES=$PWD/build/listen/ref` to `$GITHUB_ENV` (on Windows through `cygpath -m`).
   1. `tools/listen/make_di.py --seed 20261210 --out build/listen/di`: six 4 s mono 48 kHz float64 DI phrases (low E chug, open chord strum, single-note melody, palm-muted riff, slow arpeggio, high lead line) from a Karplus-Strong model, peak 0.5.
   2. References: `tools/listen/make_listen_refs.py` runs make_refs.py's method (ngspice, PWL, LinearOversampler operator) for clipper and rc2 on each phrase: 12 files `build/listen/ref/<circuit>-<phrase>.wav` (24-bit, 48 kHz). Candidates: the exported engines' harness renders of the same: `build/listen/cand/<circuit>-<phrase>.wav`.
   3. Before building pairs, compute per stem the rms error of candidate against reference and require <= -80 dB (the frozen threshold of T-023); record the table in `build/listen/METRICS.md`.
-  4. Pairs: `python tools/listen/make_blind_pairs.py --ref build/listen/ref --cand build/listen/cand --out build/listen/bundle --seed <seed> --fs 48000 --window start` with seed 1 in round 1 and a new seed every round; write `build/listen/bundle/SHEET.md` (instructions and blank answer lines A/B, no key).
+  4. Pairs: `python tools/listen/make_blind_pairs.py --ref build/listen/ref --cand build/listen/cand --out build/listen/bundle --seed <seed> --fs 48000 --window start` (these flags ran in planning spike SP04) with seed 1 in round 1 and a new seed every round; write `build/listen/bundle/SHEET.md` (instructions and blank answer lines A/B, no key).
   5. Run T-070 with `LISTEN_BUNDLE=build/listen/bundle LISTEN_SOURCES=build/listen/ref`; it must pass before anything is delivered.
-  6. Demos: event files `tools/listen/demos/*.txt` (phrase, circuit, automation) rendered headlessly through the exported TS-9 and Fuzz Face engines with the plug-in's 5 ms pot ramp (`--ramp-ms 5`) into `demo-NN-<topic>.wav`: each phrase through each pedal; each pot swept 0 to 1 over 4 s; TS-9 with its first pot jumped at 2 s.
+  6. Demos: event files `tools/listen/demos/*.txt`, one event per line: `phrase <name>`, `circuit <ts9|fuzz_face>`, `jump <param-id> <value> <seconds>`, `sweep <param-id> <from> <to> <start-seconds> <duration-seconds>` (rendered as `--param-at` points every 10 ms along the line); rendered by `render_demos.py` rendered headlessly through the exported TS-9 and Fuzz Face engines with the plug-in's 5 ms pot ramp (`--ramp-ms 5`) into `demo-NN-<topic>.wav`: each phrase through each pedal; each pot swept 0 to 1 over 4 s; TS-9 with its first pot jumped at 2 s.
   7. Evidence: commit with message containing `[gate-evidence G-LISTEN]`; a CI job (own concurrency group `evidence-G-LISTEN`) builds the bundle and demos and pushes them with `SHA256SUMS` and `ATTRIBUTION.md` to the orphan branch `evidence/G-LISTEN`. All material is project-made and redistributable, so the branch holds pairs and demos.
   8. Open GATE-G-LISTEN-r1.md with the zip URL `https://github.com/qualitycoding/pedal-designer/archive/refs/heads/evidence/G-LISTEN.zip` and per-file raw URLs, METRICS.md, and the questions in plan/GATES.md.
   9. After the response, score with `python tools/listen/score_blind.py --key build/listen/bundle/key.json.b64 --answers <letters>` and record seed, score, p-value and the verbatim remarks in the gate record.
@@ -367,11 +376,11 @@ Conventions used in every step:
 - Inputs: plan/DECISIONS.md D-014
 - Actions:
   1. `git fetch origin main`; if `main` moved since `0b58437dc1206c01f6c13b3b3f5d307658a3affd`, merge it into `impl-20261210T175941Z-pedal-designer`, re-run the frozen suite and `sha256sum -c tests/FROZEN_MANIFEST.sha256`; a conflict in a frozen file is a TEST_CHALLENGE.md.
-  2. Remove from the branch what stays off `main` per D-014 (`git rm -r --cached research premortem .checkpoints lessons knowledge` in a commit titled "Keep planning records off main (D-014)"; they remain on the generation branch).
+  2. Tag the current head `pre-integrate-20261210T175941Z` and push the tag. Then remove from the branch what stays off `main` per D-014: `git rm -r --cached --ignore-unmatch research premortem .checkpoints lessons knowledge retro scripts/cold_read_check.py scripts/check_register.py` in a commit titled "Keep planning records off main (D-014)" (the files stay in the tag and on the generation branch).
   3. Open a pull request from `impl-20261210T175941Z-pedal-designer` to `main` whose description lists the steps completed, the gate records, DEVIATIONS.md, the review reports, links to both branches, and ends with the pull-request attribution line in HANDOFF.md. Wait for every check on its head commit.
 - Outputs: pull request; EXECUTION_LOG.md row with its URL
 - Evidence produced: none
-- Done when: the pull request exists, every check on its head commit is green, and its URL is in EXECUTION_LOG.md. The implementer does not merge.
+- Done when: the pull request exists and every check on its head commit is green except tests accepted at G-005, each listed in the pull request description. No commit follows on this branch; the pull request URL is recorded in EXECUTION_LOG.md on the retro branch (S-RETRO). The implementer does not merge.
 - Checkpoint: EXECUTION_LOG.md row
 - On failure: a red check is fixed on the branch; never force-push `main` or bypass checks.
 - Gate: none
@@ -384,7 +393,7 @@ Conventions used in every step:
 - Profile: software
 - Depends on: S-INTEGRATE
 - Inputs: EXECUTION_LOG.md, commits, DEVIATIONS.md, BLOCKED.md, TEST_CHALLENGE.md, GATE-*.md, CI history, research/PRIOR_KNOWLEDGE.md, lessons/, knowledge/ (from the generation branch)
-- Actions: protocol 3.7.1 as restated in HANDOFF.md: a T4 agent collects the inputs into `retro/DIGEST.md`; the T2 agent answers questions 1 to 6, including the "Protocol performance" table, and writes lessons, knowledge items and source-register additions.
+- Actions: create branch `retro-20261210T175941Z-pedal-designer` from tag `pre-integrate-20261210T175941Z` (it still holds lessons/ and knowledge/ from planning and implementation) and do all S-RETRO and S-KNOW commits there; record the pull request URL in its EXECUTION_LOG.md. Then protocol 3.7.1 as restated in HANDOFF.md: a T4 agent collects the inputs into `retro/DIGEST.md`; the T2 agent answers questions 1 to 6, including the "Protocol performance" table, and writes lessons, knowledge items and source-register additions.
 - Outputs: RETROSPECTIVE.md; new lessons/ and knowledge/ files
 - Evidence produced: none
 - Done when: every finding links to an L- or K- file and `python scripts/check_knowledge_schema.py` exits 0.
@@ -399,7 +408,7 @@ Conventions used in every step:
 - Tier: T4
 - Profile: software
 - Depends on: S-RETRO
-- Inputs: lessons/, knowledge/; A-015
+- Inputs: lessons/, knowledge/ on branch retro-20261210T175941Z-pedal-designer; A-015
 - Actions: protocol 3.7.2 as restated in HANDOFF.md: halt at G-003; on sign-off copy lessons to qualitycoding/Lessons under `lessons/<primary-tag>/`, knowledge to qualitycoding/knowledge under `knowledge/<subject>/`, add new tags to each TAXONOMY.md, run each store's `python scripts/build_index.py` and `python scripts/check_knowledge_schema.py`, push; up to 3 retries per store, else `git bundle create`.
 - Outputs: pushes to the two stores, or bundles
 - Evidence produced: none

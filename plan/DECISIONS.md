@@ -28,13 +28,14 @@
 - Correction recorded: iPlug2's licence is zlib-style, not MIT (C-010); it is permissive and compatible with this repository's MIT licence. A-005 is read with this correction.
 - The SDK tag is always passed explicitly (`download-vst3-sdk.sh` fetches `master` without one), and every build step asserts that the bundle and its binary exist (`<Name>.vst3/Contents/x86_64-linux/<Name>.so` on Linux, `<Name>.vst3/Contents/x86_64-win/<Name>.vst3` on Windows), because iPlug2's CMake skips the VST3 target with only a status message when the SDK is missing (VST3.cmake:84; R5 report).
 - Linux build dependencies for IGraphics (X11/xcb, GL, GTK3, freetype, fontconfig development packages) are installed in CI from the list in iPlug2's Documentation/cmake.md at the pinned commit; pluginval runs under `xvfb-run -a` on Linux through the wrapper `tools/ci/pluginval.sh`, which CI passes as `PLUGINVAL`.
+- Parameter names are written into Plugin.cpp as C++ string literals produced by JSON escaping (names are ASCII by D-006; a non-ASCII control name is refused by `export emit` with exit 4).
 - Parameters are static: one VST3 parameter per pot (0 to 1, default the export-time wiper) and one per switch (stepped, `positions - 1` steps), in the order `pd controls` lists them, with parameter IDs 0..n-1. Pot tapers stay inside the circuit (LiveSPICE's `SweepType`), so the host's 0 to 1 value is the wiper position, exactly as the live app's knob.
 - Decision rule (spike first, S-004): if the iPlug2 Linux VST3 build of the template fails on `ubuntu-24.04` after following iPlug2's documented Linux dependencies, switch the shell to DPF (ISC-style licence; research/rounds/round-1.md source 7), record it as a deviation, and halt at G-004 before building on it.
 
 ### D-005 RKM and SI value entry
 - Decision: `PedalDesigner.Core.Values.Parse(text, expectedUnit)` accepts, after trimming:
-  1. LiveSPICE's own forms (anything `Quantity.Parse` accepts, for example `4.7k`, `4.7 kΩ`, `100n`, `10 µF`);
-  2. RKM forms matching `^([0-9]*)([pnuµμmRrkKMG])([0-9]+)$` or `^([0-9]+)([pnuµμmRrkKMG])$`, optionally followed by the expected unit's symbol or, for resistance, `ohm`/`Ohm`/`Ω` (case-insensitive for `ohm`). The letter is the decimal point and the multiplier: p 1e-12, n 1e-9, u µ μ 1e-6, m 1e-3, R r 1, k K 1e3, M 1e6, G 1e9. At least one digit must appear. `R` and `r` are accepted only for resistance.
+  1. SI forms: a decimal number (optionally with an exponent), an optional SI prefix (p n u µ μ m k M G) and an optional unit suffix, for example `4.7k`, `4.7 kΩ`, `100n`, `10 µF`, `9V`. The result must be a constant, finite number: LiveSPICE's `Quantity.Parse` also accepts symbolic expressions such as `foo`, and those are refused here. RKM forms (rule 2) are tried first;
+  2. RKM forms matching `^([0-9]*)([pnuµμmRrkKMG])([0-9]+)$` or `^([0-9]+)([pnuµμmRrkKMG])$`, optionally followed by the expected unit's suffix: for resistance `Ω` (U+2126 or U+03A9), `ohm` or `ohms` in any letter case; for the others `F`, `H`, `V`, `A`. The letter is the decimal point and the multiplier: p 1e-12, n 1e-9, u µ μ 1e-6, m 1e-3, R r 1, k K 1e3, M 1e6, G 1e9. At least one digit must appear. `R` and `r` are accepted only for resistance.
 - Output: the value as a double and the canonical LiveSPICE string (`Quantity.ToString()`), which is what the schematic stores, so files stay `.schx` compatible (SpiceForge AGENTS.md).
 - Refused (exit 4): empty text, two letters (`4k7k`), a unit that is not the expected one (`4k7F` for a resistor), `R` for a capacitor, negative values for R, C and L, and non-finite results.
 - The server's `values.check` op applies this parser before its existing check, so the properties panel accepts `4k7` and shows `4.7 kΩ`.
@@ -90,7 +91,7 @@
 - `S-MUTATE` is omitted. The correctness gate for the engine and exporter is reference comparison (ngspice and C#/C++ parity) whose failure modes mutation testing of C# or generated C++ would not add to; mature C# mutation tooling (Stryker.NET) needs NuGet, which the planning sandbox cannot reach to measure a baseline. The adversarial review (S-ADVERSARIAL) covers the value parser and file handling instead.
 
 ### D-014 Planning artifacts on `main`
-- Travel to `main` in the pull request: `HANDOFF.md`, `plan/`, `tests/`, `EXECUTION_LOG.md`, `DEVIATIONS.md`. Stay on the generation and implementation branches: `research/`, `premortem/`, `.checkpoints/`, `lessons/`, `knowledge/`, `RETROSPECTIVE.md`.
+- Travel to `main` in the pull request: `HANDOFF.md`, `plan/`, `tests/`, `EXECUTION_LOG.md`, `DEVIATIONS.md`, `docs/`, `tools/`, `reviews/`, and `scripts/` except `scripts/cold_read_check.py` and `scripts/check_register.py` (planning tools). Stay off `main`: `research/`, `premortem/`, `.checkpoints/`, `lessons/`, `knowledge/`, `retro/`, `RETROSPECTIVE.md`, the two planning scripts.
 
 ### D-015 Listening validation design
 - References: ngspice renders (make_refs.py's method) of the two accuracy fixtures, clipper and rc2, each driven by six synthetic guitar DI phrases made by `tools/listen/make_di.py` (Karplus-Strong plucked strings, fixed seed): 12 stems. Candidates: the exported plug-in engine's headless renders (`pd_engine_render`) of the same 12. All material is produced by the project, so it is redistributable (A-010); no private references.
@@ -106,7 +107,7 @@ Run as the command line in `PD_CLI` (split with `shlex`). Every subcommand write
 |---|---|---|
 | `value parse` | `<text> --unit ohm|F|H|V|A` | `{"input": str, "value": float, "unit": str, "canonical": str}` |
 | `controls` | `<schematic>` | `{"pots": [{"name": str, "position": float, "sweep": str}], "switches": [{"name": str, "positions": int, "position": int}]}` |
-| `render` | `<schematic> --in <f64le> --out <f64le> [--pot name=v]... [--switch name=i]... [--pot-at seconds:name=v]... [--oversample N]` | `{"samples": int, "sample_rate": 48000, "capped_steps": int}`; input and output are raw little-endian float64 at 48 kHz, one channel |
+| `render` | `<schematic> --in <f64le> --out <f64le> [--pot name=v]... [--switch name=i]... [--pot-at seconds:name=v]... [--oversample N]` | `{"samples": int, "sample_rate": 48000, "capped_steps": int}`; input and output are raw little-endian float64 at 48 kHz, one channel; `capped_steps` is `CompiledCircuit.CappedSteps` |
 | `preflight` | `<schematic>` | `{"errors": [Problem], "warnings": [Problem]}`, `Problem = {"code": str, "message": str, "elements": [str]}` |
 | `block capture` | `<schematic> --select <name,...> --name <BlockName> --out <dir> [--ports <n1,n2,...>] [--replace-out <file>]` | `{"file": str, "ports": [{"name": str, "number": int}], "controls": [str], "replaced": str or null}` |
 | `export emit` | `<schematic> --out <dir> --name <PluginName> [--oversample N]` | the manifest (below) |
@@ -123,7 +124,21 @@ Run as the command line in `PD_CLI` (split with `shlex`). Every subcommand write
 ```
 
 ### Headless harness `pd_engine_render`
-Built by the exported project's `pd_engine_render` target: `pd_engine_render --in <f64le> --out <f64le> [--param id=value]... [--param-at seconds:id=value]...`; same sample format as `pd render`; exit 0 on success.
+Compiled from `harness/pd_engine_render.cpp` and `src/Engine.cpp`: `pd_engine_render --in <f64le> --out <f64le> [--param id=value]... [--param-at seconds:id=value]... [--ramp-ms ms]`; same sample format as `pd render`; `--ramp-ms` defaults to 0 (the plug-in uses 5); the harness starts from the embedded DC state and does not call `Engine::reset()`'s settle, so it matches `pd render`; exit 0 on success. `export emit` also writes `harness/pd_engine_bench.cpp`, used by `pd bench --engine cpp` (S-011).
+
+### Server-op argument and result shapes
+| Op | Arguments | Result |
+|---|---|---|
+| `values.check` | `{"value": str, "unit": "ohm"|"F"|"H"|"V"|"A"}` | `{"ok": true, "canonical": str, "value": float}` or `{"ok": false, "error": str}` (the pedal-designer form; the upstream form keeps working for the editor) |
+| `preflight.run` | `{"document": {"schx": str}}` | as `pd preflight` |
+| `blocks.capture` | `{"document": {"schx": str}, "select": [str], "name": str, "ports"?: [str], "library"?: str}` | as `pd block capture` |
+| `blocks.list` | `{"library"?: str}` | `{"blocks": [{"name": str, "file": str, "ports": [str]}]}` |
+| `export.emit` | `{"document": {"schx": str}, "name": str, "out": str}` | the manifest |
+| `export.build` | `{"dir": str, "iplug2"?: str}` | as `pd export build` |
+`document.schx` is the full text of a `.schx` file. `library` defaults to `<settings>/blocks/`.
+
+### Editor test ids (used by T-060 to T-062)
+`open-file-input` (the file input behind Open), `schematic-canvas`, `symbol-<ComponentName>` (each symbol's group), `property-<PropertyName>` (each properties-panel field; a refused value sets `aria-invalid="true"`), `preflight-run`, `preflight-panel`, `block-capture`, `export-open`, `export-name`.
 
 ### Server ops added
 `preflight.run {document}` -> as `pd preflight`; `blocks.capture {document, select, name, ports?}` -> as `pd block capture`; `blocks.list {}` -> `{"blocks": [{"name", "file", "ports"}]}`; `export.emit {document, name, out}` and `export.build {dir}` -> as the CLI. `values.check` accepts RKM (D-005).
@@ -143,3 +158,8 @@ Built by the exported project's `pd_engine_render` target: `pd_engine_render --i
 | Upstream SpiceForge has moved when S-001 runs | Use the pinned commit regardless; record the newer HEAD in EXECUTION_LOG.md. |
 | A security scan (`dotnet list package --vulnerable`) reports a vulnerability | High or Critical: upgrade the package within its major version or halt with BLOCKED.md; Medium or Low: record as R-### in reviews/CODE_REVIEW.md. |
 | **Default rule** | Choose the most reversible option that does not expand scope, log it in `DEVIATIONS.md` with rationale, and continue, unless it touches frozen tests, security, data integrity, a public interface, research integrity, or (upward) a statement's evidence class, in which case halt and write `BLOCKED.md`. |
+
+### D-016 Reading CI results and amendments during implementation
+- CI results: the job writes two check-run annotations from the JUnit file (`scripts/junit_annotations.py`, S-002): `::notice title=passed::<space-separated test ids>` and `::notice title=failed::<ids>`, each with the head SHA. Annotations of a public repository are readable without a token at `https://api.github.com/repos/qualitycoding/pedal-designer/check-runs/<id>/annotations` (check runs listed at `/commits/<sha>/check-runs`). With a token holding `actions:read` the implementer may use `gh run view` or artifacts instead. Polling: every 60 s, at most 90 minutes per run, then BLOCKED.md.
+- Allowed red: until a test's owning step (plan/TRACEABILITY.md) is reached, it may fail; a step's Done-when names only its own tests. T-070 is red until S-LISTEN. Tests accepted as risks at G-005 stay red and are listed in the pull request.
+- Frozen-test amendments: the implementer never edits `tests/` or the manifest. It writes `AMENDMENT_REQUEST.md` (test id, evidence, proposed change) and halts; the planning agent runs the amendment on the generation branch (re-research, re-freeze, cold read, one pre-mortem round, D-###); the implementer then merges the generation branch into the implementation branch and runs `sha256sum -c tests/FROZEN_MANIFEST.sha256`. New tests from reviews go to `tests_extra/` (not frozen, run by CI in the same job) until an amendment freezes them.

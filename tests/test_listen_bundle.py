@@ -1,7 +1,7 @@
 # FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Listening bundle integrity (S-LISTEN; Critical lesson L-20261106T010000Z): each reference-side clip must
 correlate with its independently decoded source, and the listener's sheet must carry no side information. Needs
-LISTEN_BUNDLE (the bundle directory built by tools/listen/build_bundle.py) and LISTEN_SOURCES (the directory of
+LISTEN_BUNDLE (the bundle directory written in S-LISTEN by the skill's make_blind_pairs.py) and LISTEN_SOURCES (the directory of
 full-length reference renders it was cut from)."""
 import json, os, pathlib, wave
 import numpy as np

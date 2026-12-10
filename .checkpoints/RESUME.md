@@ -2,7 +2,7 @@
 
 **Where things stand:** Research (3 rounds, R5, R7 with review) is complete; the plan (PLAN, DECISIONS, GATES, TRACEABILITY, HANDOFF, PRIOR_KNOWLEDGE) is drafted; 85 frozen tests are red against the stub and hashed in tests/FROZEN_MANIFEST.sha256.
 
-**Next action:** Run the 3.6 cold read: a fresh T3 agent dry-runs HANDOFF.md and plan/PLAN.md, a T4 agent runs the mechanical checks; amend until a pass finds nothing (at most 5 passes).
+**Next action:** Cold-read pass 2 with a new T3 agent; pass 1 found 40 items, all amended (research/coldread/pass-1.md).
 
 **Open questions:** C-016 (fixture topology) is single-source; it becomes a Phase 4 risk.
 

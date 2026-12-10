@@ -1,7 +1,7 @@
 {
  "run_id": "gen-20261210T175941Z-pedal-designer",
  "branch": "gen-20261210T175941Z-pedal-designer",
- "sequence": 2,
+ "sequence": 3,
  "protocol_versions": {
   "core": "4.0",
   "software-ci": "1.0",
@@ -77,7 +77,7 @@
   "research": 3,
   "exploration": 0,
   "proof_review": 0,
-  "cold_read": 0,
+  "cold_read": 1,
   "premortem": 0,
   "audit": 0
  },
@@ -255,7 +255,10 @@
   "L-20261210T194600Z-engine-scope-read-from-one-file",
   "L-20261210T194700Z-control-matching-rules-not-traced",
   "L-20261210T194800Z-thermal-temperature-arithmetic",
-  "L-20261210T203000Z-verbatim-rule-extraction-matched-rule-0"
+  "L-20261210T203000Z-verbatim-rule-extraction-matched-rule-0",
+  "L-20261210T211000Z-ci-result-reading-not-designed",
+  "L-20261210T211100Z-manifest-hashed-bytecode",
+  "L-20261210T211200Z-imported-upstream-files-not-audited"
  ],
  "knowledge_added": [
   "K-20261210T183000Z-spiceforge-is-released-under-the-mit-licence",
@@ -299,5 +302,5 @@
   "K-20261210T194511Z-pre-flight-must-also-check-component-values-livesp",
   "K-20261210T200000Z-source-register-pedal-designer"
  ],
- "updated_at": "2026-12-10T20:40:00Z"
+ "updated_at": "2026-12-10T21:15:00Z"
 }
