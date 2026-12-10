@@ -13,7 +13,7 @@ Turn SpiceForge (MIT) into Pedal Designer: a guitar-pedal circuit editor with li
 Run the commands in plan/ENVIRONMENT.md "Setup commands". The app needs NuGet, so it builds in CI or on the owner's machine, not in a sandbox that cannot reach nuget.org (D-009).
 
 ## The frozen suite
-- Run: `PYTHONDONTWRITEBYTECODE=1 PD_CLI="$(command -v dotnet) artifacts/pd/pd.dll" .venv/bin/python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml` (the tests also resolve the executable to an absolute path).
+- Run: `PYTHONDONTWRITEBYTECODE=1 PD_CLI="dotnet artifacts/pd/pd.dll" .venv/bin/python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml` (the tests also resolve the executable to an absolute path).
 - Verify the freeze first: `sha256sum -c tests/FROZEN_MANIFEST.sha256` (also step 3 of every CI job).
 - Some tests need environment variables: `RUNNER_CLASS` (T-030, T-031), `PLUGINVAL` and `IPLUG2_DIR` (T-024), `CXX` (T-021 to T-023), `LISTEN_BUNDLE` and `LISTEN_SOURCES` (T-070). CI sets them (S-002, S-004, S-009, S-LISTEN).
 - At planning time all 85 tests failed cleanly against `tests/stub/pd_stub.py`; `tests/oracle/pd_oracle.py` showed T-001 to T-003 and T-010/T-011 can pass.

@@ -24,7 +24,7 @@ Every pin below was looked up on 2026-12-10 (protocol 1.3.6). "Planning sandbox 
 | C++ compiler | g++ (Ubuntu 24.04, C++17) on Linux; MSVC from Visual Studio 2022 on `windows-2022` | runner images | iPlug2's own CI builds on windows-2022 (C-023) |
 | ngspice | 42 (`ngspice` 42+ds-3build1, Ubuntu 24.04) | `sudo apt-get install -y ngspice` in CI; planning sandbox installed | SP01, SP02 ran (C-012) |
 | Python | 3.12 or later (planning sandbox 3.13.18) with numpy and pytest from PyPI | `pip install -r tests/requirements.txt` | see below |
-| Playwright for Python | pinned in tests/requirements.txt; browsers installed with `python -m playwright install --with-deps chromium` in CI only | CI | planning sandbox cannot download browsers (host not probed as reachable: decision rule in S-UI) |
+| Playwright for Python | pinned in tests/requirements.txt; browsers installed with `python -m playwright install --with-deps chromium` in CI only | CI | planning sandbox cannot download browsers (host not probed: S-012 On failure) |
 
 `tests/requirements.txt` (exact pins, looked up on PyPI on 2026-12-10 by the commands in research/spikes/sp03-pins/pins.out):
 
@@ -63,6 +63,7 @@ Every workflow step that pipes uses `shell: bash` with `set -euo pipefail` (skil
 | https://pypi.org/simple/pytest/ | 200 | numpy, pytest, playwright | none needed |
 | https://playwright.azureedge.net/ | not probed | Chromium for T-060 to T-062 | CI only |
 | https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip | not probed (release download) | pluginval | CI only |
+| https://github.com/qualitycoding/skills (git ls-remote; commit 43f4395) | reachable (cloned 2026-12-10) | S-LISTEN scripts | BLOCKED.md (S-000 action 4) |
 
 ## Setup commands
 
