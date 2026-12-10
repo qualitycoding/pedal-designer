@@ -24,6 +24,7 @@ Every pin below was looked up on 2026-12-10 (protocol 1.3.6). "Planning sandbox 
 | C++ compiler | g++ (Ubuntu 24.04, C++17) on Linux; MSVC from Visual Studio 2022 on `windows-2022` | runner images | iPlug2's own CI builds on windows-2022 (C-023) |
 | ngspice | 42 (`ngspice` 42+ds-3build1, Ubuntu 24.04) | `sudo apt-get install -y ngspice` in CI; planning sandbox installed | SP01, SP02 ran (C-012) |
 | Python | 3.12 or later (planning sandbox 3.13.18) with numpy and pytest from PyPI | `pip install -r tests/requirements.txt` | see below |
+| soundfile (Python) | 0.14.0 (PyPI, SP04) | S-LISTEN only, installed separately from tests/requirements.txt | installed and used in SP04 |
 | Playwright for Python | pinned in tests/requirements.txt; browsers installed with `python -m playwright install --with-deps chromium` in CI only | CI | planning sandbox cannot download browsers (host not probed: S-012 On failure) |
 
 `tests/requirements.txt` (exact pins, looked up on PyPI on 2026-12-10 by the commands in research/spikes/sp03-pins/pins.out):

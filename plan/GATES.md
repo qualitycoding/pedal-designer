@@ -20,7 +20,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 - Branches: as protocol 3.7.2 (restated in HANDOFF.md).
 
 ## G-004 Plug-in shell fallback
-- Blocks: S-009, S-010 and everything after them. Continues meanwhile: S-005 to S-008, S-011 (C# part).
+- Blocks: S-009, S-010 and everything after them. Continues meanwhile: S-005 to S-008.
 - Trigger: S-004 fails to build or validate the iPlug2 VST3 on a runner after following iPlug2's documented Linux dependencies (D-004 rule).
 - Evidence bundle: the CI log excerpts with the head SHA; the dependency list used; a DPF template build result if one was tried.
 - Questions: 1. Switch the export shell to DPF (ISC-style licence), keeping every other decision? 2. Or drop the failing platform from version 1?
