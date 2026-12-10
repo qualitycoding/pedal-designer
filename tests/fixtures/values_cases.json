@@ -1,0 +1,149 @@
+{
+ "rkm": [
+  {
+   "text": "4k7",
+   "unit": "ohm"
+  },
+  {
+   "text": "2M2",
+   "unit": "ohm"
+  },
+  {
+   "text": "4R7",
+   "unit": "ohm"
+  },
+  {
+   "text": "R47",
+   "unit": "ohm"
+  },
+  {
+   "text": "0R1",
+   "unit": "ohm"
+  },
+  {
+   "text": "1K5",
+   "unit": "ohm"
+  },
+  {
+   "text": "47k",
+   "unit": "ohm"
+  },
+  {
+   "text": "4k7Ω",
+   "unit": "ohm"
+  },
+  {
+   "text": "4k7 ohm",
+   "unit": "ohm"
+  },
+  {
+   "text": "100n",
+   "unit": "F"
+  },
+  {
+   "text": "47p",
+   "unit": "F"
+  },
+  {
+   "text": "1u5",
+   "unit": "F"
+  },
+  {
+   "text": "4µ7",
+   "unit": "F"
+  },
+  {
+   "text": "2n2F",
+   "unit": "F"
+  },
+  {
+   "text": "220u",
+   "unit": "F"
+  },
+  {
+   "text": "1m5",
+   "unit": "H"
+  },
+  {
+   "text": "1G",
+   "unit": "ohm"
+  },
+  {
+   "text": "k47",
+   "unit": "ohm"
+  },
+  {
+   "text": "10M",
+   "unit": "ohm"
+  }
+ ],
+ "refused": [
+  {
+   "text": "",
+   "unit": "ohm",
+   "reason": "empty"
+  },
+  {
+   "text": "4k7k",
+   "unit": "ohm",
+   "reason": "two letters"
+  },
+  {
+   "text": "4k7F",
+   "unit": "ohm",
+   "reason": "wrong-unit"
+  },
+  {
+   "text": "4R7",
+   "unit": "F",
+   "reason": "R for a capacitor"
+  },
+  {
+   "text": "k",
+   "unit": "ohm",
+   "reason": "no digit"
+  },
+  {
+   "text": "-4k7",
+   "unit": "ohm",
+   "reason": "negative"
+  },
+  {
+   "text": "4x7",
+   "unit": "ohm",
+   "reason": "unknown letter"
+  },
+  {
+   "text": "1e999",
+   "unit": "ohm",
+   "reason": "non-finite"
+  }
+ ],
+ "si": [
+  {
+   "text": "4.7k",
+   "unit": "ohm",
+   "value": 4700.0
+  },
+  {
+   "text": "4.7 kΩ",
+   "unit": "ohm",
+   "value": 4700.0
+  },
+  {
+   "text": "100 nF",
+   "unit": "F",
+   "value": 1e-07
+  },
+  {
+   "text": "10 µF",
+   "unit": "F",
+   "value": 1e-05
+  },
+  {
+   "text": "9V",
+   "unit": "V",
+   "value": 9.0
+  }
+ ]
+}

@@ -149,7 +149,7 @@
  },
  {
   "id": "C-005",
-  "claim": "SpiceForge's compiled engine builds one System.Linq.Expressions lambda per timestep (StepFunction) that reads live coefficients from runtime arrays; the tree is reachable (LastStepForTesting).",
+  "claim": "SpiceForge's compiled step is one System.Linq.Expressions lambda (reachable through the internal static CompiledCircuit.LastStepForTesting) using only arithmetic, branches, a goto-based loop, array access and calls to Math/StandardMath, plus CircuitInterpreter.SolveLinearStep above 8 Newton unknowns, so it is mechanically translatable to C++; it is not the whole engine: live controls also need LinearPortReduction.Update and a second compiled lambda (the linear-term Jacobian evaluator), and a plug-in also needs the step driver, the oversampler, the DC initial state and SchematicProcessor's taper, ramp and ganging logic.",
   "kind": "software",
   "load_bearing": true,
   "sources": [
@@ -161,11 +161,31 @@
     "locator": "lines 11-75, 240-266",
     "accessed": "2026-12-10",
     "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/LinearPortReduction.cs",
+    "doi": "",
+    "title": "LinearPortReduction.cs",
+    "version": "73b0f3f",
+    "locator": "lines 202-310",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/CircuitInterpreter.cs",
+    "doi": "",
+    "title": "CircuitInterpreter.cs",
+    "version": "73b0f3f",
+    "locator": "lines 172, 467, 500",
+    "accessed": "2026-12-10",
+    "tier": 1
    }
   ],
-  "confidence": "single-source",
+  "confidence": "corroborated",
   "evidence_class": "n/a",
-  "contradicted_by": [],
+  "contradicted_by": [
+   "Round-1 wording (the step lambda alone is the engine), corrected after R5"
+  ],
   "informs": [
    "D-003"
   ]
@@ -186,11 +206,11 @@
     "tier": 1
    },
    {
-    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForgePlugin/SpiceForgePlugin/SpiceForgeEditor.cs",
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForgePlugin/SpiceForgePlugin/SpiceForgePlugin.cs",
     "doi": "",
-    "title": "SpiceForgeEditor.cs",
+    "title": "SpiceForgePlugin.cs",
     "version": "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd",
-    "locator": "lines 238-269, 333",
+    "locator": "lines 63-64 (PotCount 16, SwitchCount 8), line 155 (Name = \"Pot \" + (i + 1))",
     "accessed": "2026-12-10",
     "tier": 1
    }
@@ -205,7 +225,7 @@
  },
  {
   "id": "C-007",
-  "claim": "LiveSPICE supports subcircuits: a Circuit is a Component, Port components are its external terminals, and SpiceForge sets pots and switches inside subcircuits by name or group.",
+  "claim": "LiveSPICE supports subcircuits (a Circuit is a Component, Port components are its terminals, contents are embedded per instance); SpiceForge makes controls inside subcircuits live and names them Instance.Name for the processor, but its name and group matching also accept unqualified names, so repeated blocks with the same inner pot names collide at load and with same-named top-level pots, and groups gang across instances; LiveSPICE has no control-promotion concept.",
   "kind": "software",
   "load_bearing": true,
   "sources": [
@@ -244,11 +264,31 @@
     "locator": "Component library panel: subcircuit schematics",
     "accessed": "2026-12-10",
     "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/DynamicPots.cs",
+    "doi": "",
+    "title": "DynamicPots.cs",
+    "version": "73b0f3f",
+    "locator": "lines 80-84, 97-125",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "research/rounds/r5-adversarial-report.md",
+    "doi": "",
+    "title": "R5 adversarial report (fresh-context reviewer)",
+    "version": "2026-12-10",
+    "locator": "section C-005/C-007",
+    "accessed": "2026-12-10",
+    "tier": 1
    }
   ],
   "confidence": "corroborated",
   "evidence_class": "n/a",
-  "contradicted_by": [],
+  "contradicted_by": [
+   "Round-1 wording (set by name or group, no collision noted), corrected after R5"
+  ],
   "informs": [
    "D-006"
   ]
@@ -461,7 +501,7 @@
  },
  {
   "id": "C-015",
-  "claim": "LiveSPICE models a diode as IS*(exp(V/(n*VT))-1) with a linear extension above x=50 and a thermal voltage VT of 25.35 mV, so an ngspice reference needs TEMP=TNOM of about 21.02 degC and N, IS copied.",
+  "claim": "LiveSPICE models a diode as IS*(exp(V/(n*VT))-1) with a linear extension above x=50 and a thermal voltage VT of 25.35 mV, so an ngspice reference needs TEMP=TNOM of 21.0246 degC (kT/q = 25.35 mV) and N, IS copied.",
   "kind": "software",
   "load_bearing": true,
   "sources": [
@@ -482,9 +522,18 @@
     "locator": "line 64 (VT), lines 234-243 (LinExpm1)",
     "accessed": "2026-12-10",
     "tier": 1
+   },
+   {
+    "url": "research/spikes/sp06-vt/vt.out",
+    "doi": "",
+    "title": "spike SP06",
+    "version": "ngspice-42",
+    "locator": "implied VT 25.349997 mV",
+    "accessed": "2026-12-10",
+    "tier": 1
    }
   ],
-  "confidence": "single-source",
+  "confidence": "verified",
   "evidence_class": "n/a",
   "contradicted_by": [],
   "informs": [
@@ -831,6 +880,259 @@
   "informs": [
    "T-020",
    "D-012"
+  ]
+ },
+ {
+  "id": "C-028",
+  "claim": "SpiceForge's CircuitLoader.SetPots and SetSwitches match a nested control by its bare component name or group, and LiveSPICE's test 'Subcircuit Tone Stacks.schx' holds two instances (X1, X2) each with pots Treble, Bass, Mid, so a saved position for Treble moves both instances.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForge/CircuitLoader.cs",
+    "doi": "",
+    "title": "CircuitLoader.cs",
+    "version": "73b0f3f",
+    "locator": "lines 109-127, 175-186",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "tests/fixtures/circuits/tone_stacks.schx",
+    "doi": "",
+    "title": "Subcircuit Tone Stacks.schx (copy)",
+    "version": "b4403c1",
+    "locator": "component list",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-006",
+   "T-004",
+   "T-005"
+  ]
+ },
+ {
+  "id": "C-029",
+  "claim": "A placed subcircuit is stored inside the parent .schx as a Circuit component holding its components with Terminal ConnectedTo node names, so the parent does not refer to the library file.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "tests/fixtures/circuits/tone_stacks.schx",
+    "doi": "",
+    "title": "Subcircuit Tone Stacks.schx (copy)",
+    "version": "b4403c1",
+    "locator": "first Circuit component",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "research/rounds/r5-adversarial-report.md",
+    "doi": "",
+    "title": "R5 adversarial report (fresh-context reviewer)",
+    "version": "2026-12-10",
+    "locator": "section C-005/C-007",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-006"
+  ]
+ },
+ {
+  "id": "C-030",
+  "claim": "pluginval v1.0.4 prints 'Num plugins found: <n>' after its scan test and 'SUCCESS' or 'FAILURE' at the end of validation.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/Tracktion/pluginval/blob/v1.0.4/Source/PluginTests.cpp",
+    "doi": "",
+    "title": "PluginTests.cpp",
+    "version": "v1.0.4",
+    "locator": "line 107",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/Tracktion/pluginval/blob/v1.0.4/Source/Validator.cpp",
+    "doi": "",
+    "title": "Validator.cpp",
+    "version": "v1.0.4",
+    "locator": "lines 203-207",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-024"
+  ]
+ },
+ {
+  "id": "C-031",
+  "claim": "Engine settings differ by entry point: SpiceForgeRenderer uses linear resampling, 8x and a fixed Newton cap of 8; SchematicProcessor linear, 8x, cap 8; the SpiceForge plug-in sinc, 4x, cap 32 with 40 samples of latency it cannot report.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForgeRenderer/Program.cs",
+    "doi": "",
+    "title": "SpiceForgeRenderer Program.cs",
+    "version": "73b0f3f",
+    "locator": "lines 18-21",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mikeoliphant/SpiceForge/blob/73b0f3f04f512b176db4f7f6ab7d9587c00e26bd/SpiceForgePlugin/SpiceForgePlugin/SpiceForgePlugin.cs",
+    "doi": "",
+    "title": "SpiceForgePlugin.cs",
+    "version": "73b0f3f",
+    "locator": "lines 55-58, 275",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "research/rounds/r5-adversarial-report.md",
+    "doi": "",
+    "title": "R5 adversarial report (fresh-context reviewer)",
+    "version": "2026-12-10",
+    "locator": "section C-005/C-007",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-003",
+   "D-011"
+  ]
+ },
+ {
+  "id": "C-032",
+  "claim": "iPlug2's CMake skips the VST3 target with only a status message when the VST3 SDK is missing, and download-vst3-sdk.sh clones master unless given a tag.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/iPlug2/iPlug2/blob/533d99def597952eb046becd70c86adc34090ff2/Scripts/cmake/VST3.cmake",
+    "doi": "",
+    "title": "VST3.cmake",
+    "version": "533d99d",
+    "locator": "line 84",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/iPlug2/iPlug2/blob/533d99def597952eb046becd70c86adc34090ff2/Dependencies/IPlug/download-vst3-sdk.sh",
+    "doi": "",
+    "title": "download-vst3-sdk.sh",
+    "version": "533d99d",
+    "locator": "lines 7-10",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-004",
+   "T-024"
+  ]
+ },
+ {
+  "id": "C-033",
+  "claim": "ngspice as packaged in Ubuntu 24.04 is licensed BSD-3-Clause (Debian copyright file).",
+  "kind": "software",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "research/rounds/r5-adversarial-report.md",
+    "doi": "",
+    "title": "R5 adversarial report (fresh-context reviewer)",
+    "version": "2026-12-10",
+    "locator": "section C-005/C-007",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-010"
+  ]
+ },
+ {
+  "id": "C-034",
+  "claim": "With TEMP = TNOM = 21.0246 degC, ngspice 42's diode current implies a thermal voltage of 25.349997 mV, matching LiveSPICE's 25.35 mV.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/sp06-vt/vt.out",
+    "doi": "",
+    "title": "spike SP06",
+    "version": "ngspice-42",
+    "locator": "whole file",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-011",
+   "T-010"
+  ]
+ },
+ {
+  "id": "C-035",
+  "claim": "Pre-flight must also check component values: LiveSPICE's Quantity.Parse accepts arbitrary symbols, which only fail when the circuit is solved.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mikeoliphant/LiveSPICE/blob/b4403c107a989813409424651eddfd400472f953/Circuit/Utils/Quantity.cs",
+    "doi": "",
+    "title": "Quantity.cs",
+    "version": "b4403c1",
+    "locator": "line 77 (Expression.Parse of the remainder)",
+    "accessed": "2026-12-10",
+    "tier": 1
+   },
+   {
+    "url": "research/rounds/r5-adversarial-report.md",
+    "doi": "",
+    "title": "R5 adversarial report (fresh-context reviewer)",
+    "version": "2026-12-10",
+    "locator": "section C-005/C-007",
+    "accessed": "2026-12-10",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-007",
+   "T-044"
   ]
  }
 ]

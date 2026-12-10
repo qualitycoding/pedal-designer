@@ -1,0 +1,11 @@
+* SP06: ngspice thermal voltage at TEMP=TNOM=21.0246 degC; expected I = 1e-12*(exp(0.5/0.02535)-1)
+V1 a 0 0.5
+D1 a 0 DM
+.model DM D (IS=1p N=1)
+.options temp=21.0246 tnom=21.0246 gmin=1e-18
+.control
+op
+print -i(V1)
+quit
+.endc
+.end

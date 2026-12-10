@@ -1,0 +1,2 @@
+-i(v1) = 3.681011e-04
+ngspice I=3.681011000e-04 expected 3.681002491e-04 ratio 1.000002312 implied VT=25.349997 mV

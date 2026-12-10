@@ -1,7 +1,7 @@
 ---
 id: K-20261210T183014Z-livespice-models-a-diode-as-is-exp-v-n-vt-1-with-a
 statement: "LiveSPICE models a diode as IS*(exp(V/(n*VT))-1) with a linear extension above x=50 and a thermal voltage VT of 25.35 mV, so an ngspice reference needs TEMP=TNOM of about 21.02 degC and N, IS copied."
-status: current
+status: superseded
 supersedes: []
 tags: [subject:livespice, domain:audio, tech:csharp, phase:research]
 applies_to_version: "b4403c107a989813409424651eddfd400472f953"

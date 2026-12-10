@@ -1,0 +1,143 @@
+# Decisions (D-###), interfaces and decision rules
+
+## Architecture decisions
+
+### D-001 Create `main` before the generation branch
+- Decision: the planner pushed a one-file commit (`README.md`, 0b58437) to `main` of the empty repository before pushing the generation branch.
+- Reason: GitHub makes the first pushed branch the default branch; pushing `gen-*` first would have made it the default, and the intake route (A-014) needs `main`. `default_branch` was read back from api.github.com after the push (skill git-push-access-and-credentials rule 9).
+
+### D-002 Fork SpiceForge into this repository
+- Decision: the application is SpiceForge (C-001: MIT) at commit `73b0f3f04f512b176db4f7f6ab7d9587c00e26bd`, merged into `main`'s history with `git merge --allow-unrelated-histories` from a remote `upstream`, so upstream history and attribution are kept and later upstream changes can be merged. Its submodules (`Dependencies/LiveSPICE`, `SpiceForgePlugin/Dependencies/AudioPlugSharp`) keep the commits that pin records.
+- New code lives in new projects `PedalDesigner.Core` (values, pre-flight, blocks, control naming), `PedalDesigner.Export` (C++ emitter and project writer), `PedalDesigner.Cli` (the `pd` command) and additions to `SpiceForgeServer` and `SpiceForgeWebUI`. Upstream files are edited only where a feature needs it; each edit is listed in `DEVIATIONS.md`-style notes in `docs/UPSTREAM_CHANGES.md` (created in S-001).
+- Branding: the window title and README say "Pedal Designer, based on SpiceForge"; SpiceForge's LICENSE, CREDITS.md and copyright lines stay. The app never presents itself as SpiceForge.
+- Rejected: LiveSPICE alone (Windows-only WPF user interface, pots re-solve, C-002); a new editor and solver from scratch (scope); PedalSpice and the erelguitars simulator (closed source).
+
+### D-003 Exported engine: emit C++ from SpiceForge's compiled code, port the rest
+- Decision: `PedalDesigner.Export` builds the circuit as `SpiceForgeRenderer` does (dynamic pots and switches, LinearOversampler, 8x, Newton iteration cap 8: the same entry-point settings `pd render`, `pd bench` and the editor's preview use; C-031) and produces a C++ engine made of:
+  1. the step lambda (`CompiledCircuit`'s `StepFunction`, C-005) and the linear-term Jacobian evaluator lambda (`ExpressionEvaluator`, created in `CircuitInterpreter`), both translated by `CppEmitter`, an `ExpressionVisitor` that handles exactly the node types and calls listed in C-005 (arithmetic, comparisons, Condition/IfThen, Block with variables, Assign, Label/Goto loops, Convert, array access, constants, `Math.Abs/Log/Min`, `ComputerAlgebra.LinqCompiler.StandardMath` functions mapped to `<cmath>`, `CircuitInterpreter.SolveLinearStep`). `StandardMath.If` is emitted as a function call that evaluates both arguments, as C# does. Parameter names are sanitised to `v<n>`. Array constants are mapped by reference identity to generated arrays with their contents.
+  2. a hand-written port in `pd_runtime.hpp` of `CircuitInterpreter.SolveLinearStep`, `LinearPortReduction.Update` and its helpers (`Through`, `Keep`, `Fold`, the learned masks exported as data), the step driver (time, history rotation, output copy), `LinearOversampler`, and the control layer of `SchematicProcessor`: wiper taper through LiveSPICE's `SweepType` with the clamp to [1e-3, 1-1e-3], pot and switch ramps, ganging by group and Speaker V0dBFS scaling.
+  3. the DC operating point that the analysis computes at the export-time control positions, written into the generated code as the initial `history` and `y`.
+- The emitter refuses (exit 4, naming the node type or method) any node or method it does not translate, including `CallSegment` (black-box mode) and delegates compiled by `Module.Compile` for functions outside `StandardMath`.
+- Ramps: the plug-in uses SchematicProcessor's pot ramp (5 ms) and switch ramp; the headless harness `pd_engine_render` takes `--ramp-ms` (default 0) so that it matches `pd render`, which has no ramp by default (C-019).
+- Contract: the emitted engine reproduces `pd render` on the same input and automation to -100 dB (T-022) and meets the ngspice references (T-023). Bit-identity is not promised: FMA contraction and libm differences change the last bits (R5 report, C-005), so the generated project compiles with `-ffp-contract=off` (GCC/Clang) and `/fp:precise` (MSVC), and the fixture set excludes circuits that SpiceForge's own lessons show amplify roundoff (Orange Squeezer, Rat at 0.5 input).
+- When a host restores different positions before processing, `Engine::reset()` runs the step function on zero input for 0.5 s of samples outside the audio callback (iPlug2 `OnReset`), so the first audible block starts settled.
+- Rejected alternatives: WDF through chowdsp_wdf or wdf_compiler (needs a tree decomposition and R-type adaptors, and its output would not match the live simulation, so the owner would hear a different pedal in the DAW); Faust `wdmodels.lib` (same parity problem); a per-design .NET plug-in through AudioPlugSharp (runs the .NET runtime in the DAW; A-005 chose C++); a NAM capture (static knob snapshots); translating only the step lambda (pots would be fixed: C-005 as weakened by R5).
+
+### D-004 Plug-in shell: iPlug2 with VST3 SDK v3.8.1, generic IGraphics editor
+- Decision: the generated project uses iPlug2 at `533d99def597952eb046becd70c86adc34090ff2` and the VST3 SDK tag `v3.8.1_build_84`, both cloned by the export into a cache (`<cache>/iPlug2-533d99d`), the SDK through iPlug2's `Dependencies/IPlug/download-vst3-sdk.sh v3.8.1_build_84`. The editor is IGraphics (NanoVG): one knob per pot and one switch control per switch, labelled with the circuit's control names, in a grid of at most 6 controls per row.
+- Correction recorded: iPlug2's licence is zlib-style, not MIT (C-010); it is permissive and compatible with this repository's MIT licence. A-005 is read with this correction.
+- The SDK tag is always passed explicitly (`download-vst3-sdk.sh` fetches `master` without one), and every build step asserts that the bundle and its binary exist (`<Name>.vst3/Contents/x86_64-linux/<Name>.so` on Linux, `<Name>.vst3/Contents/x86_64-win/<Name>.vst3` on Windows), because iPlug2's CMake skips the VST3 target with only a status message when the SDK is missing (VST3.cmake:84; R5 report).
+- Linux build dependencies for IGraphics (X11/xcb, GL, GTK3, freetype, fontconfig development packages) are installed in CI from the list in iPlug2's Documentation/cmake.md at the pinned commit; pluginval runs under `xvfb-run -a` on Linux through the wrapper `tools/ci/pluginval.sh`, which CI passes as `PLUGINVAL`.
+- Parameters are static: one VST3 parameter per pot (0 to 1, default the export-time wiper) and one per switch (stepped, `positions - 1` steps), in the order `pd controls` lists them, with parameter IDs 0..n-1. Pot tapers stay inside the circuit (LiveSPICE's `SweepType`), so the host's 0 to 1 value is the wiper position, exactly as the live app's knob.
+- Decision rule (spike first, S-004): if the iPlug2 Linux VST3 build of the template fails on `ubuntu-24.04` after following iPlug2's documented Linux dependencies, switch the shell to DPF (ISC-style licence; research/rounds/round-1.md source 7), record it as a deviation, and halt at G-004 before building on it.
+
+### D-005 RKM and SI value entry
+- Decision: `PedalDesigner.Core.Values.Parse(text, expectedUnit)` accepts, after trimming:
+  1. LiveSPICE's own forms (anything `Quantity.Parse` accepts, for example `4.7k`, `4.7 kΩ`, `100n`, `10 µF`);
+  2. RKM forms matching `^([0-9]*)([pnuµμmRrkKMG])([0-9]+)$` or `^([0-9]+)([pnuµμmRrkKMG])$`, optionally followed by the expected unit's symbol or, for resistance, `ohm`/`Ohm`/`Ω` (case-insensitive for `ohm`). The letter is the decimal point and the multiplier: p 1e-12, n 1e-9, u µ μ 1e-6, m 1e-3, R r 1, k K 1e3, M 1e6, G 1e9. At least one digit must appear. `R` and `r` are accepted only for resistance.
+- Output: the value as a double and the canonical LiveSPICE string (`Quantity.ToString()`), which is what the schematic stores, so files stay `.schx` compatible (SpiceForge AGENTS.md).
+- Refused (exit 4): empty text, two letters (`4k7k`), a unit that is not the expected one (`4k7F` for a resistor), `R` for a capacitor, negative values for R, C and L, and non-finite results.
+- The server's `values.check` op applies this parser before its existing check, so the properties panel accepts `4k7` and shows `4.7 kΩ`.
+
+### D-006 Blocks ("My Blocks")
+- Decision: a block is a LiveSPICE subcircuit schematic (`.schx`) in the block library folder (`<settings>/blocks/`), using LiveSPICE's `Port` components as its terminals (C-007).
+- Capture (`pd block capture`, server op `blocks.capture`): the selected symbols and the wires wholly inside the selection are copied into the block file. Every connection between a selected terminal and an unselected element becomes a `Port`; ports are named `P1..Pn` in order of the boundary point's (y, x) unless the caller supplies names; boundary points on the same node share one port. The selection must not contain `Input`, `Speaker` or `Port` components (refused, exit 4).
+- With `--replace-out`, the parent schematic is rewritten with the selection replaced by one instance of the block, wired to the same nodes, so the circuit is unchanged (T-040).
+- Control naming (C-007 weakened, C-028): every pot, switch and group inside a subcircuit instance is named by its instance path, `<instance>/<name>` (for example `X1/Treble`; nested `X1/X3/Tone`). `pd controls`, the server's control list, the renderer, saved positions and the exporter all use these names, and matching is on the full name only: a top-level `Treble` never moves `X1/Treble`, and a group `Gain` inside a block becomes `X1/Gain` and `X2/Gain`, so groups gang within an instance but never across instances. Top-level names are unchanged. This replaces SpiceForge's `X1.Treble` prefix and its fallback matching on bare names and groups (`DynamicPots.Matches`, `CircuitLoader.SetPots`), listed in docs/UPSTREAM_CHANGES.md.
+- A placed block is embedded in the parent file as a `Circuit` component holding its components and their node connections (C-029, read from `Subcircuit Tone Stacks.schx`), so parent files keep working when the library moves; the library file is only the source for placing new instances.
+- LiveSPICE embeds a subcircuit's components in the parent file (C-029), so a block cannot reference itself by path; the hostile case is depth: a schematic nesting subcircuits deeper than 64 levels is refused with exit 4 before it is built (T-042).
+
+### D-007 Pre-flight checks
+- Decision: `pd preflight` (server op `preflight.run`) runs LiveSPICE's own build check (C-020) and adds these checks, each with a stable code and a plain-English message naming the components involved:
+
+| Code | Level | Condition |
+|---|---|---|
+| `NO_GROUND` | error | no Ground component |
+| `NO_INPUT` | error | no Input component |
+| `NO_OUTPUT` | error | no Speaker component |
+| `UNCONNECTED_TERMINAL` | warning | a terminal on no node shared with another terminal (existing check) |
+| `DUPLICATE_NAME` | error | existing check |
+| `NO_DC_PATH` | error | a node with no path to ground through resistors, inductors, sources, rails, closed switches, pots or junction devices (capacitors only) |
+| `SHORTED_SOURCE` | error | a Rail or voltage source whose terminals are on the same node |
+| `DC_NOT_CONVERGED` | error | the DC operating point cannot be solved |
+| `INVALID_VALUE` | error | a component property fails the server's `values.check` (LiveSPICE's `Quantity.Parse` accepts arbitrary symbols that only fail when solving; R5 report) |
+| `BJT_CUTOFF` | warning | at the DC operating point a BJT's base-emitter junction is forward-biased by less than 0.3 V in magnitude |
+
+- Not in version 1 (no fixture could be built and verified at planning time): op-amp-at-rail and BJT-saturation warnings. They are listed in the README's known limitations.
+
+- The DC operating point is LiveSPICE's initial conditions from the analysis (the same values the engines start from).
+
+### D-008 Export project and build
+- `pd export emit <schematic> --out <dir> --name <PluginName>` writes: `CMakeLists.txt`, `src/Engine.hpp`, `src/Engine.cpp` (generated), `src/pd_runtime.hpp` (copied), `src/Plugin.hpp`, `src/Plugin.cpp`, `config.h` (iPlug2 configuration), `harness/pd_engine_render.cpp` (headless renderer used by tests), `export.json` (manifest; schema in Interfaces below) and `NOTICE.txt` (iPlug2, VST3 SDK and SpiceForge notices).
+- `--name` must match `^[A-Za-z][A-Za-z0-9 _-]{0,47}$`; anything else is refused with exit 4. `--out` must be an empty or non-existent directory; the emitter never writes outside it (T-026).
+- `pd export build <dir> [--iplug2 <path>]` configures and builds the VST3 target with CMake. If `cmake`, a C++ compiler or `git` (when no `--iplug2` is given) is missing, it exits 5 with `{"error":"toolchain-missing","missing":[...]}` and builds nothing (T-025).
+- The plug-in's unique ID is derived from the SHA-256 of the name, so two exports with different names never share an ID; the manufacturer code is `QcPd`.
+
+### D-009 Where verification runs
+- The planning sandbox cannot build or run C# code (C-022: classifier refusal; NuGet unreachable, C-021). Every check that needs the app runs in CI on the target repository (GitHub Actions, `ubuntu-24.04` and `windows-2022`), and the implementer reads results through api.github.com check runs and annotations (public repository), or locally where its own environment can build.
+- The frozen acceptance suite is black-box: Python tests drive the `pd` command named by the environment variable `PD_CLI`, so the same tests ran red at planning time against a stub (`tests/stub/pd_stub.py`) and run green against the real CLI.
+
+### D-010 Licences of what is shipped
+- The repository is MIT (A-007). Code brought in: SpiceForge, LiveSPICE, ComputerAlgebra, AudioPlugSharp, NAudio (MIT), UILayout (MPL-2.0, file level, unmodified), MonoGame (MS-PL) for the existing generic plug-in only. Exported plug-ins contain generated code, `pd_runtime.hpp` (this repository, MIT), iPlug2 (zlib-style) and the VST3 SDK (MIT); their `NOTICE.txt` carries those notices. No ASIO SDK code is used (C-025). The generic AudioPlugSharp plug-in from SpiceForge stays as upstream ships it and is not part of this plan's deliverables.
+
+### D-011 Accuracy references
+- Engine accuracy is checked against ngspice 42 references made by a committed script (`tests/fixtures/make_refs.py`, from spike SP02) from hand-written netlists of LiveSPICE's test schematics `Floating Diode Clipper` and `Passive 2ndOrder Lowpass RC` (C-016), with LiveSPICE's thermal voltage (TEMP = TNOM = 21.0246 degC, C-015), diode cards with IS and N only, and the LinearOversampler operator applied to the reference (C-013, C-017). Each reference records what it was built for in `refs/README.md`: 8x, linear resampling, iteration cap 8. Scope: one memoryless nonlinear and one linear circuit; nonlinear circuits with memory are covered by C++/C# parity (T-022) and listening (S-LISTEN), because at 8x BDF2's own error on such a circuit is near -82 dB (C-014) and a -80 dB gate there would be meaningless (R5 report).
+
+### D-012 CI matrix
+- `ubuntu-24.04` and `windows-2022` jobs, `fail-fast: false`, run: build, the frozen pytest suite, export build, pluginval. No ARM64, libc-variant or oldest-toolchain jobs: A-004 supports x64 Windows and Linux only and the app is distributed only as source in version 1 (waiver of protocol 3.9 item 3, recorded here).
+
+### D-013 Mutation testing opt-out
+- `S-MUTATE` is omitted. The correctness gate for the engine and exporter is reference comparison (ngspice and C#/C++ parity) whose failure modes mutation testing of C# or generated C++ would not add to; mature C# mutation tooling (Stryker.NET) needs NuGet, which the planning sandbox cannot reach to measure a baseline. The adversarial review (S-ADVERSARIAL) covers the value parser and file handling instead.
+
+### D-014 Planning artifacts on `main`
+- Travel to `main` in the pull request: `HANDOFF.md`, `plan/`, `tests/`, `EXECUTION_LOG.md`, `DEVIATIONS.md`. Stay on the generation and implementation branches: `research/`, `premortem/`, `.checkpoints/`, `lessons/`, `knowledge/`, `RETROSPECTIVE.md`.
+
+### D-015 Listening validation design
+- See plan/GATES.md G-LISTEN and step S-LISTEN. References are the ngspice renders of the two fixture circuits and of one pedal circuit (the LiveSPICE example `Ibanez Tube Screamer TS-9`) rendered by ngspice from the netlist `pd netlist` writes; candidates are the exported plug-in's headless renders. All are produced by the project, so all are redistributable (A-010); no private references.
+
+## Interfaces
+
+### The `pd` command
+Run as the command line in `PD_CLI` (split with `shlex`). Every subcommand writes one JSON object to standard output. Exit codes: 0 success; 2 usage error; 3 not implemented (stub only); 4 invalid input (JSON `{"error": "<message>"}`); 5 toolchain missing; 6 internal failure (exception text in `error`).
+
+| Subcommand | Arguments | Success JSON |
+|---|---|---|
+| `value parse` | `<text> --unit ohm|F|H|V|A` | `{"input": str, "value": float, "unit": str, "canonical": str}` |
+| `controls` | `<schematic>` | `{"pots": [{"name": str, "position": float, "sweep": str}], "switches": [{"name": str, "positions": int, "position": int}]}` |
+| `render` | `<schematic> --in <f64le> --out <f64le> [--pot name=v]... [--switch name=i]... [--pot-at seconds:name=v]... [--oversample N]` | `{"samples": int, "sample_rate": 48000, "capped_steps": int}`; input and output are raw little-endian float64 at 48 kHz, one channel |
+| `preflight` | `<schematic>` | `{"errors": [Problem], "warnings": [Problem]}`, `Problem = {"code": str, "message": str, "elements": [str]}` |
+| `block capture` | `<schematic> --select <name,...> --name <BlockName> --out <dir> [--ports <n1,n2,...>] [--replace-out <file>]` | `{"file": str, "ports": [{"name": str, "number": int}], "controls": [str], "replaced": str or null}` |
+| `netlist` | `<schematic> --out <file.cir>` | `{"file": str}`; ngspice deck of the circuit at its current control positions (used for D-015 only) |
+| `export emit` | `<schematic> --out <dir> --name <PluginName> [--oversample N]` | the manifest (below) |
+| `export build` | `<dir> [--iplug2 <path>]` | `{"vst3": str}` |
+| `bench` | `<schematic> --seconds S --block 128 [--pot-sweep] [--engine csharp|cpp --export-dir <dir>]` | `{"mean_us_per_sample": float, "max_block_fraction": float, "blocks": int}`; `max_block_fraction` is the longest block's processing time divided by the block's duration |
+| `server-op` | `<op> --args <json>` | the op's result, through the server's own dispatcher, without a socket |
+
+### Manifest `export.json`
+```
+{"name": str, "plugin_id": str, "oversample": int, "sample_rate_built": 48000,
+ "parameters": [{"id": int, "name": str, "kind": "pot"|"switch", "default": float, "steps": int}],
+ "engine_sha256": str, "spiceforge_commit": str, "iplug2_commit": str, "vst3_sdk_tag": str}
+```
+
+### Headless harness `pd_engine_render`
+Built by the exported project's `pd_engine_render` target: `pd_engine_render --in <f64le> --out <f64le> [--param id=value]... [--param-at seconds:id=value]...`; same sample format as `pd render`; exit 0 on success.
+
+### Server ops added
+`preflight.run {document}` -> as `pd preflight`; `blocks.capture {document, select, name, ports?}` -> as `pd block capture`; `blocks.list {}` -> `{"blocks": [{"name", "file", "ports"}]}`; `export.emit {document, name, out}` and `export.build {dir}` -> as the CLI. `values.check` accepts RKM (D-005).
+
+## Decision rules (if -> then)
+
+| Fork | Rule |
+|---|---|
+| `dotnet restore` fails in CI | Retry the job once (transient NuGet errors); if it fails again, halt with BLOCKED.md naming the package. |
+| The emitter meets an expression node or method it does not translate | Add a translation for it with a unit test in `PedalDesigner.Export.Tests` (not frozen) and record a deviation; never fall back to calling C#. |
+| T-022 parity misses its threshold on a fixture | Look for the first sample that differs by more than 1e-9 relative; if it is a Newton-capped step (`capped_steps` > 0 at that sample) on both engines, record the per-circuit figures and halt at G-005; otherwise it is an emitter defect: fix it. The implementer never changes the threshold. |
+| T-010/T-011/T-023 accuracy misses -80 dB | Halt at G-005 with the measured figures; do not change tolerances or oversampling. |
+| iPlug2 Linux build fails (S-004 spike) | D-004 rule: DPF fallback, deviation, halt at G-004. |
+| pluginval fails | Read the failing test name; fix the plug-in; never lower the strictness level (5) or add skips. |
+| Performance budget T-030 or T-031 missed on a runner | Profile with `pd bench`; optimise once; if still missed, halt at G-005 with per-runner figures (relaxing a target is the owner's decision, Rule 14). |
+| A preflight check fires on a LiveSPICE example circuit that runs correctly | Treat as a false positive: narrow the condition, add the circuit to the fixture set, record a deviation. |
+| Upstream SpiceForge has moved when S-001 runs | Use the pinned commit regardless; record the newer HEAD in EXECUTION_LOG.md. |
+| A security scan (`dotnet list package --vulnerable`) reports a vulnerability | High or Critical: upgrade the package within its major version or halt with BLOCKED.md; Medium or Low: record as R-### in reviews/CODE_REVIEW.md. |
+| **Default rule** | Choose the most reversible option that does not expand scope, log it in `DEVIATIONS.md` with rationale, and continue, unless it touches frozen tests, security, data integrity, a public interface, research integrity, or (upward) a statement's evidence class, in which case halt and write `BLOCKED.md`. |

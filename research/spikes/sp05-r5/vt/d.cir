@@ -1,0 +1,11 @@
+* VT check
+V1 a 0 0.5
+D1 a 0 DM
+.model DM D (IS=1p N=1)
+.options temp=21.02 tnom=21.02 gmin=1e-18
+.control
+op
+print -i(V1)
+quit
+.endc
+.end

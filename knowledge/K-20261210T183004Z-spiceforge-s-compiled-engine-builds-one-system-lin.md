@@ -1,7 +1,7 @@
 ---
 id: K-20261210T183004Z-spiceforge-s-compiled-engine-builds-one-system-lin
 statement: "SpiceForge's compiled engine builds one System.Linq.Expressions lambda per timestep (StepFunction) that reads live coefficients from runtime arrays; the tree is reachable (LastStepForTesting)."
-status: current
+status: superseded
 supersedes: []
 tags: [subject:spiceforge, domain:audio, tech:csharp, phase:research]
 applies_to_version: "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd"

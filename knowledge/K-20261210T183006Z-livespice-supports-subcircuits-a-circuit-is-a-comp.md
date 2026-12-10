@@ -1,7 +1,7 @@
 ---
 id: K-20261210T183006Z-livespice-supports-subcircuits-a-circuit-is-a-comp
 statement: "LiveSPICE supports subcircuits: a Circuit is a Component, Port components are its external terminals, and SpiceForge sets pots and switches inside subcircuits by name or group."
-status: current
+status: superseded
 supersedes: []
 tags: [subject:livespice, domain:audio, tech:csharp, phase:research]
 applies_to_version: "b4403c107a989813409424651eddfd400472f953"

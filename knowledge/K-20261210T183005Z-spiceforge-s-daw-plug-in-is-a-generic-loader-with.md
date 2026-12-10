@@ -1,7 +1,7 @@
 ---
 id: K-20261210T183005Z-spiceforge-s-daw-plug-in-is-a-generic-loader-with
 statement: "SpiceForge's DAW plug-in is a generic loader with a fixed pool of 16 pot and 8 switch host parameters named 'Pot 1' and so on, mapped to a schematic's controls in order."
-status: current
+status: superseded
 supersedes: []
 tags: [subject:spiceforge, domain:audio, tech:csharp, phase:research]
 applies_to_version: "73b0f3f04f512b176db4f7f6ab7d9587c00e26bd"
