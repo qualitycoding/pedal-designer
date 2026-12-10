@@ -1,7 +1,7 @@
 {
  "run_id": "gen-20261210T175941Z-pedal-designer",
  "branch": "gen-20261210T175941Z-pedal-designer",
- "sequence": 6,
+ "sequence": 7,
  "protocol_versions": {
   "core": "4.0",
   "software-ci": "1.0",
@@ -71,13 +71,13 @@
   "T4": "haiku"
  },
  "tier_substitutions": [],
- "phase": "3",
- "subphase": "3.6",
+ "phase": "4",
+ "subphase": "4.1",
  "rounds": {
   "research": 3,
   "exploration": 0,
   "proof_review": 0,
-  "cold_read": 4,
+  "cold_read": 5,
   "premortem": 0,
   "audit": 0
  },
@@ -90,10 +90,10 @@
   "1.3",
   "1.4",
   "2B",
-  "2E"
+  "2E",
+  "3.6"
  ],
  "pending": [
-  "3.6",
   "4",
   "4.7",
   "5"
