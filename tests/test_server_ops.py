@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Server ops behind the editor (D-005 to D-008 'Server ops added'), called through the server's own dispatcher by
 `pd server-op` (no socket)."""
 import json, math

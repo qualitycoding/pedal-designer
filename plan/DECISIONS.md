@@ -93,7 +93,9 @@
 - Travel to `main` in the pull request: `HANDOFF.md`, `plan/`, `tests/`, `EXECUTION_LOG.md`, `DEVIATIONS.md`. Stay on the generation and implementation branches: `research/`, `premortem/`, `.checkpoints/`, `lessons/`, `knowledge/`, `RETROSPECTIVE.md`.
 
 ### D-015 Listening validation design
-- See plan/GATES.md G-LISTEN and step S-LISTEN. References are the ngspice renders of the two fixture circuits and of one pedal circuit (the LiveSPICE example `Ibanez Tube Screamer TS-9`) rendered by ngspice from the netlist `pd netlist` writes; candidates are the exported plug-in's headless renders. All are produced by the project, so all are redistributable (A-010); no private references.
+- References: ngspice renders (make_refs.py's method) of the two accuracy fixtures, clipper and rc2, each driven by six synthetic guitar DI phrases made by `tools/listen/make_di.py` (Karplus-Strong plucked strings, fixed seed): 12 stems. Candidates: the exported plug-in engine's headless renders (`pd_engine_render`) of the same 12. All material is produced by the project, so it is redistributable (A-010); no private references.
+- Demos (the part a listener can judge): headless renders through the exported TS-9 and Fuzz Face engines of each DI phrase, and one render per pot with that pot swept from 0 to 1 over 4 s, plus one TS-9 render with a pot jumped at 2 s (zipper or click check). Event files list each render's phrase and automation.
+- Because references and candidates agree to about -80 dB or better, the blind pairs are expected to be at chance; the gate's value is in the demo questions (pot tapers, zipper noise, clicks, start-up thump, tone of a fuzz).
 
 ## Interfaces
 
@@ -107,11 +109,11 @@ Run as the command line in `PD_CLI` (split with `shlex`). Every subcommand write
 | `render` | `<schematic> --in <f64le> --out <f64le> [--pot name=v]... [--switch name=i]... [--pot-at seconds:name=v]... [--oversample N]` | `{"samples": int, "sample_rate": 48000, "capped_steps": int}`; input and output are raw little-endian float64 at 48 kHz, one channel |
 | `preflight` | `<schematic>` | `{"errors": [Problem], "warnings": [Problem]}`, `Problem = {"code": str, "message": str, "elements": [str]}` |
 | `block capture` | `<schematic> --select <name,...> --name <BlockName> --out <dir> [--ports <n1,n2,...>] [--replace-out <file>]` | `{"file": str, "ports": [{"name": str, "number": int}], "controls": [str], "replaced": str or null}` |
-| `netlist` | `<schematic> --out <file.cir>` | `{"file": str}`; ngspice deck of the circuit at its current control positions (used for D-015 only) |
 | `export emit` | `<schematic> --out <dir> --name <PluginName> [--oversample N]` | the manifest (below) |
 | `export build` | `<dir> [--iplug2 <path>]` | `{"vst3": str}` |
 | `bench` | `<schematic> --seconds S --block 128 [--pot-sweep] [--engine csharp|cpp --export-dir <dir>]` | `{"mean_us_per_sample": float, "max_block_fraction": float, "blocks": int}`; `max_block_fraction` is the longest block's processing time divided by the block's duration |
 | `server-op` | `<op> --args <json>` | the op's result, through the server's own dispatcher, without a socket |
+| `serve` | `--port <p>` | starts the editor server on 127.0.0.1:p without opening a browser or an audio device (`--open none --audio None`) and prints one line `URL: <url with token>` when listening; runs until terminated |
 
 ### Manifest `export.json`
 ```

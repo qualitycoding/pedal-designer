@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Generates the ngspice references for the engine-accuracy tests (T-010, T-011, T-023) from spike SP02's method.
 Run from this directory with ngspice 42 on PATH: python make_refs.py. Writes refs/input_48k.f64 and
 refs/<circuit>_ref_48k.f64 (raw little-endian float64, 48 kHz, one channel).

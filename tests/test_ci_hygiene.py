@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """CI honesty (Rule 14; skill ci-gate-must-be-able-to-fail). Static checks over the repository's workflows."""
 import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent

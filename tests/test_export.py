@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Per-design VST3 export (D-003, D-004, D-008; A-005, A-006, A-008, A-009)."""
 import json, os, pathlib, shutil, subprocess, sys
 import numpy as np

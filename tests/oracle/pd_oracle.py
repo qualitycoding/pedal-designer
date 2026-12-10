@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Independent oracle for part of the `pd` interface, used at planning time to show that tests T-001 to T-003 and
 T-010/T-011 can pass (frozen-test-integrity rule 3). Implements `value parse` (from D-005's text) and `render` for
 the two fixture circuits clipper.schx and rc2.schx only (own BDF2 + Newton model with LinearOversampler semantics,

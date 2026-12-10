@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Real-time budgets (A-016: 48 kHz, 128-sample blocks, under 25 % of one core for a typical two-transistor fuzz;
 'without stutter' read as no block taking more than half its duration). Targets are unmeasured defaults
 (lesson L-20261009T234100Z); a miss on a runner halts at G-005 (plan/DECISIONS.md). They apply to the CI runner

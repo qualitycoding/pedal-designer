@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Editor smoke tests through a real browser (A-008; lesson L-20261128T175500Z: page glue needs a test that runs the
 page script). They run in CI, where Playwright's Chromium is installed (plan/ENVIRONMENT.md). The server is started
 by `pd serve --port <port>`, which prints one line `URL: <url>` once it is listening (plan/DECISIONS.md, Interfaces);

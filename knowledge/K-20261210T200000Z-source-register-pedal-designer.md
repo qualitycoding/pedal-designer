@@ -1,12 +1,12 @@
 ---
 id: K-20261210T200000Z-source-register-pedal-designer
-statement: "Source register for the pedal-designer planning run (gen-20261210T175941Z): 25 sources checked, 3 corroborating, 3 not relevant, 2 unreachable, 17 used; 2 have a licence that was not read from the source."
+statement: "Source register for the pedal-designer planning run (gen-20261210T175941Z): 25 sources checked, 3 corroborating, 3 not relevant, 2 unreachable, 17 used; 1 has a licence recorded as unknown (the .NET SDK package)."
 status: current
 supersedes: []
 tags: [subject:pedal-designer, domain:audio, tech:csharp, tech:cpp, phase:research, kind:source-register]
 applies_to_version: version-independent
 source: { url: "", doi: "", title: "Source register, run gen-20261210T175941Z-pedal-designer", locator: "table below", accessed: 2026-12-10, tier: n/a }
-confidence: single-source
+confidence: verified
 derived_from: [C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008, C-009, C-010, C-011, C-012, C-013, C-014, C-015, C-016, C-017, C-018, C-019, C-020, C-021, C-022, C-023, C-024, C-025, C-026, C-027, C-028, C-029, C-030, C-031, C-032, C-033, C-034, C-035]
 discovered_by: planner
 run: gen-20261210T175941Z-pedal-designer
@@ -25,10 +25,10 @@ recorded_at: 2026-12-10T20:00:00Z
 | 9 | VST 3 SDK, Steinberg | https://github.com/steinbergmedia/vst3sdk | v3.8.1_build_84 (3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96) | 2026-12-10 | 1 | used | Plug-in SDK used by iPlug2 builds; licence text. | C-011 | MIT (LICENSE.txt) | redistribute (build dependency, notice kept) | none |
 | 10 | AudioPlugSharp, Mike Oliphant | https://github.com/mikeoliphant/AudioPlugSharp | 4701cd9f0739723248f0da08be249e067dfd6b20 | 2026-12-10 | 1 | corroborating | C# plug-in adapters used by SpiceForge's generic plug-in; licence. | C-026 | MIT (LICENSE file) | read only | none |
 | 11 | NAudio, Mark Heath | https://github.com/naudio/NAudio | HEAD 2026-12-10 (18a5be8) | 2026-12-10 | 1 | used | Audio library; its ASIO package calls drivers through its own COM definitions and ships no ASIO SDK. | C-025 | MIT (LICENSE file) | read only | none |
-| 12 | pluginval, Tracktion | https://github.com/Tracktion/pluginval | v1.0.4 (ed19c2c16b57a6d94db391bea3ef4a80b769d5bf) | 2026-12-10 | 1 | used | Plug-in validator; CLI options and the messages it prints. | C-027, C-030 | GPL-3.0 per upstream; LICENSE file not read | read only (tool run in CI, not shipped) | releases API 403 from sandbox |
-| 13 | GitHub Actions runner images | https://github.com/actions/runner-images | 1937559d16e74ef8152d9c781d2ebafd2501d8b5 | 2026-12-10 | 1 | used | Supported runner labels and the Visual Studio versions on Windows images. | C-023 | MIT per repository; LICENSE file not read | read only | none |
+| 12 | pluginval, Tracktion | https://github.com/Tracktion/pluginval | v1.0.4 (ed19c2c16b57a6d94db391bea3ef4a80b769d5bf) | 2026-12-10 | 1 | used | Plug-in validator; CLI options and the messages it prints. | C-027, C-030 | GPL-3.0 (LICENSE file at tag v1.0.4, read in R7 review) | read only (tool run in CI, not shipped) | releases API 403 from sandbox |
+| 13 | GitHub Actions runner images | https://github.com/actions/runner-images | 1937559d16e74ef8152d9c781d2ebafd2501d8b5 | 2026-12-10 | 1 | used | Supported runner labels and the Visual Studio versions on Windows images. | C-023 | MIT (LICENSE file, read in R7 review) | read only | none |
 | 14 | Git tag lists (actions/checkout, setup-dotnet, setup-node, setup-python, upload-artifact, cache; pins of SpiceForge, LiveSPICE, AudioPlugSharp, iPlug2, vst3sdk, chowdsp_wdf, pluginval) | https://github.com/actions/checkout | 2026-12-10 | 2026-12-10 | 1 | used | Existence checks and commit hashes of every pinned tag. | C-024 | n/a (metadata) | read only | none |
-| 15 | Ubuntu 24.04 archive: dotnet-sdk-10.0, ngspice | http://archive.ubuntu.com/ubuntu | noble, 2026-12-10 | 2026-12-10 | 1 | used | Packages installed in the planning sandbox: .NET SDK 10.0.115 and ngspice 42. | C-012, C-021 | ngspice BSD-3-Clause (Debian copyright file, read by R5); .NET MIT | read only (tools) | none |
+| 15 | Ubuntu 24.04 archive: dotnet-sdk-10.0, ngspice | http://archive.ubuntu.com/ubuntu | noble, 2026-12-10 | 2026-12-10 | 1 | used | Packages installed in the planning sandbox: .NET SDK 10.0.115 and ngspice 42. | C-012, C-021 | ngspice BSD-3-Clause (Debian copyright file line 18, read by R5 and the R7 review); .NET licence not confirmed from /usr/share/doc/dotnet-sdk-10.0/copyright (unknown) | read only (tools) | none |
 | 16 | ngspice 42 runs (spikes SP01, SP02, SP06) | research/spikes/ | 2026-12-10 | 2026-12-10 | 1 | used | Batch transient and operating-point runs producing the references and the thermal-voltage check. | C-012..C-014, C-034 | project's own output (MIT) | redistribute | none |
 | 17 | PyPI JSON API (numpy, pytest, playwright, soundfile, dotnet-sdk, dotnet, pythonnet, dotnetcore2) | https://pypi.org/pypi/ | 2026-12-10 | 2026-12-10 | 1 | used | Current versions for the test pins; no .NET 10 SDK on PyPI. | pins | numpy BSD-3-Clause, pytest MIT, playwright Apache-2.0, soundfile BSD-3-Clause (PyPI metadata) | read only | none |
 | 18 | npm registry dotnet-sdk-10.0 | https://registry.npmjs.org/dotnet-sdk-10.0 | 2026-12-10 | 2026-12-10 | 1 | not relevant | Not found. | none | n/a | read only | none |

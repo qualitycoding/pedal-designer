@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Blocks ("My Blocks", D-006, A-008)."""
 import numpy as np
 from conftest import CIRCUITS, pd, pd_ok, read_f64, render, rms_error_db

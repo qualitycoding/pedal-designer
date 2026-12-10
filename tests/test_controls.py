@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Controls and live pots (A-008 'live audio with real-time pots and switches'; D-006 control naming)."""
 import numpy as np
 from conftest import CIRCUITS, pd_ok, read_f64, render, rms_error_db

@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Pre-flight checks (D-007, A-008). Fixtures pf_*.schx are derived by fixtures/make_fixtures.py."""
 import pytest
 from conftest import CIRCUITS, pd, pd_ok

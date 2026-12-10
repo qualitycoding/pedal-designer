@@ -1,13 +1,13 @@
 # Resume note
 
-**Where things stand:** Phase 0 is complete. Intake defaults were adopted when the owner replied "Proceed" (plan/ASSUMPTIONS.md). The repository `main` branch was created with a README so that it, not the generation branch, is the default branch (D-001 to be written in plan/DECISIONS.md).
+**Where things stand:** Research (3 rounds, R5, R7 with review) is complete; the plan (PLAN, DECISIONS, GATES, TRACEABILITY, HANDOFF, PRIOR_KNOWLEDGE) is drafted; 85 frozen tests are red against the stub and hashed in tests/FROZEN_MANIFEST.sha256.
 
-**Next action:** Run R0: write research/PRIOR_KNOWLEDGE.md from the lessons matching domain:audio, tech:cpp, tech:vst3, tech:cmake and applies:all, then R1 (research/QUESTIONS.md).
+**Next action:** Run the 3.6 cold read: a fresh T3 agent dry-runs HANDOFF.md and plan/PLAN.md, a T4 agent runs the mechanical checks; amend until a pass finds nothing (at most 5 passes).
 
-**Open questions:** SpiceForge licence and state; iPlug2 Linux VST3 support; engine parity between the live app and exported plug-ins. Evidence will be in research/rounds/round-1.md.
+**Open questions:** C-016 (fixture topology) is single-source; it becomes a Phase 4 risk.
 
-**Candidate decisions:** none yet.
+**Candidate decisions:** none open.
 
-**Do not redo:** the intake batch (answered); the 0.1 diagnostic (state.json).
+**Do not redo:** research rounds 1 to 3, R5 (report in research/rounds/r5-adversarial-report.md), R7 review (no discrepancies; three licence cells updated).
 
 **Human answers still to apply:** none.

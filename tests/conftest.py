@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Shared helpers for the frozen acceptance suite. The command under test is the `pd` CLI named by PD_CLI
 (plan/DECISIONS.md D-009, Interfaces), for example PD_CLI="dotnet artifacts/pd/pd.dll" or the stub
 PD_CLI="python3 tests/stub/pd_stub.py"."""

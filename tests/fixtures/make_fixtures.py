@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Derives the pre-flight fixture schematics from the copied LiveSPICE test circuits (see ATTRIBUTION.md).
 Run from this directory: python make_fixtures.py. Deterministic; rewrites circuits/pf_*.schx.
 Each derived file differs from its source only by the elements removed or added below."""

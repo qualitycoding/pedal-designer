@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Live engine accuracy against ngspice references (D-011; threshold derived in spike SP02: an engine with
 LiveSPICE's numerics at 8x reached -107 dB (clipper) and -117 dB (rc2); -80 dB leaves at least 27 dB of margin while
 a 10 % component error gives about -20 dB, so the test can fail)."""

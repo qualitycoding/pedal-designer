@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Independent oracle for D-005 (RKM and SI value entry): computes the expected value of every case in
 values_cases.json and writes values_expected.json. Run from this directory: python make_values.py.
 The oracle is written from D-005's text, not from the implementation."""

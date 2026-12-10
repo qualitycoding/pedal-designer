@@ -1,3 +1,4 @@
+# FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Value entry (D-005, A-008 'pedal shorthand'). Expected values come from fixtures/values_expected.json, written by
 the oracle fixtures/make_values.py, never typed by hand."""
 import json, math
