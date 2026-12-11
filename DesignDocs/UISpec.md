@@ -373,7 +373,9 @@ Terminal colour and wire tooltips show the connections; there's no separate netl
   value they don't share is blank, marked "(different values)". A drop-down above the grid lists "(n objects)" and
   each component, so one can be edited alone.
 - **Editing:** a text box commits on Enter or when it loses focus; Escape puts the value back. Each value is checked
-  by the server, which also normalizes it ("4.7k" becomes "4.7 kΩ"). A refused value marks the field red, with the
+  by the server, which also normalizes it ("4.7k" becomes "4.7 kΩ"). Pedal builders' shorthand is read too: "4k7",
+  "2M2", "4R7" and "100n" are accepted for resistances, capacitances and inductances (the letter is the decimal point
+  and the multiplier; R stands for resistance only). The Help dialog lists these. A refused value marks the field red, with the
   reason in its tooltip and the status bar. A name another component already has is refused, as is one name for
   several components. Each change is one undo step, across all the components it sets, and redraws the symbols at
   once.

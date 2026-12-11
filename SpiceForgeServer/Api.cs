@@ -96,7 +96,7 @@ public sealed class Api
             ["catalog.get"] = (_, _) => Engine.Run<JsonNode?>(() => context.Catalog().ToJson()),
             ["catalog.refresh"] = CatalogRefresh,
             ["catalog.layout"] = (_, a) => Engine.Run<JsonNode?>(() => Layouts(a.Array("components"))),
-            ["values.check"] = (_, a) => Engine.Run<JsonNode?>(() => CheckValues(a.Array("items"))),
+            ["values.check"] = (_, a) => Engine.Run<JsonNode?>(() => a.Has("value") ? CheckOneValue(a) : CheckValues(a.Array("items"))),
             ["circuit.check"] = (_, a) => Engine.Run<JsonNode?>(() => CircuitChecker.Check(a.Object("document"))),
             ["log.history"] = (_, a) => Done(new JsonObject { ["entries"] = context.Log.History(Math.Clamp(a.Int("limit", 200), 0, LogHub.HistoryLength)) }),
             ["log.setVerbosity"] = LogSetVerbosity,
@@ -236,6 +236,32 @@ public sealed class Api
             layouts.Add(ComponentServices.Layout(component, $"components[{i}]"));
         }
         return new JsonObject { ["layouts"] = layouts };
+    }
+
+    /// <summary>
+    /// <c>values.check</c> with <c>{value, unit}</c>: reads a component value the way a pedal builder writes it (4k7, 100n, 4.7k)
+    /// and returns the number and the text a schematic stores for it (D-005).
+    /// </summary>
+    private static JsonObject CheckOneValue(Args a)
+    {
+        Circuit.Units unit;
+        try
+        {
+            unit = PedalDesigner.Core.Values.UnitFromName(a.String("unit"));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new ApiException(ErrorCodes.BadRequest, ex.Message);
+        }
+        try
+        {
+            PedalDesigner.Core.ParsedValue parsed = PedalDesigner.Core.Values.Parse(a.String("value"), unit);
+            return new JsonObject { ["ok"] = true, ["value"] = parsed.Value, ["canonical"] = parsed.Canonical };
+        }
+        catch (PedalDesigner.Core.InputException ex)
+        {
+            return new JsonObject { ["ok"] = false, ["message"] = ex.Message };
+        }
     }
 
     private static JsonObject CheckValues(JsonArray items)

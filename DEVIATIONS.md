@@ -24,3 +24,10 @@
 - Actual: `tests_extra/test_pd_cli.py::test_settings_folder_is_not_spiceforges` reads `simulationDefaults` from the existing op `settings.get`, which comes from the same settings store.
 - Reason: `export.engineSettings` does not exist until S-010; the settings folder move and the new defaults are testable now.
 - Handling: S-010 adds the `export.engineSettings` assertion to the same test (it stays listed in `ci/required_extra.txt`). The "shown failing once with the folder move reverted" demonstration is run in S-003 against `settings.get` and logged in `docs/ci/settings_folder_demo.md`.
+
+## DEV-005 (S-005): SI forms are read by Values' own grammar, not by Quantity.Parse
+
+- Planned: `Values.Parse` falls back to `Quantity.Parse` for SI forms (S-005 action 1).
+- Actual: `PedalDesigner.Core.Values` reads SI forms with its own grammar (a decimal number with an optional exponent, an optional prefix `p n u µ μ m k M G`, an optional unit suffix), and uses `Quantity.ToString` only to write the canonical text.
+- Reason: `Quantity.Parse` accepts symbolic expressions, which D-005 refuses, so a result would have had to be checked for being a finite constant through ComputerAlgebra's expression types, which cannot be compiled or tried in this workspace (D-009: C# builds run in CI only). The grammar covers exactly the forms D-005 rule 1 lists.
+- Handling: T-003 compares every SI form of `values_expected.json` with LiveSPICE's value; the server's property check still runs LiveSPICE's own conversion after the RKM step, so any other form it accepted before is still accepted there.

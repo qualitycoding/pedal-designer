@@ -16,3 +16,8 @@
 | SpiceForgeServer/SettingsStore.cs | simulation defaults are 8x, iteration cap 8, linear resampling (were 4, 32, sinc) | D-003, PM2-01 (S-003) |
 | SpiceForgeServer/Simulating/Simulation.cs | the fallbacks for missing options are 8, 8 and linear (were 4, 32 and sinc) | D-003 (S-003) |
 | SpiceForgeWebUI/src/simulation.ts | the fallbacks shown for missing settings are 8, 8 and linear | D-003 (S-003) |
+| SpiceForgeServer/SpiceForgeServer.csproj | references PedalDesigner.Core | D-005 (S-005) |
+| SpiceForgeServer/Api.cs | `values.check` also takes `{value, unit}` and answers with the number and canonical text (`CheckOneValue`) | D-005, T-050 (S-005) |
+| SpiceForgeServer/Documents/ComponentServices.cs | `CheckValue` reads RKM shorthand (4k7, 100n) before its own conversion | D-005 (S-005) |
+| SpiceForgeWebUI/src/help.ts | a "Values" section listing the accepted shorthand | S-005 action 3 |
+| DesignDocs/UISpec.md | Properties panel: the shorthand that the server accepts | S-005 action 3 |

@@ -26,6 +26,12 @@ const Sections: Section[] = [
     ],
   },
   {
+    title: "Values",
+    rows: [
+      ["4k7, 2M2, 4R7, 100n, 4.7k", "Values: all of these are accepted in a component's properties, and shown as, for example, 4.7 kΩ"],
+    ],
+  },
+  {
     title: "Editing",
     rows: [
       ["Ctrl+Z", "Undo"],

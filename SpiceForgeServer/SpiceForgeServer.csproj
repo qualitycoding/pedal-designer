@@ -72,6 +72,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SpiceForge\SpiceForge.csproj" />
+    <ProjectReference Include="..\PedalDesigner.Core\PedalDesigner.Core.csproj" />
     <!-- Audio devices through AudioIOSharp: the internal clock, ASIO (NAudio's AsioDevice, Windows), ALSA (Linux) and
          JACK (JackSharpCore: Windows and Linux, including PipeWire's JACK), behind one engine. -->
     <PackageReference Include="AudioIOSharp" Version="0.1.0" />

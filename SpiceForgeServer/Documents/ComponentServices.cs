@@ -60,6 +60,10 @@ public static class ComponentServices
 
         try
         {
+            // A pedal builder's shorthand (4k7, 100n) is read first and handed on as the same value in LiveSPICE's notation (D-005).
+            if (property.PropertyType == typeof(Quantity) && property.GetValue(instance) is Quantity { Units: { } units }
+                && PedalDesigner.Core.Values.TryParseRkm(value, units, out PedalDesigner.Core.ParsedValue? rkm))
+                value = rkm!.Canonical;
             TypeConverter converter = TypeDescriptor.GetConverter(property.PropertyType);
             object? parsed = converter.ConvertFromString(null, CultureInfo.InvariantCulture, value);
             // Set it on a real component and read it back, so the result is what the component would hold: a quantity
