@@ -58,7 +58,7 @@ Every workflow step that pipes uses `shell: bash` with `set -euo pipefail` (skil
 | URL probed | Planning sandbox 2026-12-10 | Used by | Fallback |
 |---|---|---|---|
 | https://github.com/qualitycoding/pedal-designer (git ls-remote) | reachable | clone, push | none needed |
-| https://api.github.com/repos/qualitycoding/pedal-designer | 200 unauthenticated | check runs and annotations (D-016) | owner reads the Actions page at a gate |
+| https://api.github.com/repos/qualitycoding/pedal-designer | 200 unauthenticated | check runs and annotations (D-016) | implementer writes BLOCKED.md (AA-11) |
 | https://api.nuget.org/v3/index.json | refused (403) | `dotnet restore` | restore in CI only (D-009) |
 | http://archive.ubuntu.com/ubuntu/ | reachable | dotnet-sdk-10.0, ngspice | CI runner apt |
 | https://pypi.org/simple/pytest/ | 200 | numpy, pytest, playwright | none needed |

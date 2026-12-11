@@ -29,7 +29,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 
 ## G-005 Numeric target missed
 - Blocks: the step that owns the failing test and S-INTEGRATE. Continues meanwhile: every step that does not depend on the owning step.
-- Trigger: T-010, T-011, T-022, T-023, T-029, T-030, T-031 or T-032 misses its frozen threshold after the decision rule's single optimisation or diagnosis attempt.
+- Trigger: T-010, T-011, T-022, T-023, T-029, T-030, T-031 or T-032 misses its frozen threshold after the decision rule's single optimisation or diagnosis attempt; or an S-LISTEN METRICS stem is above -80 dB (accept route for that case: an R-### in DEVIATIONS.md, with no `accepted_red` entry; AA-52).
 - Evidence bundle: per circuit and per runner (OS, CPU class from the job log, core count) the measured figure against the threshold, the diagnosis, and for parity misses the first diverging sample and its capped-step count.
 - Questions: 1. Accept the measured figure for version 1 as a recorded risk? 2. Or change the threshold (the owner's decision under Rule 14)? 3. Or rescope (for example drop a circuit from the parity set)?
 - Allowed responses: `accept-as-risk`, `relax: <test-id> <new-threshold> <reason>`, `rescope: <text>`, `stop`.
@@ -40,6 +40,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 - Blocks: S-INTEGRATE, S-RETRO, S-KNOW. Continues meanwhile: none.
 - Trigger: S-LISTEN step 8.
 - Evidence bundle: `https://github.com/qualitycoding/pedal-designer/archive/refs/heads/evidence/G-LISTEN.zip` and per-file raw URLs; build/listen/METRICS.md (candidate against reference rms error per stem); SHEET.md; the list of demos.
+- Precondition (D-018; AA-42): the gate record first asks whether the owner can build on their computer (.NET 10 with NuGet access, CMake, a C++ compiler, git, a DAW); the response `cannot-build` records Q6 and Q7 as "not asked" and logs the gap as an R-### in DEVIATIONS.md.
 - Questions:
   1. For pairs 01 to 12, which side, A or B, is the reference (letters in order)?
   2. Do the demos sound like real pedals: the TS-9 as a mild overdrive, the Fuzz Face as a fuzz? Which, if any, sound off, and how?
