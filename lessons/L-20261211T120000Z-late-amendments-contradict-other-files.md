@@ -4,7 +4,7 @@ title: Pre-mortem amendments edited one file and left contradicting text in othe
 status: active
 supersedes: []
 recurrence_of: L-20261210T214000Z-amendment-introduced-windows-regression
-occurrences: 3
+occurrences: 4
 severity: High
 tags: [phase:planning, kind:wrong-assumption]
 recorded_by: planner
@@ -22,4 +22,4 @@ Before committing an amendment, grep every plan file for each changed identifier
 ## Detection check
 `git diff` of an amendment commit touches every file that `grep -n <changed term> plan/ HANDOFF.md premortem/` lists.
 ## Evidence
-research/audit/pass-1.md AA-39, AA-46, AA-51; pass-2 items 3, 5, 14; pass-3 C1, C3.
+Round 6 PM6-01 (reset test made tautological by the AA-54 fix), PM6-02 (reset entry point contradicted the fade rule); audit pass 4 P4-05. research/audit/pass-1.md AA-39, AA-46, AA-51; pass-2 items 3, 5, 14; pass-3 C1, C3.

@@ -4,7 +4,7 @@ title: The plan assumed upstream builds and threading facts that upstream's own 
 status: active
 supersedes: []
 recurrence_of: L-20261211T091500Z-preview-defaults-not-read
-occurrences: 1
+occurrences: 2
 severity: High
 tags: [tech:dotnet, tech:vst3, tech:iplug2, phase:research, kind:wrong-assumption]
 recorded_by: planner
@@ -22,4 +22,4 @@ For every step that depends on upstream behaviour, cite the upstream file and li
 ## Detection check
 Each such statement in DECISIONS.md or PLAN.md has a file:line citation at a pinned SHA.
 ## Evidence
-research/audit/pass-1.md AA-17, AA-19, AA-22; knowledge items K-20261211T120200Z, K-20261211T120201Z, K-20261211T120202Z.
+Audit pass 4 P4-01 (APPDATA redirect on Windows; K-20261211T140000Z). research/audit/pass-1.md AA-17, AA-19, AA-22; knowledge items K-20261211T120200Z, K-20261211T120201Z, K-20261211T120202Z.

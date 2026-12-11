@@ -29,7 +29,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 
 ## G-005 Numeric target missed
 - Blocks: the step that owns the failing test and S-INTEGRATE. Continues meanwhile: every step that does not depend on the owning step.
-- Trigger: T-010, T-011, T-022, T-023, T-029, T-030, T-031 or T-032 misses its frozen threshold after the decision rule's single optimisation or diagnosis attempt; or an S-LISTEN METRICS stem is above -80 dB (accept route for that case: an R-### in DEVIATIONS.md, with no `accepted_red` entry; AA-52).
+- Trigger: T-010, T-011, T-022, T-023, T-029, T-030, T-031 or T-032 misses its frozen threshold after the decision rule's single optimisation or diagnosis attempt; or T-012 fails only through a `BENCH_FAILED` problem (PM6-04); or an S-LISTEN METRICS stem is above -80 dB (accept route for that case: an R-### in DEVIATIONS.md, with no `accepted_red` entry; AA-52).
 - Evidence bundle: per circuit and per runner (OS, CPU class from the job log, core count) the measured figure against the threshold, the diagnosis, and for parity misses the first diverging sample and its capped-step count.
 - Questions: 1. Accept the measured figure for version 1 as a recorded risk? 2. Or change the threshold (the owner's decision under Rule 14)? 3. Or rescope (for example drop a circuit from the parity set)?
 - Allowed responses: `accept-as-risk`, `relax: <test-id> <new-threshold> <reason>`, `rescope: <text>`, `stop`.
@@ -39,7 +39,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 ## G-LISTEN Listening gate (S-LISTEN)
 - Blocks: S-INTEGRATE, S-RETRO, S-KNOW. Continues meanwhile: none.
 - Trigger: S-LISTEN step 8.
-- Evidence bundle (the key branch `evidence/G-LISTEN-key` is not linked; D-018): `https://github.com/qualitycoding/pedal-designer/archive/refs/heads/evidence/G-LISTEN.zip` and per-file raw URLs; build/listen/METRICS.md (candidate against reference rms error per stem); SHEET.md; the list of demos.
+- Evidence bundle (the key branch `evidence/G-LISTEN-key` is not linked; D-018): `https://github.com/qualitycoding/pedal-designer/archive/<evidence commit SHA>.zip` (PM6-07) and per-file raw URLs; build/listen/METRICS.md (candidate against reference rms error per stem); SHEET.md; the list of demos.
 - Questions:
   0. Can you build on your computer (.NET 10 with NuGet access, CMake, a C++ compiler, git, a DAW)? If not, answer with `proceed-without-build` instead of `proceed` (D-018; AA-42).
   1. For pairs 01 to 12, which side, A or B, is the reference (letters in order)?
