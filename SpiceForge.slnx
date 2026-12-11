@@ -1,0 +1,34 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="AGENTS.md" />
+    <File Path="CREDITS.md" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/DesignDocs/">
+    <File Path="DesignDocs/CircuitBenchmarks.md" />
+    <File Path="DesignDocs/LessonsLearned.md" />
+    <File Path="DesignDocs/UISpec.md" />
+    <File Path="DesignDocs/WebSocketApi.md" />
+  </Folder>
+  <Folder Name="/SpiceForgeWebUI/">
+    <File Path="SpiceForgeWebUI/README.md" />
+    <File Path="SpiceForgeWebUI/package.json" />
+    <File Path="SpiceForgeWebUI/build.mjs" />
+    <File Path="SpiceForgeWebUI/tsconfig.json" />
+  </Folder>
+  <Folder Name="/SpiceForgePlugin/">
+    <Project Path="SpiceForgePlugin/SpiceForgeHost/SpiceForgeHost.csproj" />
+    <Project Path="SpiceForgePlugin/SpiceForgePlugin/SpiceForgePlugin.csproj" />
+  </Folder>
+  <Project Path="Dependencies/LiveSPICE/Circuit/Circuit.csproj" />
+  <Project Path="Dependencies/LiveSPICE/ComputerAlgebra/ComputerAlgebra/ComputerAlgebra.csproj" />
+  <Project Path="Dependencies/LiveSPICE/Util/Util.csproj" />
+  <Project Path="SpiceForge.Package/SpiceForge.Package.csproj" />
+  <Project Path="SpiceForge.ReferenceCapture/SpiceForge.ReferenceCapture.csproj" />
+  <Project Path="SpiceForge.Validate/SpiceForge.Validate.csproj" />
+  <Project Path="SpiceForge/SpiceForge.csproj" Id="12d1f692-0f24-4201-acb6-3a17f1988831" />
+  <Project Path="SpiceForgeRenderer/SpiceForgeRenderer.csproj" />
+  <Project Path="SpiceForgeSegments/SpiceForgeSegments.csproj" />
+  <Project Path="SpiceForgeServer/SpiceForgeServer.csproj" />
+</Solution>
