@@ -1,7 +1,7 @@
 {
  "run_id": "gen-20261210T175941Z-pedal-designer",
  "branch": "gen-20261210T175941Z-pedal-designer",
- "sequence": 13,
+ "sequence": 14,
  "protocol_versions": {
   "core": "4.0",
   "software-ci": "1.0",
@@ -71,8 +71,8 @@
   "T4": "haiku"
  },
  "tier_substitutions": [],
- "phase": "4",
- "subphase": "5",
+ "phase": 5,
+ "subphase": "done",
  "rounds": {
   "research": 3,
   "exploration": 0,
@@ -303,5 +303,6 @@
   "K-20261210T194511Z-pre-flight-must-also-check-component-values-livesp",
   "K-20261210T200000Z-source-register-pedal-designer"
  ],
- "updated_at": "2026-12-10T21:15:00Z"
+ "updated_at": "2026-12-10T21:15:00Z",
+ "status": "BLOCKED \u2014 HUMAN DECISION REQUIRED"
 }
