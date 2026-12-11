@@ -148,7 +148,21 @@ jobs:
             echo "PLUGINVAL=$(cygpath -m "$hits")" >> "$GITHUB_ENV"
           fi
 
+      - name: OpenGL version (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          text="$(xvfb-run -a glxinfo | grep -E 'OpenGL (version|renderer|vendor) string' | tr '\n' ';')"
+          echo "$text"
+          echo "::notice title=opengl::$text"
+
+      - name: OpenGL version (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: tools/ci/gl_version.ps1
+
       - name: iPlug2 template (VST3 spike)
+        if: always()
         run: |
           set -euo pipefail
           mkdir -p artifacts
@@ -186,18 +200,16 @@ jobs:
           grep -q 'Num plugins found: 1' artifacts/pluginval-template.log
           echo "::notice title=pluginval template::sha=$GITHUB_SHA $(grep -E '^SUCCESS|Num plugins found' artifacts/pluginval-template.log | tr '\n' ' ')"
 
-      - name: OpenGL version (Linux)
-        if: runner.os == 'Linux'
+      - name: pluginval without the GUI tests (diagnostic for G-004, not a pass)
+        if: always() && runner.os == 'Windows'
         run: |
           set -euo pipefail
-          text="$(xvfb-run -a glxinfo | grep -E 'OpenGL (version|renderer|vendor) string' | tr '\n' ';')"
-          echo "$text"
-          echo "::notice title=opengl::$text"
-
-      - name: OpenGL version (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: tools/ci/gl_version.ps1
+          bundle="$(find "$RUNNER_TEMP/pdtemplate" -type d -name PdTemplate.vst3 | head -1)"
+          rc=0
+          "$PLUGINVAL" --verbose --skip-gui-tests --strictness-level 5 --timeout-ms 120000 --validate "$bundle" > artifacts/pluginval-template-nogui.log 2>&1 || rc=$?
+          echo "::notice title=pluginval nogui diagnostic::exit=$rc $(grep -E '^SUCCESS|^FAILED|Num plugins found' artifacts/pluginval-template-nogui.log | tr '\n' ' ')"
+          if [ "$rc" -ne 0 ]; then python scripts/annotate_tail.py artifacts/pluginval-template-nogui.log "pluginval nogui exit $rc" 15; fi
+          exit "$rc"
 
       - name: Frozen suite and tests_extra
         if: always()
