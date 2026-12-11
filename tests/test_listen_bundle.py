@@ -2,7 +2,9 @@
 """Listening bundle integrity (S-LISTEN; Critical lesson L-20261106T010000Z): each reference-side clip must
 correlate with its independently decoded source, and the listener's sheet must carry no side information. Needs
 LISTEN_BUNDLE (the bundle directory written in S-LISTEN by the skill's make_blind_pairs.py) and LISTEN_SOURCES (the directory of
-full-length reference renders it was cut from)."""
+full-length reference renders it was cut from) and LISTEN_CANDIDATES (the candidate renders). Amended after
+pre-mortem PM-02: with candidates within -80 dB of the references, correlation alone cannot tell the sides apart, so
+the reference-side clip must also fit the reference stem at least 20 dB better than the candidate stem."""
 import json, os, pathlib, wave
 import numpy as np
 
@@ -32,12 +34,32 @@ def best_correlation(clip, src):
             best = max(best, float(np.dot(c, s) / den))
     return best
 
+def fit_residual_db(clip, src):
+    """Residual of the best least-squares fit of `clip` by a scaled, DC-shifted, time-offset stretch of `src` (offset found as in
+    best_correlation), relative to the clip, in dB, over the clip without its first and last 1000 samples."""
+    n = len(clip)
+    c = clip - clip.mean()
+    size = 1 << int(np.ceil(np.log2(len(src) + n)))
+    xc = np.fft.irfft(np.fft.rfft(src, size) * np.conj(np.fft.rfft(c, size)), size)[:len(src) - n + 1]
+    best = 0.0
+    edge = 1000  # beyond make_blind_pairs.py's 10 ms fades at 48 kHz, which no scaled stretch of the stem can fit
+    for off in np.argsort(np.abs(xc))[-3:]:
+        s = src[off:off + n] - src[off:off + n].mean()
+        ci, si = c[edge:n - edge], s[edge:n - edge]
+        A = np.stack([si, np.ones_like(si)], axis=1)  # scale and DC offset (the fades shift each clip's mean)
+        coef, *_ = np.linalg.lstsq(A, ci, rcond=None)
+        r = np.linalg.norm(ci - A @ coef) / max(np.linalg.norm(ci - ci.mean()), 1e-300)
+        best = r if best == 0.0 else min(best, r)
+    return 20 * np.log10(max(best, 1e-12))
+
 def test_T070_bundle_references_match_sources():
     """T-070: for every pair written by the skill's make_blind_pairs.py (pair-NN-A.wav, pair-NN-B.wav,
     key.json.b64, sources.json.b64), the clip the sealed key marks as the reference correlates >= 0.99 with a
     stretch of its source render <stem>.wav, and the listener's SHEET.md holds no side assignment."""
-    assert os.environ.get('LISTEN_BUNDLE') and os.environ.get('LISTEN_SOURCES'), 'LISTEN_BUNDLE and LISTEN_SOURCES must be set (S-LISTEN)'
+    assert os.environ.get('LISTEN_BUNDLE') and os.environ.get('LISTEN_SOURCES') and os.environ.get('LISTEN_CANDIDATES'), \
+        'LISTEN_BUNDLE, LISTEN_SOURCES and LISTEN_CANDIDATES must be set (S-LISTEN)'
     bundle = pathlib.Path(os.environ['LISTEN_BUNDLE']); sources = pathlib.Path(os.environ['LISTEN_SOURCES'])
+    cands = pathlib.Path(os.environ['LISTEN_CANDIDATES'])
     import base64, re
     key_text = (bundle / 'key.json.b64').read_text().strip()
     key = json.loads(base64.b64decode(key_text).decode())
@@ -51,3 +73,6 @@ def test_T070_bundle_references_match_sources():
         assert fs == fs2 == 48000, (fs, fs2)
         r = best_correlation(clip, src)
         assert r >= 0.99, (name, r)
+        cand, _ = read_wav(cands / f'{stems[name]}.wav')
+        to_ref, to_cand = fit_residual_db(clip, src), fit_residual_db(clip, cand)
+        assert to_cand - to_ref >= 20.0, (name, 'reference-side clip fits the reference stem', to_ref, 'dB, the candidate stem', to_cand, 'dB')

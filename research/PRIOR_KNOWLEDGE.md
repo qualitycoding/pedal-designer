@@ -4,7 +4,7 @@ Lesson store qualitycoding/Lessons @e3ced53f4ee59ee91ee4e3a8f73b48461b2a46f2; kn
 
 ## Prevention-rule checklist (used by the cold read and the pre-mortem)
 
-- [Critical] L-20261106T010000Z-verify-blind-references-against-sources: ?
+- [Critical] L-20261106T010000Z-verify-blind-references-against-sources: Before any listening round is issued, assert each reference-side clip correlates >= 0.99 with the decoded source recording, and assert the listener-facing sheet contains no side-assignment information; an exact complement of the sealed key means a broken bundle, not a preference. (Rule text taken from the lesson body, which has no "Prevention rule" heading; pre-mortem PM-24.)
 - [Critical] L-20261004T150300Z-fixture-cents-reference-undeclared: When a model defines more than one reference value for the same unit (here two different frequencies both called a "reference"), every fixture using that unit must declare which reference it used, and a cheap, dependency-free test must assert the declaration is present before any value-level test runs.
 - [High] L-20261128T175500Z-page-wiring-untested-below-pure-helpers: When a success criterion is delivered by page glue code, freeze at least one test that executes the page script itself (a minimal fake DOM is enough, with no dependency) for each degraded condition the criterion allows; helper-level tests are not sufficient.
 - [High] L-20261107T213401Z-provider-swap-done-by-annotation-without-re-deriving-the-operating-model: When a provider is swapped, list each assumption the engine makes about its provider (write cost, quota, identity, matching keys, token life, cadence) and re-derive each for the new one. Treat a replan as a new design, not an edit, and review it before presenting it as ready.
@@ -125,7 +125,7 @@ Lesson store qualitycoding/Lessons @e3ced53f4ee59ee91ee4e3a8f73b48461b2a46f2; kn
 
 | Lesson | Applied as |
 |---|---|
-| L-20261106T010000Z-verify-blind-references-against-sources | T-070 (Critical): reference clips correlated >= 0.99 with sources before any round |
+| L-20261106T010000Z-verify-blind-references-against-sources | T-070 (Critical): reference clips correlated >= 0.99 with sources, plus (after PM-02) the reference-side clip must fit the reference stem 20 dB better than the candidate stem, checked failing with an inverted key on a -80 dB bundle (SP04b); SHEET.md checked for side information |
 | L-20261004T150300Z-fixture-cents-reference-undeclared | tests/fixtures/refs/README.md declares F, resampling, cap and TEMP for every reference (D-011) |
 | L-20261128T175500Z-page-wiring-untested-below-pure-helpers | T-060 to T-062 |
 | L-20261107T213401Z-provider-swap-done-by-annotation-without-re-deriving-the-operating-model | Applied to the engine change after R5: D-003 re-derived, not annotated |

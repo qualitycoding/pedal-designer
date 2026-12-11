@@ -66,6 +66,10 @@ Every workflow step that pipes uses `shell: bash` with `set -euo pipefail` (skil
 | https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip | not probed (release download) | pluginval | CI only |
 | https://github.com/qualitycoding/skills (git ls-remote; commit 43f4395) | reachable (cloned 2026-12-10) | S-LISTEN scripts | BLOCKED.md (S-000 action 4) |
 
+## iPlug2 Linux build packages (from iPlug2 .github/workflows/cmake-ci.yml lines 975-998 at 533d99d, read 2026-12-10; PM-28)
+
+`ninja-build xvfb xauth xfonts-base libgl1-mesa-dri pkg-config libgdk-pixbuf-2.0-dev libglib2.0-dev libgtk-3-dev libfreetype-dev libfontconfig-dev libasound2-dev libjack-jackd2-dev libpulse-dev libgl-dev libx11-dev libx11-xcb-dev libxcb1-dev libxi-dev libxext-dev libxrender-dev libxrandr-dev libxfixes-dev libxcursor-dev`, installed with `sudo apt-get install -y --no-install-recommends`.
+
 ## Setup commands
 
 Planning sandbox (executed 2026-12-10, exit 0): `apt-get update && apt-get install -y dotnet-sdk-10.0 ngspice`; `python3 -m pip install --break-system-packages numpy==2.5.5 pytest==9.2.0` (see research/spikes/sp03-pins/pins.out).

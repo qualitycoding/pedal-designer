@@ -1,3 +1,5 @@
 make_blind_pairs exit 0 12 pairs written to /home/claude/pedal-designer/research/spikes/sp04-bundle-check/bundle (seed 7, window start) 
 as built: 1 passed in 0.20s
 key inverted: 1 failed in 0.04s
+
+Note (2026-12-11): T-070 was amended after pre-mortem PM-02 to also require LISTEN_CANDIDATES; check_t070.out above records the run against the original T-070. The amended test is checked by check_t070_close.py (check_t070_close.out): passes as built, fails with the key inverted, on a bundle whose candidates differ from the references by -80 dB.

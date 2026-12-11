@@ -46,6 +46,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
   3. In the pot-sweep demos, does each knob change the sound smoothly across its range, with a taper that feels right, and without zipper noise or crackle?
   4. In the TS-9 demo with a jumped pot, is there a click or thump at 2 s?
   5. Is there a thump or noise at the very start of any demo?
+  6. Build `TS9Export` locally with `pd export build` (no binary is published) and play it in your DAW at 44.1 kHz and at 48 kHz, stopping and starting the transport a few times: does it sound the same at both rates, with no thump or drop-out on start and stop? (PM-18)
 - Pass condition (frozen): at most 8 of 12 pairs correct, and no demo answer that names a defect, unless the response accepts it.
 - Allowed responses: `proceed`, `iterate: <notes>`, `proceed-with-rescope: <text>`, `stop`.
 - Branches: `proceed` -> S-INTEGRATE; `iterate` -> the skill's iterate procedure, new seed, rebuild, next round; `proceed-with-rescope` -> record the rescope in DEVIATIONS.md, then S-INTEGRATE; `stop` -> BLOCKED.md.

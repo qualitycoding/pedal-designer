@@ -37,10 +37,13 @@ out = {
     'pf_shorted_rail.schx': add(rc2, symbol('0,0', 0, 'Rail', 'Voltage="9 V" Name="V9"')),
     # R1's resistance replaced by a bare symbol, which LiveSPICE's Quantity.Parse reads as an expression.
     'pf_bad_value.schx': re.sub(r'Resistance="[^"]*" Name="R1"', 'Resistance="foo" Name="R1"', rc2, count=1),
+    # D1's saturation current replaced by a bare symbol: a non-resistor property that only fails when solving.
+    'pf_bad_diode.schx': re.sub(r'IS="[^"]*"( n="[^"]*" Type="Diode" Name="D1")', r'IS="foo"\1', (C / 'clipper.schx').read_text(encoding='utf-8-sig'), count=1),
     # The collector-base feedback resistor Rf removed: the base has no DC bias, so Q1 is cut off.
     'pf_bjt_cutoff.schx': without(ce, 'Resistor', 'Rf'),
 }
 assert out['pf_bad_value.schx'] != rc2, 'R1 not found in rc2'
+assert 'IS="foo"' in out['pf_bad_diode.schx'], 'D1 not found in clipper'
 for name, text in out.items():
     (C / name).write_text(text, encoding='utf-8')
     print('wrote', name)

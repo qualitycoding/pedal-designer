@@ -3,7 +3,7 @@
 import json, os, pathlib, shutil, subprocess, sys
 import numpy as np
 import pytest
-from conftest import CIRCUITS, REFS, pd, pd_ok, read_f64, render, rms_error_db
+from conftest import CIRCUITS, REFS, pd, pd_ok, read_f64, render, rms_error_db, make_test_input
 
 PARITY_DB = -100.0      # unmeasured default (lesson L-20261009T234100Z); a miss halts at G-005 (plan/DECISIONS.md)
 ACCURACY_DB = -80.0     # as T-010/T-011, derived in spike SP02
@@ -151,3 +151,65 @@ def test_T028_plugin_declares_manifest_parameters(tmp_path):
     assert f'constexpr int kNumParams = {len(j["parameters"])};' in hpp
     for p in j['parameters']:
         assert json.dumps(p['name']) in cpp, p['name']
+
+@pytest.mark.parametrize('rate', [44100, 96000])
+def test_T029_cpp_engine_matches_at_other_rates(rate, tmp_path):
+    """T-029: the exported engine reproduces `pd render` at host rates other than 48 kHz (D-003 per-rate engines;
+    pre-mortem PM-01): both run with --rate on the same input synthesised at that rate."""
+    inp = make_test_input(rate, tmp_path / 'in.f64')
+    out, _ = emit(tmp_path, 'ts9')
+    exe = build_harness(out)
+    y_cpp = run_harness(exe, inp, tmp_path / 'cpp.f64', '--rate', str(rate))
+    j = render(CIRCUITS / 'ts9.schx', inp, tmp_path / 'cs.f64', '--rate', str(rate))
+    assert j['sample_rate'] == rate, j
+    err = rms_error_db(y_cpp, read_f64(tmp_path / 'cs.f64'), skip=int(rate / 100))
+    assert err <= PARITY_DB, f'ts9 at {rate}: {err:.1f} dB'
+
+@pytest.mark.parametrize('circuit,cpp,cs', [
+    # pots at mid-travel, where tapers differ (fuzz_face has a logarithmic Volume pot)
+    ('fuzz_face', ['--param', '0=0.13', '--param', '1=0.71'], None),
+    ('fuzz_face', ['--param', '0=0.37', '--param-at', '0.1:1=0.2'], None),
+    # a three-throw switch moved through every position
+    ('sp3t', ['--param-at', '0.06:0=1', '--param-at', '0.12:0=2', '--param-at', '0.18:0=0'], None),
+    # ganged switches (group Bypass) and pots of the Blues Breaker
+    ('blues_breaker', ['--param-at', '0.1:{Bypass}=0', '--param', '0=0.6'], None),
+    # the plug-in's 5 ms pot ramp
+    ('ts9', ['--ramp-ms', '5', '--param-at', '0.125:0=0.8'], ['--pot-ramp', '5']),
+])
+def test_T032_control_layer_parity(circuit, cpp, cs, tmp_path, input48):
+    """T-032: the exported control layer (tapers at mid-travel, switch positions, ganged groups, ramps) matches
+    `pd render` (D-003 item 2; pre-mortem PM-04). Harness switch values are positions; pot values are wiper
+    positions. `{Group}` is replaced by the id of that group's parameter from the manifest."""
+    out, j = emit(tmp_path, circuit)
+    ids = {p['name']: p['id'] for p in j['parameters']}
+    names = {p['id']: p['name'] for p in j['parameters']}
+    kinds = {p['id']: p['kind'] for p in j['parameters']}
+    cpp = [a.replace('{Bypass}', str(ids['Bypass'])) for a in cpp]
+    exe = build_harness(out)
+    y_cpp = run_harness(exe, input48, tmp_path / 'cpp.f64', *cpp)
+    pd_args = list(cs or [])
+    k = 0
+    while k < len(cpp):
+        flag = cpp[k]
+        if flag == '--ramp-ms':
+            k += 2
+            continue
+        val = cpp[k + 1]
+        when, rest = (val.split(':') if flag == '--param-at' else (None, val))
+        pid, v = rest.split('=')
+        name, kind = names[int(pid)], kinds[int(pid)]
+        opt = ('--pot' if kind == 'pot' else '--switch') + ('-at' if when else '')
+        pd_args += [opt, (f'{when}:' if when else '') + f'{name}={v}']
+        k += 2
+    render(CIRCUITS / f'{circuit}.schx', input48, tmp_path / 'cs.f64', *pd_args)
+    err = rms_error_db(y_cpp, read_f64(tmp_path / 'cs.f64'))
+    assert err <= PARITY_DB, f'{circuit} {cpp}: {err:.1f} dB'
+
+def test_T033_plugin_id_follows_name_and_layout(tmp_path):
+    """T-033: the plug-in ID is derived from the name and the ordered parameter layout (D-008; pre-mortem PM-05):
+    the same circuit and name give the same ID; another layout under the same name gives a different one."""
+    a = pd_ok('export', 'emit', CIRCUITS / 'ts9.schx', '--out', tmp_path / 'a', '--name', 'Same')
+    b = pd_ok('export', 'emit', CIRCUITS / 'ts9.schx', '--out', tmp_path / 'b', '--name', 'Same')
+    c = pd_ok('export', 'emit', CIRCUITS / 'fuzz_face.schx', '--out', tmp_path / 'c', '--name', 'Same')
+    assert a['plugin_id'] == b['plugin_id'], (a['plugin_id'], b['plugin_id'])
+    assert a['plugin_id'] != c['plugin_id'], 'different parameter layouts share an ID'

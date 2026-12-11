@@ -67,3 +67,13 @@ def input48(tmp_path):
     p = tmp_path / 'input_48k.f64'
     p.write_bytes((REFS / 'input_48k.f64').read_bytes())
     return p
+
+def make_test_input(rate, path):
+    """The fixtures' test input (fixtures/make_refs.py test_input) synthesised at `rate` Hz and written as f64le."""
+    dur = 0.25
+    n = int(rate * dur)
+    tt = np.arange(n) / rate
+    sig = sum(np.sin(2 * np.pi * 82.41 * k * tt) / k for k in range(1, 6))
+    sig /= np.max(np.abs(sig))
+    (np.where(tt < dur / 2, 0.5, 1.0) * sig).astype('<f8').tofile(path)
+    return path

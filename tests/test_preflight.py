@@ -44,16 +44,18 @@ def test_T019_bjt_cutoff_warning():
     found = [p for p in j['warnings'] if p['code'] == 'BJT_CUTOFF']
     assert found and any('Q1' in p['elements'] or 'Q1' in p['message'] for p in found), j
 
-def test_T044_invalid_value_reported():
-    """T-044: a component value that is not a number (R1 = "foo") is reported as INVALID_VALUE naming R1, or the
-    file is refused with exit 4 naming R1; it never reaches a solve (D-007 INVALID_VALUE)."""
-    r = pd('preflight', CIRCUITS / 'pf_bad_value.schx', timeout=120)
+@pytest.mark.parametrize('fixture,element', [('pf_bad_value', 'R1'), ('pf_bad_diode', 'D1')])
+def test_T044_invalid_value_reported(fixture, element):
+    """T-044: a component value that is not a number (R1 = "foo"; a diode's IS = "foo") is reported as
+    INVALID_VALUE naming the component, or the file is refused with exit 4 naming it; it never reaches a solve
+    (D-007 INVALID_VALUE and its property classes)."""
+    r = pd('preflight', CIRCUITS / f'{fixture}.schx', timeout=120)
     if r.returncode == 4:
-        assert 'R1' in r.json['error'], r.json
+        assert element in r.json['error'], r.json
     else:
         assert r.returncode == 0, (r.returncode, r.stderr[-400:])
         found = [p for p in r.json['errors'] if p['code'] == 'INVALID_VALUE']
-        assert found and any('R1' in p['elements'] or 'R1' in p['message'] for p in found), r.json
+        assert found and any(element in p['elements'] or element in p['message'] for p in found), r.json
 
 def test_T043_malformed_schematic_refused(tmp_path):
     """T-043 (security, A-017): malformed or hostile schematic files are refused with exit 4 and a message, never

@@ -39,3 +39,18 @@ def test_T042_deep_nesting_is_safe(tmp_path):
         r = pd(cmd, p, timeout=120)
         assert r.returncode == 4, (cmd, r.returncode, r.stdout[-300:], r.stderr[-400:])
         assert 'StackOverflow' not in r.stderr, r.stderr[-400:]
+
+def test_T045_block_names_and_overwrite(tmp_path):
+    """T-045 (data integrity, security): block names follow D-008's name rule, and capturing onto an existing
+    block name is refused with exit 4 leaving the file unchanged unless --overwrite is given (D-006; PM-06)."""
+    lib = tmp_path / 'lib'
+    pd_ok('block', 'capture', CIRCUITS / 'rc2.schx', '--select', 'R2,C2', '--name', 'Tone', '--out', lib)
+    before = (lib / 'Tone.schx').read_bytes()
+    r = pd('block', 'capture', CIRCUITS / 'rc2.schx', '--select', 'R1,C1', '--name', 'Tone', '--out', lib)
+    assert r.returncode == 4 and (lib / 'Tone.schx').read_bytes() == before, r.stdout
+    pd_ok('block', 'capture', CIRCUITS / 'rc2.schx', '--select', 'R1,C1', '--name', 'Tone', '--out', lib, '--overwrite')
+    assert (lib / 'Tone.schx').read_bytes() != before
+    for bad in ('../x', 'CON', 'a/b', ''):
+        r = pd('block', 'capture', CIRCUITS / 'rc2.schx', '--select', 'R2,C2', '--name', bad, '--out', lib)
+        assert r.returncode == 4, (bad, r.returncode)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ['lib'] and sorted(p.name for p in lib.iterdir()) == ['Tone.schx']

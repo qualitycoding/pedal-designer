@@ -39,6 +39,9 @@
 | T-026 | test_export.py | SC-10 | S-009 |
 | T-027 | test_export.py | SC-10 | S-009 |
 | T-028 | test_export.py | SC-6 | S-009 |
+| T-029 | test_export.py | SC-6 | S-009 |
+| T-032 | test_export.py | SC-6, SC-3 | S-009 |
+| T-033 | test_export.py | SC-6 | S-009 |
 | T-030 | test_perf.py | SC-3 | S-011 |
 | T-031 | test_perf.py | SC-3, SC-6 | S-011 |
 | T-040 | test_blocks.py | SC-5 | S-008 |
@@ -46,6 +49,7 @@
 | T-042 | test_blocks.py | SC-10 | S-008 (depth limit implemented in S-003) |
 | T-043 | test_preflight.py | SC-10 | S-007 |
 | T-044 | test_preflight.py | SC-4 | S-007 |
+| T-045 | test_blocks.py | SC-5, SC-10 | S-008 |
 | T-050 | test_server_ops.py | SC-1, SC-7 | S-005 |
 | T-051 | test_server_ops.py | SC-4, SC-7 | S-007 |
 | T-052 | test_server_ops.py | SC-5, SC-7 | S-008 |
@@ -74,7 +78,7 @@ Every Done-when test is owned by its step or one of that step's dependencies (sk
 | Target | Fails in |
 |---|---|
 | A-016 mean below 25 % of real time (5.208 us per sample), per runner | T-030 (live), T-031 (export) |
-| A-016 no block above half its duration | T-030, T-031 |
+| A-016 at most 0.1 % of blocks above half their duration (after a 1 s warm-up) | T-030, T-031 |
 | Engine accuracy -80 dB | T-010, T-011, T-023 |
 | C++/C# parity -100 dB | T-022 |
 | Listening pass condition (at most 8 of 12) | G-LISTEN |
