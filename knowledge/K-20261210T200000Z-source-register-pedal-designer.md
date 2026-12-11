@@ -1,6 +1,6 @@
 ---
 id: K-20261210T200000Z-source-register-pedal-designer
-statement: "Source register for the pedal-designer planning run (gen-20261210T175941Z): 25 sources checked, 3 corroborating, 3 not relevant, 2 unreachable, 17 used; 1 has a licence recorded as unknown (the .NET SDK package)."
+statement: "Source register for the pedal-designer planning run (gen-20261210T175941Z): 29 sources checked, 5 corroborating, 3 not relevant, 2 unreachable, 19 used; 1 has a licence recorded as unknown (the .NET SDK package) and 4 rows a licence not read (rows 26 to 29, read only)."
 status: current
 supersedes: []
 tags: [subject:pedal-designer, domain:audio, tech:csharp, tech:cpp, phase:research, kind:source-register]
@@ -39,3 +39,7 @@ recorded_at: 2026-12-10T20:00:00Z
 | 23 | WebSearch 'iPlug2 Linux VST3 support issue' (by R5) | https://www.google.com/search?q=iPlug2+Linux+VST3+support+issue | 2026-12-10 | 2026-12-10 | 4 | not relevant | No iPlug2-specific Linux VST3 defect found; result pages not opened. | C-009 | n/a | read only | none |
 | 24 | pluginval GitHub releases API | https://api.github.com/repos/Tracktion/pluginval/releases | 2026-12-10 | 2026-12-10 | 2 | unreachable | Release metadata; the API answered 403 to the R5 reviewer. | C-027 | n/a | read only | per-repository API gating (403) |
 | 25 | qualitycoding/pedal-designer (this run's own generation branch, read by the R5 reviewer) | https://github.com/qualitycoding/pedal-designer | gen branch @2b29b5e | 2026-12-10 | 1 | used | The material under review: claims, round logs, spikes. | all | MIT (A-007; LICENSE added in S-001) | redistribute | none |
+| 26 | Launchpad bug 2056762 (Ubuntu kernel, sanitizer memory mapping), via pre-mortem round 3 | https://bugs.launchpad.net/ubuntu/+source/linux/+bug/2056762 | 2026-12-11 | 2026-12-11 | 3 | used | Sanitizers abort at start-up on kernels with high vm.mmap_rnd_bits. | D-016 (setarch -R) | not read (bug tracker terms) | read only | read by the reviewer |
+| 27 | llvm-commits mailing list, June 2025 (lower ASLR bits for sanitizer builds), via pre-mortem round 3 | https://lists.llvm.org/pipermail/llvm-commits/Week-of-Mon-20250623/1668584.html | 2025-06 | 2026-12-11 | 3 | corroborating | LLVM CI lowered ASLR bits to 28 for sanitizer jobs. | D-016 | not read | read only | read by the reviewer |
+| 28 | google/sanitizers issue 856, via pre-mortem round 3 | https://github.com/google/sanitizers/issues/856 | 2026-12-11 | 2026-12-11 | 3 | corroborating | Same start-up failure and setarch workaround. | D-016 | not read | read only | read by the reviewer |
+| 29 | CPython 3.12 Modules/_winapi.c, via pre-mortem round 3 | https://github.com/python/cpython/blob/3.12/Modules/_winapi.c | 3.12 | 2026-12-11 | 1 | used | The environment block keeps the last key among names differing only by case. | R-043 (T-025 holds) | PSF licence (not read) | read only | read by the reviewer |
