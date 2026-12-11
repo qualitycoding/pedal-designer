@@ -1,0 +1,164 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUNNER_CLASS: ${{ matrix.os }}
+      PYTHONDONTWRITEBYTECODE: 1
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+
+      - name: Verify the frozen suite
+        run: |
+          set -euo pipefail
+          sha256sum -c tests/FROZEN_MANIFEST.sha256
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ngspice xvfb ninja-build pkg-config
+
+      - name: Build the web editor
+        working-directory: SpiceForgeWebUI
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Build (Windows, whole solution)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          dotnet build SpiceForge.slnx -c Release
+
+      - name: Build (Linux, server and validation tool)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          dotnet build SpiceForgeServer -c Release
+          dotnet build SpiceForge.Validate -c Release
+
+      - name: Publish the pd command
+        run: |
+          set -euo pipefail
+          if [ -d PedalDesigner.Cli ]; then
+            dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd
+          fi
+
+      - name: Python test dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install -r tests/requirements.txt
+
+      - name: Playwright browser (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python -m playwright install --with-deps chromium
+
+      - name: Playwright browser (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -m playwright install chromium
+
+      - name: Frozen suite and tests_extra
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          unset PYTEST_ADDOPTS PYTEST_PLUGINS
+          rc=0
+          PD_CLI="dotnet artifacts/pd/pd.dll" python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml || rc=$?
+          if [ -d tests_extra ]; then
+            WRAP=""
+            if [ "$RUNNER_OS" = "Linux" ]; then WRAP="setarch -R"; fi
+            PD_CLI="dotnet artifacts/pd/pd.dll" $WRAP python -m pytest tests_extra -p no:cacheprovider --junitxml=artifacts/junit-extra.xml || rc=$?
+          fi
+          if [ "$rc" -ne 0 ]; then
+            python scripts/check_allowed_red.py artifacts/junit.xml artifacts/junit-extra.xml ci/accepted_red.txt
+          fi
+          if [ -s ci/required_extra.txt ]; then
+            python scripts/check_required_extra.py artifacts/junit-extra.xml ci/required_extra.txt
+          fi
+
+      - name: Assert that tests ran
+        if: always()
+        run: |
+          set -euo pipefail
+          python scripts/assert_tests_ran.py artifacts/junit.xml
+
+      - name: Check the scope of the frozen suite
+        if: always()
+        run: |
+          set -euo pipefail
+          python scripts/check_frozen_scope.py artifacts/junit.xml
+
+      - name: Annotate test ids
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f artifacts/junit-extra.xml ]; then
+            python scripts/junit_annotations.py artifacts/junit.xml artifacts/junit-extra.xml
+          else
+            python scripts/junit_annotations.py artifacts/junit.xml
+          fi
+
+      - name: Record the SpiceForge validation baseline
+        if: always() && runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          scripts/validate_baseline.sh
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: junit-${{ matrix.os }}
+          path: |
+            artifacts/junit.xml
+            artifacts/junit-extra.xml
+            artifacts/validate-baseline.log
+          if-no-files-found: error

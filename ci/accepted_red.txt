@@ -1,0 +1,98 @@
+# Frozen testcases that may fail until their owning step is done (plan/DECISIONS.md D-016, "Accepted red").
+# Format: <node id> owner-step: S-xxx. Remove a line when its testcase passes.
+tests/test_blocks.py::test_T040_capture_round_trip owner-step: S-008
+tests/test_blocks.py::test_T041_capture_refuses_io_components owner-step: S-008
+tests/test_blocks.py::test_T042_deep_nesting_is_safe owner-step: S-008
+tests/test_blocks.py::test_T045_block_names_and_overwrite owner-step: S-008
+tests/test_controls.py::test_T004_nested_controls_are_qualified owner-step: S-006
+tests/test_controls.py::test_T005_instances_move_independently owner-step: S-006
+tests/test_controls.py::test_T006_pot_automation_is_continuous owner-step: S-003
+tests/test_engine_accuracy.py::test_T010_T011_engine_matches_ngspice[clipper] owner-step: S-003
+tests/test_engine_accuracy.py::test_T010_T011_engine_matches_ngspice[rc2] owner-step: S-003
+tests/test_export.py::test_T020_manifest_has_static_named_parameters owner-step: S-009
+tests/test_export.py::test_T021_generated_engine_compiles_warning_free owner-step: S-009
+tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[clipper-params0-pd_args0] owner-step: S-009
+tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[rc2-params1-pd_args1] owner-step: S-009
+tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[ts9-params2-None] owner-step: S-009
+tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[tone_stacks-params3-None] owner-step: S-009
+tests/test_export.py::test_T023_cpp_engine_matches_ngspice[clipper] owner-step: S-009
+tests/test_export.py::test_T023_cpp_engine_matches_ngspice[rc2] owner-step: S-009
+tests/test_export.py::test_T024_vst3_builds_and_validates owner-step: S-010
+tests/test_export.py::test_T025_missing_toolchain_reported owner-step: S-010
+tests/test_export.py::test_T026_hostile_export_names_refused[../evil] owner-step: S-009
+tests/test_export.py::test_T026_hostile_export_names_refused[a;rm -rf x] owner-step: S-009
+tests/test_export.py::test_T026_hostile_export_names_refused[] owner-step: S-009
+tests/test_export.py::test_T026_hostile_export_names_refused[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] owner-step: S-009
+tests/test_export.py::test_T026_hostile_export_names_refused[name"quote] owner-step: S-009
+tests/test_export.py::test_T026_hostile_export_names_refused[1starts-with-digit] owner-step: S-009
+tests/test_export.py::test_T027_export_refuses_non_empty_out_dir owner-step: S-009
+tests/test_export.py::test_T028_plugin_declares_manifest_parameters owner-step: S-009
+tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[44100] owner-step: S-009
+tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[88200] owner-step: S-009
+tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[96000] owner-step: S-009
+tests/test_export.py::test_T029_both_engines_match_ngspice_at_other_rates[44100] owner-step: S-009
+tests/test_export.py::test_T029_both_engines_match_ngspice_at_other_rates[96000] owner-step: S-009
+tests/test_export.py::test_T032_control_layer_parity[ts9_log-cpp0-None] owner-step: S-009
+tests/test_export.py::test_T032_control_layer_parity[ts9_log-cpp1-None] owner-step: S-009
+tests/test_export.py::test_T032_control_layer_parity[sp3t-cpp2-None] owner-step: S-009
+tests/test_export.py::test_T032_control_layer_parity[blues_breaker-cpp3-None] owner-step: S-009
+tests/test_export.py::test_T032_control_layer_parity[ts9-cpp4-cs4] owner-step: S-009
+tests/test_export.py::test_T033_plugin_id_follows_name_and_layout owner-step: S-009
+tests/test_listen_bundle.py::test_T070_bundle_references_match_sources owner-step: S-LISTEN
+tests/test_perf.py::test_T030_live_engine_budget owner-step: S-011
+tests/test_perf.py::test_T031_exported_engine_budget owner-step: S-011
+tests/test_preflight.py::test_T012_working_circuits_have_no_errors[clipper] owner-step: S-007
+tests/test_preflight.py::test_T012_working_circuits_have_no_errors[rc2] owner-step: S-007
+tests/test_preflight.py::test_T012_working_circuits_have_no_errors[ts9] owner-step: S-007
+tests/test_preflight.py::test_T012_working_circuits_have_no_errors[ce_amp] owner-step: S-007
+tests/test_preflight.py::test_T012_working_circuits_have_no_errors[tone_stacks] owner-step: S-007
+tests/test_preflight.py::test_T012_working_circuits_have_no_errors[fuzz_face] owner-step: S-007
+tests/test_preflight.py::test_T013_to_T017_errors[pf_no_ground-NO_GROUND-None] owner-step: S-007
+tests/test_preflight.py::test_T013_to_T017_errors[pf_no_input-NO_INPUT-None] owner-step: S-007
+tests/test_preflight.py::test_T013_to_T017_errors[pf_no_output-NO_OUTPUT-None] owner-step: S-007
+tests/test_preflight.py::test_T013_to_T017_errors[pf_no_dc_path-NO_DC_PATH-C9] owner-step: S-007
+tests/test_preflight.py::test_T013_to_T017_errors[pf_shorted_rail-SHORTED_SOURCE-V9] owner-step: S-007
+tests/test_preflight.py::test_T018_unconnected_terminal_warning owner-step: S-007
+tests/test_preflight.py::test_T019_bjt_cutoff_warning owner-step: S-007
+tests/test_preflight.py::test_T044_invalid_value_reported[pf_bad_value-R1] owner-step: S-007
+tests/test_preflight.py::test_T044_invalid_value_reported[pf_bad_diode-D1] owner-step: S-007
+tests/test_preflight.py::test_T043_malformed_schematic_refused owner-step: S-007
+tests/test_server_ops.py::test_T050_values_check_accepts_rkm owner-step: S-005
+tests/test_server_ops.py::test_T051_preflight_op owner-step: S-007
+tests/test_server_ops.py::test_T052_blocks_capture_op owner-step: S-008
+tests/test_server_ops.py::test_T053_export_emit_op owner-step: S-009
+tests/test_ui_smoke.py::test_T060_rkm_in_properties_panel owner-step: S-012
+tests/test_ui_smoke.py::test_T061_preflight_panel_lists_errors owner-step: S-012
+tests/test_ui_smoke.py::test_T062_export_dialog_and_block_capture_present owner-step: S-012
+tests/test_values.py::test_T001_rkm_values[4k7|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[2M2|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[4R7|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[R47|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[0R1|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[1K5|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[47k|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[4k7\u03a9|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[4k7 ohm|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[100n|F] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[47p|F] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[1u5|F] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[4\xb57|F] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[2n2F|F] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[220u|F] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[1m5|H] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[1G|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[k47|ohm] owner-step: S-005
+tests/test_values.py::test_T001_rkm_values[10M|ohm] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[|ohm|empty] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[4k7k|ohm|two letters] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[4k7F|ohm|wrong-unit] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[4R7|F|R for a capacitor] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[k|ohm|no digit] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[-4k7|ohm|negative] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[4x7|ohm|unknown letter] owner-step: S-005
+tests/test_values.py::test_T002_refused_values[1e999|ohm|non-finite] owner-step: S-005
+tests/test_values.py::test_T003_si_values_still_accepted[4.7k|ohm] owner-step: S-005
+tests/test_values.py::test_T003_si_values_still_accepted[4.7 k\u03a9|ohm] owner-step: S-005
+tests/test_values.py::test_T003_si_values_still_accepted[100 nF|F] owner-step: S-005
+tests/test_values.py::test_T003_si_values_still_accepted[10 \xb5F|F] owner-step: S-005
+tests/test_values.py::test_T003_si_values_still_accepted[9V|V] owner-step: S-005
