@@ -1,12 +1,12 @@
 # Plan: Pedal Designer (fork of SpiceForge with RKM entry, pre-flight checks, blocks and per-design VST3 export)
 
-**STATUS: BLOCKED — HUMAN DECISION REQUIRED** (GATE-PREMORTEM-r2.md: the owner-granted extra round is spent and its amendments are unreviewed)
+**STATUS: READY** (residual risk R-098 accepted by the owner in GATE-PREMORTEM-r2.md, 2026-12-11: the round-6 and pass-4 amendments were not independently reviewed)
 
 - Profiles: software (audio flag); rigour standard; hobby project; integration route pull request.
 - Claims: 35 (verified 11, corroborated 20, single-source 4).
 - Tests: 47 frozen test ids / 99 testcases (values, controls, engine accuracy, pre-flight, blocks, export and parity, performance, server ops, UI smoke, listening bundle, CI hygiene); all red against the stub (96 failures, 3 setup errors).
-- Steps: 20 (S-000 to S-KNOW). Gates: 5 defined (G-002, G-003, G-004, G-005, G-LISTEN); G-001 and G-INT not applicable; plus the planning escalation GATE-PREMORTEM-r1 (answered) and -r2 (open).
-- Risks: 138 (Critical 28, High 30, Medium 68, Low 12); open: R-098 only, pending owner sign-off.
+- Steps: 20 (S-000 to S-KNOW). Gates: 5 defined (G-002, G-003, G-004, G-005, G-LISTEN); G-001 and G-INT not applicable; plus the planning escalation GATE-PREMORTEM-r1 (answered) and -r2 (answered: accept-residual-risk).
+- Risks: 138 (Critical 28, High 30, Medium 68, Low 12); none open; R-098 accepted by the owner.
 - Assumption audit: confirmed 36, falsified 24, unverifiable 31 (premortem/ASSUMPTION_AUDIT.md).
 - Review steps: S-REVIEW, S-ADVERSARIAL; S-MUTATE omitted by D-013.
 - Loops against bounds: research 3/6; cold read 5/5; pre-mortem 6 (5 + 1 granted by override-round-limit); assumption audit 4 (3 + 1 granted).

@@ -1,7 +1,7 @@
 {
  "run_id": "gen-20261210T175941Z-pedal-designer",
  "branch": "gen-20261210T175941Z-pedal-designer",
- "sequence": 15,
+ "sequence": 16,
  "protocol_versions": {
   "core": "4.0",
   "software-ci": "1.0",
@@ -304,5 +304,5 @@
   "K-20261210T200000Z-source-register-pedal-designer"
  ],
  "updated_at": "2026-12-10T21:15:00Z",
- "status": "BLOCKED \u2014 HUMAN DECISION REQUIRED"
+ "status": "READY"
 }
