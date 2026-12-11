@@ -21,11 +21,11 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 
 ## G-004 Plug-in shell fallback
 - Blocks: S-009, S-010 and everything after them. Continues meanwhile: S-005 to S-008.
-- Trigger: S-004 fails to build or validate the iPlug2 VST3 on a runner after following iPlug2's documented Linux dependencies (D-004 rule).
+- Trigger: S-004 fails to build or validate the iPlug2 VST3 on a runner after following the plan/ENVIRONMENT.md iPlug2 package list (D-004 rule).
 - Evidence bundle: the CI log excerpts with the head SHA; the dependency list used; a DPF template build result if one was tried.
-- Questions: 1. Switch the export shell to DPF (ISC-style licence), keeping every other decision? 2. Or drop the failing platform from version 1?
-- Allowed responses: `use-dpf`, `drop-platform: <linux|windows>`, `stop`.
-- Branches: `use-dpf` -> amend D-004 and S-010 through the amendment machinery (2E.4) before S-010; `drop-platform` -> amend A-004, D-012 and the CI matrix the same way; `stop` -> write BLOCKED.md.
+- Questions: 1. Switch the export shell to DPF (ISC-style licence), keeping every other decision? 2. Or, when only pluginval's editor tests fail headless, run them under a software OpenGL (Mesa llvmpipe) on that runner? 3. Or drop the failing platform from version 1?
+- Allowed responses: `use-dpf`, `use-software-gl`, `drop-platform: <linux|windows>`, `stop`.
+- Branches: `use-dpf` -> amend D-004 and S-010 through the amendment machinery (2E.4) before S-010; `use-software-gl` -> amend D-016 and the CI pluginval step the same way (strictness unchanged, no test skipped); `drop-platform` -> amend A-004, D-012 and the CI matrix the same way; `stop` -> write BLOCKED.md.
 
 ## G-005 Numeric target missed
 - Blocks: the step that owns the failing test and S-INTEGRATE. Continues meanwhile: every step that does not depend on the owning step.
@@ -39,9 +39,9 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 ## G-LISTEN Listening gate (S-LISTEN)
 - Blocks: S-INTEGRATE, S-RETRO, S-KNOW. Continues meanwhile: none.
 - Trigger: S-LISTEN step 8.
-- Evidence bundle: `https://github.com/qualitycoding/pedal-designer/archive/refs/heads/evidence/G-LISTEN.zip` and per-file raw URLs; build/listen/METRICS.md (candidate against reference rms error per stem); SHEET.md; the list of demos.
-- Precondition (D-018; AA-42): the gate record first asks whether the owner can build on their computer (.NET 10 with NuGet access, CMake, a C++ compiler, git, a DAW); the response `cannot-build` records Q6 and Q7 as "not asked" and logs the gap as an R-### in DEVIATIONS.md.
+- Evidence bundle (the key branch `evidence/G-LISTEN-key` is not linked; D-018): `https://github.com/qualitycoding/pedal-designer/archive/refs/heads/evidence/G-LISTEN.zip` and per-file raw URLs; build/listen/METRICS.md (candidate against reference rms error per stem); SHEET.md; the list of demos.
 - Questions:
+  0. Can you build on your computer (.NET 10 with NuGet access, CMake, a C++ compiler, git, a DAW)? If not, answer with `proceed-without-build` instead of `proceed` (D-018; AA-42).
   1. For pairs 01 to 12, which side, A or B, is the reference (letters in order)?
   2. Do the demos sound like real pedals: the TS-9 as a mild overdrive, the Fuzz Face as a fuzz? Which, if any, sound off, and how?
   3. In the pot-sweep demos, does each knob change the sound smoothly across its range, with a taper that feels right, and without zipper noise or crackle?
@@ -50,7 +50,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
   7. Does each exported pedal sound like the same circuit in the editor's live preview (PM2-01)?
   6. Build `TS9Export` locally with `pd export build` (no binary is published) and play it in your DAW at 44.1 kHz and at 48 kHz with Drive and Level moved to extremes, stopping and starting the transport a few times: does it sound the same at both rates, with no thump or drop-out on start and stop? (PM-18)
 - Pass condition (frozen): at most 8 of 12 pairs correct, and no demo answer that names a defect, unless the response accepts it.
-- Allowed responses: `proceed`, `iterate: <notes>`, `proceed-with-rescope: <text>`, `stop`.
+- Allowed responses: `proceed`, `proceed-without-build` (as `proceed`, recording Q6 and Q7 as "not asked" and an R-### in DEVIATIONS.md), `iterate: <notes>`, `proceed-with-rescope: <text>`, `stop`.
 - Branches: `proceed` -> S-INTEGRATE; `iterate` -> the skill's iterate procedure, new seed, rebuild, next round; `proceed-with-rescope` -> record the rescope in DEVIATIONS.md, then S-INTEGRATE; `stop` -> BLOCKED.md.
 - Round limit: 3 rounds; after round 3, escalate with the residual differences and accept only `proceed-with-rescope`, `stop`, or `override-round-limit: <reason>` (lesson L-20261106T180500Z: the extension route is frozen with the cap).
 
