@@ -1,7 +1,7 @@
 {
  "run_id": "gen-20261210T175941Z-pedal-designer",
  "branch": "gen-20261210T175941Z-pedal-designer",
- "sequence": 10,
+ "sequence": 11,
  "protocol_versions": {
   "core": "4.0",
   "software-ci": "1.0",
@@ -78,7 +78,7 @@
   "exploration": 0,
   "proof_review": 0,
   "cold_read": 5,
-  "premortem": 3,
+  "premortem": 4,
   "audit": 0
  },
  "completed": [

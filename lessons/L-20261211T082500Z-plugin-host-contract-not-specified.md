@@ -4,7 +4,7 @@ title: The exported plug-in's host contract (sample rate, IDs, switch values, au
 status: active
 supersedes: []
 recurrence_of: L-20261007T150800Z-host-facing-accessors-missing
-occurrences: 1
+occurrences: 2
 severity: Critical
 tags: [domain:audio, tech:vst3, tech:cpp, phase:planning, kind:scope]
 recorded_by: planner
@@ -18,8 +18,8 @@ The plan fixed the engine at 48 kHz without saying what the plug-in does at othe
 ## Correction
 D-003 (per-rate engines, audio-path rules), D-008 (ID from name and layout, channels, codes) and frozen tests T-029, T-032, T-033 were added before implementation.
 ## Prevention rule
-For any exported plug-in, write the host contract as a decision before designing tests: supported sample rates and behaviour outside them, IDs and their stability across re-exports, parameter value meanings, channel layout, and what the audio callback may lock, allocate or wait on; give each item a test.
+For any exported plug-in, write the host contract as a decision before designing tests: supported sample rates and behaviour outside them, IDs and their stability across re-exports, parameter value meanings and name length limits, channel layout and gain, per-instance versus shared state, which thread runs any non-audio work, and what the audio callback may lock, allocate or wait on; give each item a test. Prefer designs with no cross-thread engine work at all.
 ## Detection check
 DECISIONS.md has one line for each of the five contract items and TRACEABILITY.md names a test for each.
 ## Evidence
-premortem/round-1.md (PM-01, PM-04, PM-05, PM-10).
+premortem/round-1.md (PM-01, PM-04, PM-05, PM-10); recurrence in premortem/round-4.md (PM4-01, PM4-02, PM4-06, PM4-09), resolved by D-017.
