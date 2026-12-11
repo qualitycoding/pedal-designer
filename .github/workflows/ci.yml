@@ -186,10 +186,12 @@ jobs:
           # The application directory comes first in the DLL search order, so Mesa's opengl32.dll next to pluginval.exe
           # replaces the system one for pluginval and for the plug-in editor it loads. No test is skipped.
           pvdir="$(dirname "$PLUGINVAL_BIN")"
-          for f in opengl32.dll libgallium_wgl.dll libglapi.dll; do
+          for f in opengl32.dll libgallium_wgl.dll; do
             test -f "$srcdir/$f" || { echo "::error title=mesa layout::missing $f in $srcdir"; exit 1; }
             cp "$srcdir/$f" "$pvdir/"
           done
+          # Older Mesa builds keep the GL dispatch in a separate library.
+          if [ -f "$srcdir/libglapi.dll" ]; then cp "$srcdir/libglapi.dll" "$pvdir/"; fi
           echo "PD_MESA_DIR=$(cygpath -m "$srcdir")" >> "$GITHUB_ENV"
           echo "GALLIUM_DRIVER=llvmpipe" >> "$GITHUB_ENV"
 

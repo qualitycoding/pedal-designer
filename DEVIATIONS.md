@@ -34,6 +34,11 @@
 
 ## DEV-006 Windows pluginval editor tests run under Mesa llvmpipe (G-004 answer `use-software-gl`)
 - Planned: pluginval at strictness 5 on both runners, with the Windows runner's own OpenGL.
-- Done: the Windows job downloads Mesa (mesa-dist-win 26.2.4, `release-msvc`, sha256 pinned in ci.yml) and copies its `opengl32.dll`, `libgallium_wgl.dll` and `libglapi.dll` next to `pluginval.exe`, with `GALLIUM_DRIVER=llvmpipe`. Strictness is unchanged and no test is skipped. The earlier `--skip-gui-tests` diagnostic step is removed.
+- Done: the Windows job downloads Mesa (mesa-dist-win 26.2.4, `release-msvc`, sha256 pinned in ci.yml) and copies its `opengl32.dll` and `libgallium_wgl.dll` (and `libglapi.dll` where the build has one; 26.2.4 does not) next to `pluginval.exe`, with `GALLIUM_DRIVER=llvmpipe`. Strictness is unchanged and no test is skipped. The earlier `--skip-gui-tests` diagnostic step is removed.
 - Reason: the runner has no usable OpenGL context (`wglCreateContext failed`), so pluginval's Editor test crashed (exit 139). The owner answered `use-software-gl` at 2026-12-11 17:44 UTC (GATE-G-004.md).
 - The formal amendment of D-016's text is requested in AMENDMENT_REQUEST.md; it does not halt work (the owner's answer authorises the CI change itself).
+
+## DEV-007 Pre-flight: three codes beyond D-007's table, and the bench codes deferred
+- Planned: the codes of the D-007 table only.
+- Done: LiveSPICE's own build problems that have no code in the table are reported as `BUILD_ERROR` (error) and `BUILD_WARNING` (warning), and an exception while solving for the operating point as `SOLVE_FAILED` (error), so that no problem is dropped. `NEWTON_CAPPED`, `BENCH_FAILED` and `BENCH_SKIPPED` belong to S-010 (the bench exists from then; PLAN.md S-010 action 4) and are not produced yet.
+- Reason: D-007 lists what is checked, not what LiveSPICE's check may otherwise say; dropping those would hide faults.
