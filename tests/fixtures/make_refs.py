@@ -12,20 +12,23 @@ LiveSPICE's VT of 25.35 mV. Netlists follow the schematics' wiring as traced in 
 import math, subprocess, sys, pathlib
 import numpy as np
 FS, F, DUR = 48000, 8, 0.25
+EXTRA_RATES = (44100, 96000)   # rc2 references at other host rates (T-029; pre-mortem PM2-04)
 CIRCUITS = {
     'clipper': ("R1 in a 100\nD1 a b DM\nD2 b a DM\nR2 b 0 100\n.model DM D (IS=1p N=1)\n", 'a'),
     'rc2': ("R1 in n1 100\nC1 n1 0 10u\nR2 n1 out 100\nC2 out 0 10u\n", 'out'),
 }
-def test_input():
-    n = int(FS * DUR)
-    t = np.arange(n) / FS
+def test_input(fs=None):
+    fs = fs or FS
+    n = int(fs * DUR)
+    t = np.arange(n) / fs
     sig = sum(np.sin(2 * np.pi * 82.41 * k * t) / k for k in range(1, 6))
     sig /= np.max(np.abs(sig))
     return np.where(t < DUR / 2, 0.5, 1.0) * sig
-def reference(name, body, node, x, work):
+def reference(name, body, node, x, work, fs=None):
+    fs = fs or FS
     n = len(x)
-    pts = ' '.join(f'{k / FS:.12g} {v:.17g}' for k, v in enumerate(x))
-    step = 1 / (FS * F * 4)
+    pts = ' '.join(f'{k / fs:.12g} {v:.17g}' for k, v in enumerate(x))
+    step = 1 / (fs * F * 4)
     deck = (f"* {name}\nV1 in 0 PWL({pts})\n{body}"
             ".options temp=21.0246 tnom=21.0246 method=trap reltol=1e-8 abstol=1e-15 vntol=1e-11 gmin=1e-18\n"
             f".tran {step:.12g} {DUR:.12g} 0 {step:.12g}\n.control\nrun\nwrdata {name}_raw.txt v({node})\nquit\n.endc\n.end\n")
@@ -36,7 +39,7 @@ def reference(name, body, node, x, work):
     d = np.loadtxt(work / f'{name}_raw.txt')
     if d.ndim != 2 or d.shape[0] < n * F:
         sys.exit(f'ngspice output for {name} has {d.shape} rows, expected at least {n * F}')
-    ts = np.array([(k - 1 + (j + 1) / F) / FS for k in range(n) for j in range(F)])
+    ts = np.array([(k - 1 + (j + 1) / F) / fs for k in range(n) for j in range(F)])
     v = np.interp(ts, d[:, 0], d[:, 1]).reshape(n, F).mean(axis=1)
     v[0] = 0.0  # sample 0's steps lie before t = 0; the tests skip the first 480 samples
     return v
@@ -51,4 +54,12 @@ def main():
             sys.exit(f'reference {name} is not finite or is silent')
         v.astype('<f8').tofile(out / f'{name}_ref_48k.f64')
         print(f'wrote refs/{name}_ref_48k.f64 ({len(v)} samples, rms {np.sqrt(np.mean(v ** 2)):.6f})')
+    for fs in EXTRA_RATES:
+        xr = test_input(fs)
+        body, node = CIRCUITS['rc2']
+        v = reference(f'rc2_{fs}', body, node, xr, work, fs)
+        if not np.all(np.isfinite(v)) or np.sqrt(np.mean(v ** 2)) < 1e-3:
+            sys.exit(f'reference rc2 at {fs} is not finite or is silent')
+        v.astype('<f8').tofile(out / f'rc2_ref_{fs // 1000}k.f64')
+        print(f'wrote refs/rc2_ref_{fs // 1000}k.f64 ({len(v)} samples)')
 main()

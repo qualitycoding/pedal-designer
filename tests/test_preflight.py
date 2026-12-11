@@ -6,7 +6,7 @@ from conftest import CIRCUITS, pd, pd_ok
 def codes(problems):
     return sorted({p['code'] for p in problems})
 
-@pytest.mark.parametrize('name', ['clipper', 'rc2', 'ts9', 'ce_amp', 'tone_stacks'])
+@pytest.mark.parametrize('name', ['clipper', 'rc2', 'ts9', 'ce_amp', 'tone_stacks', 'fuzz_face'])
 def test_T012_working_circuits_have_no_errors(name):
     """T-012: LiveSPICE circuits that simulate report no pre-flight errors and none of the new warnings
     (decision rule: a false positive narrows the check)."""
@@ -39,7 +39,8 @@ def test_T018_unconnected_terminal_warning():
 
 def test_T019_bjt_cutoff_warning():
     """T-019: removing the bias resistor Rf from the common-emitter amplifier leaves Q1 cut off at the DC
-    operating point (D-007 BJT_CUTOFF); the unmodified circuit has no such warning (T-012)."""
+    operating point (D-007 BJT_CUTOFF, judged by collector current); the unmodified circuit and the germanium Fuzz Face
+    have no such warning (T-012)."""
     j = pd_ok('preflight', CIRCUITS / 'pf_bjt_cutoff.schx')
     found = [p for p in j['warnings'] if p['code'] == 'BJT_CUTOFF']
     assert found and any('Q1' in p['elements'] or 'Q1' in p['message'] for p in found), j

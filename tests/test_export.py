@@ -1,6 +1,6 @@
 # FROZEN — DO NOT MODIFY (plan/PLAN.md, HANDOFF.md "The frozen suite")
 """Per-design VST3 export (D-003, D-004, D-008; A-005, A-006, A-008, A-009)."""
-import json, os, pathlib, shutil, subprocess, sys
+import hashlib, json, os, pathlib, re, shutil, subprocess, sys
 import numpy as np
 import pytest
 from conftest import CIRCUITS, REFS, pd, pd_ok, read_f64, render, rms_error_db, make_test_input
@@ -42,6 +42,8 @@ def test_T020_manifest_has_static_named_parameters(tmp_path):
     assert [p['name'] for p in params] == want, (params, want)
     assert [p['id'] for p in params] == list(range(len(want)))
     assert all(p['kind'] == 'pot' and p['steps'] == 0 and abs(p['default'] - 0.5) < 1e-12 for p in params), params
+    assert (j['oversample'], j['iteration_cap'], j['resampling']) == (8, 8, 'linear'), j
+    assert j['rates'] == [44100, 48000, 88200, 96000], j
     on_disk = json.loads((out / 'export.json').read_text(encoding='utf-8'))
     assert on_disk == j
     for f in ('CMakeLists.txt', 'src/Engine.hpp', 'src/Engine.cpp', 'src/pd_runtime.hpp', 'src/Plugin.hpp',
@@ -117,6 +119,9 @@ def test_T025_missing_toolchain_reported(tmp_path):
     empty = tmp_path / 'emptybin'
     empty.mkdir()
     env['PATH'] = str(empty)
+    if sys.platform == 'win32':  # D-008 finds vswhere under %ProgramFiles(x86)%; hide it too (pre-mortem PM2-11)
+        env['ProgramFiles(x86)'] = str(empty)
+        env['ProgramFiles'] = str(empty)
     r = pd('export', 'build', out, env=env)
     assert r.returncode == 5, (r.returncode, r.stdout, r.stderr[-400:])
     assert r.json['error'] == 'toolchain-missing' and 'cmake' in r.json['missing'], r.json
@@ -152,7 +157,7 @@ def test_T028_plugin_declares_manifest_parameters(tmp_path):
     for p in j['parameters']:
         assert json.dumps(p['name']) in cpp, p['name']
 
-@pytest.mark.parametrize('rate', [44100, 96000])
+@pytest.mark.parametrize('rate', [44100, 88200, 96000])
 def test_T029_cpp_engine_matches_at_other_rates(rate, tmp_path):
     """T-029: the exported engine reproduces `pd render` at host rates other than 48 kHz (D-003 per-rate engines;
     pre-mortem PM-01): both run with --rate on the same input synthesised at that rate."""
@@ -165,10 +170,25 @@ def test_T029_cpp_engine_matches_at_other_rates(rate, tmp_path):
     err = rms_error_db(y_cpp, read_f64(tmp_path / 'cs.f64'), skip=int(rate / 100))
     assert err <= PARITY_DB, f'ts9 at {rate}: {err:.1f} dB'
 
+@pytest.mark.parametrize('rate', [44100, 96000])
+def test_T029_both_engines_match_ngspice_at_other_rates(rate, tmp_path):
+    """T-029 (independent part, pre-mortem PM2-04): at 44.1 and 96 kHz, `pd render --rate` and the exported engine
+    each meet the ngspice reference for rc2 made at that rate (fixtures/make_refs.py), so a rate defect shared by both
+    engines fails."""
+    inp = make_test_input(rate, tmp_path / 'in.f64')
+    ref = read_f64(REFS / f'rc2_ref_{rate // 1000}k.f64')
+    render(CIRCUITS / 'rc2.schx', inp, tmp_path / 'cs.f64', '--rate', str(rate))
+    err_cs = rms_error_db(read_f64(tmp_path / 'cs.f64'), ref, skip=int(rate / 100))
+    out, _ = emit(tmp_path, 'rc2')
+    exe = build_harness(out)
+    err_cpp = rms_error_db(run_harness(exe, inp, tmp_path / 'cpp.f64', '--rate', str(rate)), ref, skip=int(rate / 100))
+    assert err_cs <= ACCURACY_DB and err_cpp <= ACCURACY_DB, f'rc2 at {rate}: C# {err_cs:.1f} dB, C++ {err_cpp:.1f} dB'
+
 @pytest.mark.parametrize('circuit,cpp,cs', [
-    # pots at mid-travel, where tapers differ (fuzz_face has a logarithmic Volume pot)
-    ('fuzz_face', ['--param', '0=0.13', '--param', '1=0.71'], None),
-    ('fuzz_face', ['--param', '0=0.37', '--param-at', '0.1:1=0.2'], None),
+    # pots at mid-travel, where tapers differ (ts9_log's Level pot is logarithmic; pre-mortem PM2-09 replaced the
+    # Fuzz Face, which caps Newton steps heavily at cap 8)
+    ('ts9_log', ['--param', '{Level}=0.13', '--param', '{Drive}=0.71'], None),
+    ('ts9_log', ['--param', '{Level}=0.37', '--param-at', '0.1:{Level}=0.2'], None),
     # a three-throw switch moved through every position
     ('sp3t', ['--param-at', '0.06:0=1', '--param-at', '0.12:0=2', '--param-at', '0.18:0=0'], None),
     # ganged switches (group Bypass) and pots of the Blues Breaker
@@ -179,12 +199,13 @@ def test_T029_cpp_engine_matches_at_other_rates(rate, tmp_path):
 def test_T032_control_layer_parity(circuit, cpp, cs, tmp_path, input48):
     """T-032: the exported control layer (tapers at mid-travel, switch positions, ganged groups, ramps) matches
     `pd render` (D-003 item 2; pre-mortem PM-04). Harness switch values are positions; pot values are wiper
-    positions. `{Group}` is replaced by the id of that group's parameter from the manifest."""
+    positions. `{Name}` is replaced by the id of the parameter of that name from the manifest. The harness takes plain values and
+    passes them through the plug-in's own host-value conversion (D-003 pd_plugin_dsp.hpp)."""
     out, j = emit(tmp_path, circuit)
     ids = {p['name']: p['id'] for p in j['parameters']}
     names = {p['id']: p['name'] for p in j['parameters']}
     kinds = {p['id']: p['kind'] for p in j['parameters']}
-    cpp = [a.replace('{Bypass}', str(ids['Bypass'])) for a in cpp]
+    cpp = [re.sub(r'\{(\w+)\}', lambda m: str(ids[m.group(1)]), a) for a in cpp]
     exe = build_harness(out)
     y_cpp = run_harness(exe, input48, tmp_path / 'cpp.f64', *cpp)
     pd_args = list(cs or [])
@@ -205,11 +226,32 @@ def test_T032_control_layer_parity(circuit, cpp, cs, tmp_path, input48):
     err = rms_error_db(y_cpp, read_f64(tmp_path / 'cs.f64'))
     assert err <= PARITY_DB, f'{circuit} {cpp}: {err:.1f} dB'
 
+def expected_plugin_id(manifest):
+    """D-008: SHA-256 (hex) of the UTF-8 text 'name' + newline, then one line 'name<TAB>kind<TAB>steps' + newline per
+    parameter in id order."""
+    text = manifest['name'] + '\n' + ''.join(f"{p['name']}\t{p['kind']}\t{p['steps']}\n" for p in manifest['parameters'])
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+def four_char_code(hex_id):
+    """D-008: the first 4 characters of the base-62 form (0-9A-Za-z, most significant digit first) of the hash."""
+    alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+    n, digits = int(hex_id, 16), ''
+    while n:
+        n, r = divmod(n, 62)
+        digits = alphabet[r] + digits
+    return digits[:4]
+
 def test_T033_plugin_id_follows_name_and_layout(tmp_path):
-    """T-033: the plug-in ID is derived from the name and the ordered parameter layout (D-008; pre-mortem PM-05):
-    the same circuit and name give the same ID; another layout under the same name gives a different one."""
+    """T-033: the plug-in ID is derived from the name and the ordered parameter layout exactly as D-008 states, and
+    the generated config.h carries its four-character code, so exports with different layouts are different VST3
+    plug-ins (pre-mortem PM-05, PM2-06)."""
     a = pd_ok('export', 'emit', CIRCUITS / 'ts9.schx', '--out', tmp_path / 'a', '--name', 'Same')
     b = pd_ok('export', 'emit', CIRCUITS / 'ts9.schx', '--out', tmp_path / 'b', '--name', 'Same')
     c = pd_ok('export', 'emit', CIRCUITS / 'fuzz_face.schx', '--out', tmp_path / 'c', '--name', 'Same')
-    assert a['plugin_id'] == b['plugin_id'], (a['plugin_id'], b['plugin_id'])
-    assert a['plugin_id'] != c['plugin_id'], 'different parameter layouts share an ID'
+    for m in (a, b, c):
+        assert m['plugin_id'] == expected_plugin_id(m), m
+    assert a['plugin_id'] == b['plugin_id'] and a['plugin_id'] != c['plugin_id']
+    for m, d in ((a, 'a'), (c, 'c')):
+        cfg = (tmp_path / d / 'config.h').read_text(encoding='utf-8')
+        assert re.search(r"#define\s+PLUG_UNIQUE_ID\s+'" + re.escape(four_char_code(m['plugin_id'])) + "'", cfg), cfg[:2000]
+        assert re.search(r"#define\s+PLUG_MFR_ID\s+'QcPd'", cfg)

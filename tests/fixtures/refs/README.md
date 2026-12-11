@@ -9,3 +9,5 @@ raw little-endian float64. TEMP = TNOM = 21.0246 degC (LiveSPICE VT 25.35 mV); d
 | input_48k.f64 | test input (82.41 Hz and harmonics 2 to 5, 0.5 then 1.0 peak) | |
 | clipper_ref_48k.f64 | circuits/clipper.schx | V(a) |
 | rc2_ref_48k.f64 | circuits/rc2.schx | V(out) |
+| rc2_ref_44k.f64 | circuits/rc2.schx at 44.1 kHz (input synthesised at 44.1 kHz) | V(out) |
+| rc2_ref_96k.f64 | circuits/rc2.schx at 96 kHz | V(out) |

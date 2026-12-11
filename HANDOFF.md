@@ -16,7 +16,7 @@ Run the commands in plan/ENVIRONMENT.md "Setup commands". The app needs NuGet, s
 - Run: `PYTHONDONTWRITEBYTECODE=1 PD_CLI="dotnet artifacts/pd/pd.dll" .venv/bin/python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml` (the tests also resolve the executable to an absolute path).
 - Verify the freeze first: `sha256sum -c tests/FROZEN_MANIFEST.sha256` (also step 3 of every CI job).
 - Some tests need environment variables: `RUNNER_CLASS` (T-030, T-031), `PLUGINVAL` and `IPLUG2_DIR` (T-024), `CXX` (T-021 to T-023), `LISTEN_BUNDLE`, `LISTEN_SOURCES` and `LISTEN_CANDIDATES` (T-070). CI sets them (S-002, S-004, S-009, S-LISTEN).
-- At planning time the 95 testcases (47 test ids) failed cleanly against `tests/stub/pd_stub.py` (92 failures and 3 setup errors: the three UI tests fail in their server fixture, by assertion, because the stub cannot serve); `tests/oracle/pd_oracle.py` showed T-001 to T-003 and T-010/T-011 can pass.
+- At planning time the 99 testcases (47 test ids) failed cleanly against `tests/stub/pd_stub.py` (96 failures and 3 setup errors: the three UI tests fail in their server fixture, by assertion, because the stub cannot serve); `tests/oracle/pd_oracle.py` showed T-001 to T-003 and T-010/T-011 can pass.
 - Frozen files carry `FROZEN — DO NOT MODIFY`. The implementer never modifies, skips, marks as expected-failure or weakens a frozen test, and never regenerates the manifest. A test that looks wrong: write TEST_CHALLENGE.md (item ID, evidence, proposed fix) and halt.
 
 ## Steps at a glance

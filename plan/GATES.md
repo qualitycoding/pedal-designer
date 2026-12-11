@@ -29,11 +29,11 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
 
 ## G-005 Numeric target missed
 - Blocks: the step that owns the failing test and S-INTEGRATE. Continues meanwhile: every step that does not depend on the owning step.
-- Trigger: T-010, T-011, T-022, T-023, T-030 or T-031 misses its frozen threshold after the decision rule's single optimisation or diagnosis attempt.
+- Trigger: T-010, T-011, T-022, T-023, T-029, T-030, T-031 or T-032 misses its frozen threshold after the decision rule's single optimisation or diagnosis attempt.
 - Evidence bundle: per circuit and per runner (OS, CPU class from the job log, core count) the measured figure against the threshold, the diagnosis, and for parity misses the first diverging sample and its capped-step count.
 - Questions: 1. Accept the measured figure for version 1 as a recorded risk? 2. Or change the threshold (the owner's decision under Rule 14)? 3. Or rescope (for example drop a circuit from the parity set)?
 - Allowed responses: `accept-as-risk`, `relax: <test-id> <new-threshold> <reason>`, `rescope: <text>`, `stop`.
-- Branches: `accept-as-risk` -> R-### in DEVIATIONS.md, test stays failing and is listed in the pull request; `relax`/`rescope` -> amendment (2E.4): the planning agent changes the frozen test and re-freezes, the implementer never does; `stop` -> BLOCKED.md.
+- Branches: `accept-as-risk` -> R-### in DEVIATIONS.md, the failing testcases (by node id, never a whole test id) go into ci/accepted_red.txt with this gate record, and are listed in the pull request; `relax`/`rescope` -> amendment (2E.4): the planning agent changes the frozen test and re-freezes, the implementer never does; `stop` -> BLOCKED.md.
 - Round limit: 2 rounds per test; a third needs `override-round-limit: <reason>`.
 
 ## G-LISTEN Listening gate (S-LISTEN)
@@ -46,6 +46,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
   3. In the pot-sweep demos, does each knob change the sound smoothly across its range, with a taper that feels right, and without zipper noise or crackle?
   4. In the TS-9 demo with a jumped pot, is there a click or thump at 2 s?
   5. Is there a thump or noise at the very start of any demo?
+  7. Does each exported pedal sound like the same circuit in the editor's live preview (PM2-01)?
   6. Build `TS9Export` locally with `pd export build` (no binary is published) and play it in your DAW at 44.1 kHz and at 48 kHz, stopping and starting the transport a few times: does it sound the same at both rates, with no thump or drop-out on start and stop? (PM-18)
 - Pass condition (frozen): at most 8 of 12 pairs correct, and no demo answer that names a defect, unless the response accepts it.
 - Allowed responses: `proceed`, `iterate: <notes>`, `proceed-with-rescope: <text>`, `stop`.

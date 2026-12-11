@@ -1,0 +1,4 @@
+gap   -80 dB: as built: 1 passed in 0.61s; key inverted: 1 failed in 0.07s
+gap  -100 dB: as built: 1 passed in 0.69s; key inverted: 1 failed in 0.08s
+gap  -110 dB: as built: 1 passed in 0.57s; key inverted: 1 failed in 0.07s
+gap  -117 dB: as built: 1 passed in 0.53s; key inverted: 1 failed in 0.07s

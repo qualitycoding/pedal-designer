@@ -28,7 +28,12 @@ def test_T052_blocks_capture_op(tmp_path):
     assert [b['name'] for b in lst['blocks']] == ['RcStage'], lst
 
 def test_T053_export_emit_op(tmp_path):
-    """T-053: export.emit writes the same manifest as the CLI."""
+    """T-053: export.emit writes the manifest, and the editor's preview uses the same engine settings as the export
+    (D-003; pre-mortem PM2-01)."""
     out = tmp_path / 'e'
     j = pd_ok('server-op', 'export.emit', '--args', json.dumps(doc('rc2') | {'name': 'Rc', 'out': str(out)}))
     assert (out / 'export.json').is_file() and j['name'] == 'Rc', j
+    s = pd_ok('server-op', 'export.engineSettings', '--args', json.dumps({}))
+    want = {'oversample': 8, 'iteration_cap': 8, 'resampling': 'linear'}
+    assert s['preview'] == want and s['export'] == want, s  # the editor hears what is exported (pre-mortem PM2-01)
+    assert {k: j[k] for k in want} == want, j

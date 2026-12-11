@@ -35,8 +35,8 @@ def canonical(v, unit):
     for p, f in (('G', 1e9), ('M', 1e6), ('k', 1e3), ('', 1.0), ('m', 1e-3), ('µ', 1e-6), ('n', 1e-9), ('p', 1e-12)):
         if v >= f or p == 'p':
             return f'{v / f:.6g} {p}{SYM[unit]}'
-def render(schematic, inp, outp, oversample=8):
-    x = np.fromfile(inp, dtype='<f8'); n = len(x); F = oversample; h = 1 / (48000 * F)
+def render(schematic, inp, outp, oversample=8, rate=48000):
+    x = np.fromfile(inp, dtype='<f8'); n = len(x); F = oversample; h = 1 / (rate * F)
     xs = np.empty(n * F); prev = 0.0
     for k in range(n):
         for j in range(F):
@@ -62,7 +62,7 @@ def render(schematic, inp, outp, oversample=8):
     else:
         out({'error': 'oracle renders only clipper and rc2'}, 3)
     y.reshape(n, F).mean(axis=1).astype('<f8').tofile(outp)
-    out({'samples': n, 'sample_rate': 48000, 'capped_steps': 0})
+    out({'samples': n, 'sample_rate': rate, 'capped_steps': 0})
 a = sys.argv[1:]
 if a[:2] == ['value', 'parse']:
     text, unit = a[2], a[a.index('--unit') + 1]
@@ -71,5 +71,6 @@ if a[:2] == ['value', 'parse']:
         out({'error': f'cannot read {text!r} as a value in {unit}'}, 4)
     out({'input': text, 'value': v, 'unit': unit, 'canonical': canonical(v, unit)})
 if a[:1] == ['render']:
-    render(a[1], a[a.index('--in') + 1], a[a.index('--out') + 1], int(a[a.index('--oversample') + 1]) if '--oversample' in a else 8)
+    render(a[1], a[a.index('--in') + 1], a[a.index('--out') + 1], int(a[a.index('--oversample') + 1]) if '--oversample' in a else 8,
+           int(a[a.index('--rate') + 1]) if '--rate' in a else 48000)
 out({'error': 'not implemented in the oracle'}, 3)

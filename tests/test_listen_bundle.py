@@ -4,7 +4,8 @@ correlate with its independently decoded source, and the listener's sheet must c
 LISTEN_BUNDLE (the bundle directory written in S-LISTEN by the skill's make_blind_pairs.py) and LISTEN_SOURCES (the directory of
 full-length reference renders it was cut from) and LISTEN_CANDIDATES (the candidate renders). Amended after
 pre-mortem PM-02: with candidates within -80 dB of the references, correlation alone cannot tell the sides apart, so
-the reference-side clip must also fit the reference stem at least 20 dB better than the candidate stem."""
+the reference-side clip must also fit the reference stem to -110 dB and at least 6 dB better than the candidate
+stem, unless the two stems differ by -115 dB or less (pre-mortem PM2-08: thresholds checked at gaps of -80 to -117 dB)."""
 import json, os, pathlib, wave
 import numpy as np
 
@@ -74,5 +75,8 @@ def test_T070_bundle_references_match_sources():
         r = best_correlation(clip, src)
         assert r >= 0.99, (name, r)
         cand, _ = read_wav(cands / f'{stems[name]}.wav')
+        gap = fit_residual_db(cand[:len(src)], src)
+        if gap <= -115.0:
+            continue  # stems identical at 24 bits: the sides cannot differ, so the key cannot matter
         to_ref, to_cand = fit_residual_db(clip, src), fit_residual_db(clip, cand)
-        assert to_cand - to_ref >= 20.0, (name, 'reference-side clip fits the reference stem', to_ref, 'dB, the candidate stem', to_cand, 'dB')
+        assert to_ref <= -110.0 and to_cand - to_ref >= 6.0, (name, 'gap', gap, 'reference-side clip fits the reference stem', to_ref, 'dB, the candidate stem', to_cand, 'dB')

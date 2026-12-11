@@ -39,7 +39,7 @@
 | T-026 | test_export.py | SC-10 | S-009 |
 | T-027 | test_export.py | SC-10 | S-009 |
 | T-028 | test_export.py | SC-6 | S-009 |
-| T-029 | test_export.py | SC-6 | S-009 |
+| T-029 | test_export.py (two functions: parity at 44.1/88.2/96 kHz; rc2 against ngspice at 44.1/96 kHz for both engines) | SC-6, SC-2 | S-009 |
 | T-032 | test_export.py | SC-6, SC-3 | S-009 |
 | T-033 | test_export.py | SC-6 | S-009 |
 | T-030 | test_perf.py | SC-3 | S-011 |
