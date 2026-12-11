@@ -174,7 +174,14 @@ jobs:
           fi
           bundle="${binaries%/Contents/*}"
           echo "bundle: $bundle"
-          "$PLUGINVAL" --strictness-level 5 --timeout-ms 120000 --validate "$bundle" 2>&1 | tee artifacts/pluginval-template.log
+          rc=0
+          "$PLUGINVAL" --verbose --strictness-level 5 --timeout-ms 120000 --validate "$bundle" > artifacts/pluginval-template.log 2>&1 || rc=$?
+          cat artifacts/pluginval-template.log
+          if [ "$rc" -ne 0 ]; then
+            echo "pluginval exited $rc" >&2
+            python scripts/annotate_tail.py artifacts/pluginval-template.log "pluginval (template) exit $rc" 40
+            exit "$rc"
+          fi
           grep -q '^SUCCESS' artifacts/pluginval-template.log
           grep -q 'Num plugins found: 1' artifacts/pluginval-template.log
           echo "::notice title=pluginval template::sha=$GITHUB_SHA $(grep -E '^SUCCESS|Num plugins found' artifacts/pluginval-template.log | tr '\n' ' ')"
