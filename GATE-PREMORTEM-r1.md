@@ -1,5 +1,5 @@
 # GATE PREMORTEM (round 1 of 1; planning escalation, protocol 4.6 and 4.7.7)
-- Status: OPEN
+- Status: ANSWERED
 - Opened: 2026-12-11, generation branch gen-20261210T175941Z-pedal-designer, Phase 5
 - Blocks: all implementation (S-000 onwards)
 - Continues meanwhile: none
@@ -13,7 +13,7 @@
 ## Allowed responses
 `accept-residual-risk`, `override-round-limit: <reason>` (runs one more pre-mortem round and audit pass), `stop`.
 ## Response
-- Response:
-- Given by:
-- Verbatim:
-- Recorded by:
+- Response: override-round-limit: another round please
+- Given by: repository owner, 2026-12-11 09:58 UTC, via chat
+- Verbatim: "override-round-limit: another round please"
+- Recorded by: planner, this commit
