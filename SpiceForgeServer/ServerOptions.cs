@@ -25,7 +25,7 @@ public sealed class ServerOptions
     public string SettingsPath { get; init; } = Path.Combine(
         Environment.GetEnvironmentVariable("PD_SETTINGS_DIR") is { Length: > 0 } settingsDir
             ? settingsDir
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PedalDesigner"),
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SpiceForge"),
         "server-settings.json");
 
     /// <summary>LiveSPICE's user folder, Documents/LiveSPICE, where the client's dialogs start.</summary>
