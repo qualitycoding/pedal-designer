@@ -121,12 +121,12 @@ public static class DynamicSwitches
             switch (component)
             {
                 case Circuit.Circuit inner:
-                    Replace(inner, prefix + inner.Name + ".", parameters, groups);
+                    Replace(inner, prefix + inner.Name + "/", parameters, groups);
                     break;
 
                 case SinglePoleSwitch sw when sw is not DynamicSinglePoleSwitch:
                 {
-                    SwitchParameter[] contacts = Contacts(prefix + sw.Name, sw.Group, sw.Throws.Length, sw.Position, false, parameters, groups);
+                    SwitchParameter[] contacts = Contacts(prefix + sw.Name, string.IsNullOrEmpty(sw.Group) ? "" : prefix + sw.Group, sw.Throws.Length, sw.Position, false, parameters, groups);
                     // A throw whose node connects to nothing else carries no current in any position, so its contact adds
                     // nothing, as LiveSPICE drops such a node (the Blues Breaker's unused Bypass control).
                     bool[] dangling = sw.Throws.Select(t => t.ConnectedTo is Node node
@@ -175,7 +175,7 @@ public static class DynamicSwitches
             Positions = positions,
             InitialPosition = position,
             IsSingleThrow = singleThrow,
-            Symbol = Variable.New("switch:" + (singleThrow ? key : $"{key}.{throwIndex}")),
+            Symbol = Variable.New("switch:" + DynamicPots.SymbolPath(singleThrow ? key : $"{key}.{throwIndex}")),
             Component = null!,
         }).ToArray();
         groups[key] = contacts;

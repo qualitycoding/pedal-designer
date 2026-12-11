@@ -18,6 +18,13 @@ public sealed class PotParameter : RuntimeParameter
     /// <summary>The wiper position from the schematic.</summary>
     public required double InitialWipe { get; init; }
 
+    /// <summary>The instance path of the subcircuit that holds the pot, ending in "/" ("X1/", "X1/X3/"); empty at the top.</summary>
+    public string Prefix { get; init; } = "";
+
+    /// <summary>The name the control goes by: the pot's qualified name, or, for a pot in a group, the group's name qualified
+    /// by the same instance path, so that a group gangs the pots of one instance and never those of another.</summary>
+    public string ControlName => Component is IPotControl c && !string.IsNullOrEmpty(c.Group) ? Prefix + c.Group : Name;
+
     /// <summary>The nominal tapered position the legs are split around; the parameter is the offset from it.</summary>
     public const double Nominal = 0.5;
 
@@ -52,7 +59,7 @@ public abstract class RuntimeParameter
 public static class DynamicPots
 {
     /// <summary>
-    /// Sets a pot (by name, case-insensitive) or every pot in a group of ganged pots to a wiper position from 0 to 1, in a
+    /// Sets a pot (by qualified name, case-insensitive) or every pot in a group of ganged pots to a wiper position from 0 to 1, in a
     /// parameter array laid out as ExtractedSystem.RuntimeParameters.
     /// </summary>
     public static void Set(double[] values, IReadOnlyList<RuntimeParameter> parameters, string nameOrGroup, double wipe)
@@ -71,17 +78,18 @@ public static class DynamicPots
         if (indices.Count == 0)
         {
             string[] names = parameters.OfType<PotParameter>()
-                .Select(p => p.Component is IPotControl c && !string.IsNullOrEmpty(c.Group) ? c.Group : p.Name).Distinct().ToArray();
+                .Select(p => p.ControlName).Distinct().ToArray();
             throw new ArgumentException($"No dynamic pot named '{nameOrGroup}'. The pots are: {(names.Length == 0 ? "(none)" : string.Join(", ", names))}.");
         }
         return indices;
     }
 
+    // The full name only: a pot's qualified name ("X1/Treble"), or its group's qualified name. A bare name never reaches
+    // into a subcircuit instance, and a group never reaches across instances (D-006).
     private static bool Matches(PotParameter pot, string nameOrGroup) =>
         string.Equals(pot.Name, nameOrGroup, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(pot.Component.Name, nameOrGroup, StringComparison.OrdinalIgnoreCase)
         || (pot.Component is IPotControl control && !string.IsNullOrEmpty(control.Group)
-            && string.Equals(control.Group, nameOrGroup, StringComparison.OrdinalIgnoreCase));
+            && string.Equals(pot.ControlName, nameOrGroup, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Swaps every Potentiometer and VariableResistor in the circuit, including inside subcircuits, for one whose
@@ -101,12 +109,12 @@ public static class DynamicPots
             switch (component)
             {
                 case Circuit.Circuit inner:
-                    Replace(inner, prefix + inner.Name + ".", parameters);
+                    Replace(inner, prefix + inner.Name + "/", parameters);
                     break;
 
                 case Potentiometer pot when pot is not DynamicPotentiometer:
                 {
-                    var symbol = Variable.New("pot:" + prefix + pot.Name);
+                    var symbol = Variable.New("pot:" + SymbolPath(prefix) + pot.Name);
                     var replacement = new DynamicPotentiometer(symbol)
                     {
                         Name = pot.Name,
@@ -121,13 +129,13 @@ public static class DynamicPots
                     circuit.Components.Remove(pot);
                     replacement.ConnectTo(a, c, w);
                     circuit.Components.Add(replacement);
-                    parameters.Add(new PotParameter { Name = prefix + pot.Name, Component = replacement, Symbol = symbol, Sweep = pot.Sweep, InitialWipe = pot.Wipe });
+                    parameters.Add(new PotParameter { Name = prefix + pot.Name, Component = replacement, Symbol = symbol, Sweep = pot.Sweep, InitialWipe = pot.Wipe, Prefix = prefix });
                     break;
                 }
 
                 case VariableResistor resistor when resistor is not DynamicVariableResistor:
                 {
-                    var symbol = Variable.New("pot:" + prefix + resistor.Name);
+                    var symbol = Variable.New("pot:" + SymbolPath(prefix) + resistor.Name);
                     var replacement = new DynamicVariableResistor(symbol)
                     {
                         Name = resistor.Name,
@@ -141,12 +149,16 @@ public static class DynamicPots
                     circuit.Components.Remove(resistor);
                     replacement.ConnectTo(a, c);
                     circuit.Components.Add(replacement);
-                    parameters.Add(new PotParameter { Name = prefix + resistor.Name, Component = replacement, Symbol = symbol, Sweep = resistor.Sweep, InitialWipe = resistor.Wipe });
+                    parameters.Add(new PotParameter { Name = prefix + resistor.Name, Component = replacement, Symbol = symbol, Sweep = resistor.Sweep, InitialWipe = resistor.Wipe, Prefix = prefix });
                     break;
                 }
             }
         }
     }
+
+    /// <summary>An instance path as it appears in a symbol's name: with dots, as it always has, because a "/" in a name that
+    /// is ever read back as an expression would be a division.</summary>
+    internal static string SymbolPath(string prefix) => prefix.Replace('/', '.');
 
     /// <summary>Adds a resistive leg with its current as an unknown: Va - Vb = R·i, where R may contain parameters.</summary>
     internal static void Leg(Analysis mna, string name, Node anode, Node cathode, Expression resistance)

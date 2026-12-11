@@ -67,9 +67,9 @@ public static class CircuitLoader
         {
             Circuit.Circuit built = build(log);
             if (potPositions != null)
-                SetPots(built, potPositions, ignoreUnknownControls);
+                SetPots(built, potPositions, ignoreUnknownControls, log);
             if (switchPositions != null)
-                SetSwitches(built, switchPositions, ignoreUnknownControls);
+                SetSwitches(built, switchPositions, ignoreUnknownControls, log);
             return built;
         }
 
@@ -102,17 +102,23 @@ public static class CircuitLoader
     }
 
     /// <summary>
-    /// Sets wiper positions (0 to 1) by pot name or group, case-insensitively, including inside subcircuits. A group
-    /// sets every pot in it, so ganged pots move together. Throws if a name matches no pot or a position is out of range,
-    /// unless <paramref name="ignoreUnknown"/>, which skips them.
+    /// Sets wiper positions (0 to 1) by pot name or group, case-insensitively, including inside subcircuits, where a pot is
+    /// named by its instance path ("X1/Treble") and a group by its name under the same path. A group sets every pot in it,
+    /// so ganged pots move together. Throws if a name matches no pot or a position is out of range, unless
+    /// <paramref name="ignoreUnknown"/>, which skips them. A bare name ("Treble") matches only a control at the top of the
+    /// schematic, with one exception, for saved positions (<paramref name="ignoreUnknown"/>) written before controls were
+    /// qualified: a bare name that is the last part of exactly one qualified control sets that control, and one that fits
+    /// several is skipped and reported to <paramref name="log"/>, so nothing is ganged by accident (D-006).
     /// </summary>
-    public static void SetPots(Circuit.Circuit circuit, IReadOnlyDictionary<string, double> positions, bool ignoreUnknown = false)
+    public static void SetPots(Circuit.Circuit circuit, IReadOnlyDictionary<string, double> positions, bool ignoreUnknown = false, ILog? log = null)
     {
         var pots = PotsOf(circuit).ToList();
         foreach ((string name, double position) in positions)
         {
             var matches = pots.Where(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)
                 || (!string.IsNullOrEmpty(p.Group) && string.Equals(p.Group, name, StringComparison.OrdinalIgnoreCase))).ToList();
+            if (matches.Count == 0 && ignoreUnknown)
+                matches = BareMatches(name, pots.Select(p => (string.IsNullOrEmpty(p.Group) ? p.Name : p.Group, p)).ToList(), "pot", log);
             if (ignoreUnknown && (matches.Count == 0 || !(position >= 0 && position <= 1)))
                 continue;
             if (!(position >= 0 && position <= 1))
@@ -125,24 +131,41 @@ public static class CircuitLoader
         }
     }
 
+    // The controls whose qualified name ends in the bare name given, when exactly one control does; none, with a log line,
+    // when several do. Each item pairs a control's qualified name with the thing that carries it.
+    private static List<T> BareMatches<T>(string name, List<(string Control, T Item)> all, string kind, ILog? log)
+    {
+        static string Bare(string qualified) => qualified.Substring(qualified.LastIndexOf('/') + 1);
+        var fits = all.Where(c => c.Control.Contains('/') && string.Equals(Bare(c.Control), name, StringComparison.OrdinalIgnoreCase)).ToList();
+        string[] controls = fits.Select(c => c.Control).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (controls.Length > 1)
+            log?.WriteLine(MessageType.Warning, "A saved {0} position for '{1}' fits more than one control ({2}), so it was not applied. Controls inside blocks are now named by their instance, as X1/{1}.",
+                kind, name, string.Join(", ", controls));
+        return controls.Length == 1 ? fits.Select(c => c.Item).ToList() : new List<T>();
+    }
+
     /// <summary>
-    /// Sets switch positions by switch name or group, case-insensitively, including inside subcircuits: for a
-    /// multi-throw switch the throw it connects (from 0), for an on/off switch 0 open or 1 closed. Throws if a name
-    /// matches no switch or a position is out of range, unless <paramref name="ignoreUnknown"/>, which skips them.
+    /// Sets switch positions by switch name or group (qualified as for <see cref="SetPots"/>), case-insensitively, including
+    /// inside subcircuits: for a multi-throw switch the throw it connects (from 0), for an on/off switch 0 open or 1 closed.
+    /// Throws if a name matches no switch or a position is out of range, unless <paramref name="ignoreUnknown"/>, which skips
+    /// them; saved positions with bare names are read as <see cref="SetPots"/> reads them.
     /// </summary>
-    public static void SetSwitches(Circuit.Circuit circuit, IReadOnlyDictionary<string, int> positions, bool ignoreUnknown = false)
+    public static void SetSwitches(Circuit.Circuit circuit, IReadOnlyDictionary<string, int> positions, bool ignoreUnknown = false, ILog? log = null)
     {
         var all = SwitchesOf(circuit).ToList();
         foreach ((string name, int position) in positions)
         {
-            var matches = all.Where(sw => string.Equals(sw.Name, name, StringComparison.OrdinalIgnoreCase)
-                || (sw is SinglePoleSwitch pole && !string.IsNullOrEmpty(pole.Group) && string.Equals(pole.Group, name, StringComparison.OrdinalIgnoreCase))).ToList();
+            var found = all.Where(sw => string.Equals(sw.Name, name, StringComparison.OrdinalIgnoreCase)
+                || (!string.IsNullOrEmpty(sw.Group) && string.Equals(sw.Group, name, StringComparison.OrdinalIgnoreCase))).ToList();
+            if (found.Count == 0 && ignoreUnknown)
+                found = BareMatches(name, all.Select(sw => (string.IsNullOrEmpty(sw.Group) ? sw.Name : sw.Group, sw)).ToList(), "switch", log);
+            var matches = found.Select(sw => sw.Switch).ToList();
             if (ignoreUnknown && (matches.Count == 0
                 || matches.Any(sw => position < 0 || position >= (sw is SinglePoleSwitch pole ? pole.Throws.Length : 2))))
                 continue;
             if (matches.Count == 0)
                 throw new ArgumentException($"No switch or switch group is named '{name}'. The switches are: "
-                    + (all.Count == 0 ? "(none)" : string.Join(", ", all.Select(sw => sw is SinglePoleSwitch p && !string.IsNullOrEmpty(p.Group) ? p.Group : sw.Name).Distinct())) + ".");
+                    + (all.Count == 0 ? "(none)" : string.Join(", ", all.Select(sw => string.IsNullOrEmpty(sw.Group) ? sw.Name : sw.Group).Distinct())) + ".");
             foreach (Component sw in matches)
             {
                 int count = sw is SinglePoleSwitch pole ? pole.Throws.Length : 2;
@@ -156,31 +179,34 @@ public static class CircuitLoader
         }
     }
 
-    private static IEnumerable<Component> SwitchesOf(Circuit.Circuit circuit)
+    // Every switch, with its qualified name and its group qualified by the same instance path (empty for none).
+    private static IEnumerable<(string Name, string Group, Component Switch)> SwitchesOf(Circuit.Circuit circuit, string prefix = "")
     {
         foreach (Component component in circuit.Components)
         {
             if (component is Circuit.Circuit inner)
-                foreach (Component sw in SwitchesOf(inner))
+                foreach (var sw in SwitchesOf(inner, prefix + inner.Name + "/"))
                     yield return sw;
-            else if (component is SinglePoleSwitch or Circuit.Switch)
-                yield return component;
+            else if (component is SinglePoleSwitch pole)
+                yield return (prefix + component.Name, string.IsNullOrEmpty(pole.Group) ? "" : prefix + pole.Group, component);
+            else if (component is Circuit.Switch)
+                yield return (prefix + component.Name, "", component);
         }
     }
 
-    /// <summary>The names to set pots by: each group once, and each ungrouped pot by its name.</summary>
+    /// <summary>The names to set pots by: each group once, and each ungrouped pot by its name, qualified by its instance path.</summary>
     public static IReadOnlyList<string> PotNames(Circuit.Circuit circuit) => PotsOf(circuit)
         .Select(p => string.IsNullOrEmpty(p.Group) ? p.Name : p.Group).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-    private static IEnumerable<(string Name, string Group, IPotControl Control)> PotsOf(Circuit.Circuit circuit)
+    private static IEnumerable<(string Name, string Group, IPotControl Control)> PotsOf(Circuit.Circuit circuit, string prefix = "")
     {
         foreach (Component component in circuit.Components)
         {
             if (component is Circuit.Circuit inner)
-                foreach (var pot in PotsOf(inner))
+                foreach (var pot in PotsOf(inner, prefix + inner.Name + "/"))
                     yield return pot;
             else if (component is IPotControl control)
-                yield return (component.Name, control.Group, control);
+                yield return (prefix + component.Name, string.IsNullOrEmpty(control.Group) ? "" : prefix + control.Group, control);
         }
     }
 

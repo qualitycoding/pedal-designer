@@ -255,7 +255,7 @@ public sealed class SchematicProcessor
         var pots = new List<PotControl>();
         foreach (PotParameter pot in loaded.Pots)
         {
-            string name = pot.Component is IPotControl c && !string.IsNullOrEmpty(c.Group) ? c.Group : pot.Name;
+            string name = pot.ControlName;
             if (pots.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
                 continue;
             int[] indices = DynamicPots.IndicesOf(parameters, name).ToArray();
