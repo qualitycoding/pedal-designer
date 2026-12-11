@@ -1,2 +1,3 @@
 | UTC time | Step | Attempt | Outcome | Commit | Note |
 |---|---|---|---|---|---|
+| 2026-12-11T15:40:00Z | S-000 | 1 | pass | f057f950dd1134f40e7c2d8f464a972d1d0cb498 | setup cmds rc 0 (git, python 3.13.18, venv, pip); freeze OK; origin dry-run and workflow-scope push OK; Lessons/knowledge dry-runs 403 (DEV-001); skills ls-remote and cat-file OK; dotnet 10.0.116 and ngspice 42 installed via apt but nuget.org 000/403 so CI-only builds (D-009); host codes: nuget 000, archive.ubuntu.com https 403 (http apt works), pypi 200, playwright.azureedge.net 000/403, pluginval release 302, github 200, api.github 200 |
