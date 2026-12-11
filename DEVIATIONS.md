@@ -10,3 +10,17 @@
 ## DEV-002 (S-001): upstream workflows removed
 
 - `.github/workflows/build.yml`, `linux-adapters.yml` and `release.yml` were removed as the plan directs (S-001 action 6). `release.yml` publishes releases and `build.yml` uses `-latest` labels. S-002 writes this repository's workflow.
+
+## DEV-003 (S-003): SpiceForgeRenderer is left unchanged
+
+- Planned: move SpiceForgeRenderer's argument handling into `PedalDesigner.Core.Render` and call it from both the renderer and `pd` (S-003 action 3).
+- Actual: `PedalDesigner.Core.Render` follows the renderer's block-splitting automation loop but is a separate implementation; SpiceForgeRenderer is untouched.
+- Reason: the renderer is an upstream project and every edit to it would add to the merge surface; its output is not compared by any test. The loop is short, and T-006, T-010 and T-011 check the Core copy against the references.
+- Handling: none needed beyond this record. If upstream's renderer changes how automation is applied, the Core copy is compared at the next import.
+
+## DEV-004 (S-003): the settings-folder test reads `settings.get`, not `export.engineSettings`
+
+- Planned: the tests_extra test of action 6a checks that `export.engineSettings` with no `sim` reports `preview` as 8/8/linear (S-003 action 6a).
+- Actual: `tests_extra/test_pd_cli.py::test_settings_folder_is_not_spiceforges` reads `simulationDefaults` from the existing op `settings.get`, which comes from the same settings store.
+- Reason: `export.engineSettings` does not exist until S-010; the settings folder move and the new defaults are testable now.
+- Handling: S-010 adds the `export.engineSettings` assertion to the same test (it stays listed in `ci/required_extra.txt`). The "shown failing once with the folder move reverted" demonstration is run in S-003 against `settings.get` and logged in `docs/ci/settings_folder_demo.md`.

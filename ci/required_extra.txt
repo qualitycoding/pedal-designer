@@ -1,0 +1,9 @@
+# tests_extra testcases that must pass on their runner (plan/DECISIONS.md D-016). Format: see scripts/check_required_extra.py.
+# S-003
+tests_extra.test_pd_cli::test_settings_folder_is_not_spiceforges ubuntu-24.04
+skip-ok: tests_extra.test_pd_cli::test_settings_folder_is_not_spiceforges windows-2022 on Windows .NET resolves ApplicationData through SHGetKnownFolderPath, ignoring APPDATA, so the redirect cannot work there (PM6-09)
+tests_extra.test_pd_cli::test_settings_dir_override_is_honoured any
+tests_extra.test_pd_cli::test_controls_lists_the_fuzz_face_pots any
+tests_extra.test_pd_cli::test_unregistered_command_exits_2_not_3 any
+tests_extra.test_pd_cli::test_server_op_unknown_op_is_an_input_error any
+tests_extra.test_pd_cli::test_serve_prints_its_url_and_serves_the_editor any
