@@ -307,9 +307,9 @@ public sealed class Simulation : IAudioClient
         var args = new Args(options);
         return new SchematicProcessor(Build, sampleRate, new SchematicProcessorOptions
         {
-            Oversample = Math.Clamp(args.Int("oversample", 4), 1, 64),
-            IterationCap = Math.Clamp(args.Int("iterationCap", 32), 1, 127),
-            Resampling = args.OptionalString("resampling") == "linear" ? Resampling.Linear : Resampling.Sinc,
+            Oversample = Math.Clamp(args.Int("oversample", 8), 1, 64),
+            IterationCap = Math.Clamp(args.Int("iterationCap", 8), 1, 127),
+            Resampling = args.OptionalString("resampling") == "sinc" ? Resampling.Sinc : Resampling.Linear,
             PotSmoothingMilliseconds = NumberOf(options["potSmoothingMs"], 5),
             SwitchSmoothingMilliseconds = NumberOf(options["switchSmoothingMs"], 5),
             PotPositions = pots,

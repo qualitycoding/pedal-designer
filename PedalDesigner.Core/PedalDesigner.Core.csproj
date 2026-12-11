@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>PedalDesigner.Core</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Core refers to the engine and to LiveSPICE's libraries only; it never refers to the server (PLAN.md S-003). -->
+  <ItemGroup>
+    <ProjectReference Include="..\SpiceForge\SpiceForge.csproj" />
+    <ProjectReference Include="..\Dependencies\LiveSPICE\Circuit\Circuit.csproj" />
+    <ProjectReference Include="..\Dependencies\LiveSPICE\ComputerAlgebra\ComputerAlgebra\ComputerAlgebra.csproj" />
+    <ProjectReference Include="..\Dependencies\LiveSPICE\Util\Util.csproj" />
+  </ItemGroup>
+
+</Project>

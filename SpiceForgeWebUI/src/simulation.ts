@@ -854,9 +854,9 @@ export class SimulationPanel {
   }
 
   private showSettings(settings: Record<string, unknown>) {
-    this.el.oversample.value = String(settings["oversample"] ?? 4);
-    this.el.cap.value = String(settings["iterationCap"] ?? 32);
-    this.el.resampling.value = String(settings["resampling"] ?? "sinc");
+    this.el.oversample.value = String(settings["oversample"] ?? 8);
+    this.el.cap.value = String(settings["iterationCap"] ?? 8);
+    this.el.resampling.value = String(settings["resampling"] ?? "linear");
   }
 
   /** The engine settings changed: the simulation rebuilds with them. */

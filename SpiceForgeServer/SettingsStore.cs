@@ -71,9 +71,9 @@ public sealed class SettingsStore
             lock (sync)
                 return data["simulationDefaults"]?.DeepClone() as JsonObject ?? new JsonObject
                 {
-                    ["oversample"] = 4,
-                    ["iterationCap"] = 32,
-                    ["resampling"] = "sinc",
+                    ["oversample"] = 8,
+                    ["iterationCap"] = 8,
+                    ["resampling"] = "linear",
                     ["potSmoothingMs"] = 5,
                     ["switchSmoothingMs"] = 5,
                 };

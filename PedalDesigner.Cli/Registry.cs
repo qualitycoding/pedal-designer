@@ -1,0 +1,9 @@
+namespace PedalDesigner.Cli;
+
+/// <summary>Where later steps register their subcommands (value, preflight, block, export, bench), so Program.cs stays short.</summary>
+internal static class Registry
+{
+    public static void AddAll(Dictionary<string, Func<string[], int>> commands)
+    {
+    }
+}

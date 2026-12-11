@@ -10,7 +10,7 @@ public sealed class Session
 {
     private static int next;
 
-    private readonly WebSocket socket;
+    private readonly WebSocket? socket;
     private readonly SemaphoreSlim sending = new(1, 1);
 
     public int Id { get; } = Interlocked.Increment(ref next);
@@ -29,9 +29,11 @@ public sealed class Session
     /// <summary>The simulation whose scope samples this connection receives (<c>sim.scope</c>), or null.</summary>
     public volatile string? ScopeSimulation;
 
-    public Session(WebSocket socket) => this.socket = socket;
+    /// <summary>A session with no socket (null) is a detached one: <c>pd server-op</c> calls the operations through it, and
+    /// nothing can be sent to it.</summary>
+    public Session(WebSocket? socket) => this.socket = socket;
 
-    public bool IsOpen => socket.State == WebSocketState.Open;
+    public bool IsOpen => socket?.State == WebSocketState.Open;
 
     /// <summary>Sends one JSON message. Sends from different threads are serialized; a closed socket drops it.</summary>
     public async Task SendAsync(JsonNode message)
@@ -41,7 +43,7 @@ public sealed class Session
         try
         {
             if (IsOpen)
-                await socket.SendAsync(bytes, WebSocketMessageType.Text, endOfMessage: true, CancellationToken.None);
+                await socket!.SendAsync(bytes, WebSocketMessageType.Text, endOfMessage: true, CancellationToken.None);
         }
         catch (WebSocketException)
         {
@@ -68,7 +70,7 @@ public sealed class Session
         try
         {
             if (IsOpen)
-                await socket.SendAsync(frame, WebSocketMessageType.Binary, endOfMessage: true, CancellationToken.None);
+                await socket!.SendAsync(frame, WebSocketMessageType.Binary, endOfMessage: true, CancellationToken.None);
         }
         catch (WebSocketException)
         {

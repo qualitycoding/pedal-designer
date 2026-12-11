@@ -24,6 +24,8 @@
   <Project Path="Dependencies/LiveSPICE/Circuit/Circuit.csproj" />
   <Project Path="Dependencies/LiveSPICE/ComputerAlgebra/ComputerAlgebra/ComputerAlgebra.csproj" />
   <Project Path="Dependencies/LiveSPICE/Util/Util.csproj" />
+  <Project Path="PedalDesigner.Cli/PedalDesigner.Cli.csproj" />
+  <Project Path="PedalDesigner.Core/PedalDesigner.Core.csproj" />
   <Project Path="SpiceForge.Package/SpiceForge.Package.csproj" />
   <Project Path="SpiceForge.ReferenceCapture/SpiceForge.ReferenceCapture.csproj" />
   <Project Path="SpiceForge.Validate/SpiceForge.Validate.csproj" />

@@ -20,8 +20,13 @@ public sealed class ServerOptions
     /// http://localhost:port). Clients that send no Origin, which aren't browsers, are allowed.</summary>
     public IReadOnlyList<string> AllowedOrigins { get; init; } = Array.Empty<string>();
 
+    /// <summary>Where the server's settings live: <c>$PD_SETTINGS_DIR/server-settings.json</c> when that variable is set (so a
+    /// test can isolate itself), else the PedalDesigner folder of the user's application data.</summary>
     public string SettingsPath { get; init; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SpiceForge", "server-settings.json");
+        Environment.GetEnvironmentVariable("PD_SETTINGS_DIR") is { Length: > 0 } settingsDir
+            ? settingsDir
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PedalDesigner"),
+        "server-settings.json");
 
     /// <summary>LiveSPICE's user folder, Documents/LiveSPICE, where the client's dialogs start.</summary>
     public string UserFolder { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "LiveSPICE");

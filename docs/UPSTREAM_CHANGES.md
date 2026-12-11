@@ -10,3 +10,9 @@
 | SpiceForgeServer/About.cs | `Name` is "Pedal Designer (based on SpiceForge)" | D-002 (user-visible title) |
 | SpiceForgeWebUI/src/main.ts | document title uses the new name | D-002 |
 | SpiceForgeWebUI/static/index.html | page title and brand button use the new name | D-002 |
+| SpiceForge.slnx | added PedalDesigner.Core and PedalDesigner.Cli | D-002 (S-003) |
+| SpiceForgeServer/Protocol/Session.cs | the socket may be null: a detached session, which `pd server-op` uses to call operations without a socket | D-009 (S-003) |
+| SpiceForgeServer/ServerOptions.cs | settings folder is `PedalDesigner` (was `SpiceForge`), with a `PD_SETTINGS_DIR` override for tests | D-003, AA-25 (S-003) |
+| SpiceForgeServer/SettingsStore.cs | simulation defaults are 8x, iteration cap 8, linear resampling (were 4, 32, sinc) | D-003, PM2-01 (S-003) |
+| SpiceForgeServer/Simulating/Simulation.cs | the fallbacks for missing options are 8, 8 and linear (were 4, 32 and sinc) | D-003 (S-003) |
+| SpiceForgeWebUI/src/simulation.ts | the fallbacks shown for missing settings are 8, 8 and linear | D-003 (S-003) |
