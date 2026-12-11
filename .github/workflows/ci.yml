@@ -71,20 +71,22 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           set -euo pipefail
-          dotnet build SpiceForge.slnx -c Release
+          mkdir -p artifacts
+          dotnet build SpiceForge.slnx -c Release 2>&1 | tee artifacts/build-solution.log || { python scripts/build_errors.py artifacts/build-solution.log "build (solution)"; exit 1; }
 
       - name: Build (Linux, server and validation tool)
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          dotnet build SpiceForgeServer -c Release
-          dotnet build SpiceForge.Validate -c Release
+          mkdir -p artifacts
+          { dotnet build SpiceForgeServer -c Release && dotnet build SpiceForge.Validate -c Release; } 2>&1 | tee artifacts/build-linux.log || { python scripts/build_errors.py artifacts/build-linux.log "build (Linux)"; exit 1; }
 
       - name: Publish the pd command
         run: |
           set -euo pipefail
           if [ -d PedalDesigner.Cli ]; then
-            dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd
+            mkdir -p artifacts
+            dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd 2>&1 | tee artifacts/publish-pd.log || { python scripts/build_errors.py artifacts/publish-pd.log "publish (pd)"; exit 1; }
           fi
 
       - name: Python test dependencies
