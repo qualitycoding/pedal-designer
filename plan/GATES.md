@@ -51,7 +51,7 @@ The implementer writes each gate record from the template in HANDOFF.md ("Gate r
   6. Build `TS9Export` locally with `pd export build` (no binary is published) and play it in your DAW at 44.1 kHz and at 48 kHz with Drive and Level moved to extremes, stopping and starting the transport a few times: does it sound the same at both rates, with no thump or drop-out on start and stop? (PM-18)
 - Pass condition (frozen): at most 8 of 12 pairs correct, and no demo answer that names a defect, unless the response accepts it.
 - Allowed responses: `proceed`, `proceed-without-build` (as `proceed`, recording Q6 and Q7 as "not asked" and an R-### in DEVIATIONS.md), `iterate: <notes>`, `proceed-with-rescope: <text>`, `stop`.
-- Branches: `proceed` -> S-INTEGRATE; `iterate` -> the skill's iterate procedure, new seed, rebuild, next round; `proceed-with-rescope` -> record the rescope in DEVIATIONS.md, then S-INTEGRATE; `stop` -> BLOCKED.md.
+- Branches: `proceed` -> S-INTEGRATE; `iterate` -> the skill's iterate procedure, new seed, rebuild, next round; `proceed-without-build` -> record Q6 and Q7 as "not asked" and an R-### in DEVIATIONS.md, then S-INTEGRATE; `proceed-with-rescope` -> record the rescope in DEVIATIONS.md, then S-INTEGRATE; `stop` -> BLOCKED.md.
 - Round limit: 3 rounds; after round 3, escalate with the residual differences and accept only `proceed-with-rescope`, `stop`, or `override-round-limit: <reason>` (lesson L-20261106T180500Z: the extension route is frozen with the cap).
 
 ## G-INT

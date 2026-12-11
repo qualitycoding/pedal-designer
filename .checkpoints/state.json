@@ -1,7 +1,7 @@
 {
  "run_id": "gen-20261210T175941Z-pedal-designer",
  "branch": "gen-20261210T175941Z-pedal-designer",
- "sequence": 12,
+ "sequence": 13,
  "protocol_versions": {
   "core": "4.0",
   "software-ci": "1.0",
@@ -72,14 +72,15 @@
  },
  "tier_substitutions": [],
  "phase": "4",
- "subphase": "4.7",
+ "subphase": "5",
  "rounds": {
   "research": 3,
   "exploration": 0,
   "proof_review": 0,
   "cold_read": 5,
   "premortem": 5,
-  "audit": 0
+  "audit": 0,
+  "assumption_audit": 3
  },
  "completed": [
   "0.1",
