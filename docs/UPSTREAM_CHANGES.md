@@ -26,3 +26,7 @@
 | SpiceForge/DynamicSwitches.cs | same separator; a switch group is qualified by the instance path; symbol names keep dots | D-006 (S-006) |
 | SpiceForge/SchematicProcessor.cs | pots are named by `PotParameter.ControlName` | D-006 (S-006) |
 | SpiceForge/CircuitLoader.cs | `PotsOf`, `SwitchesOf`, `SetPots`, `SetSwitches`, `PotNames` recurse with an instance path and match qualified names; with `ignoreUnknown` (saved positions) a bare name that ends exactly one qualified control sets it, and one that fits several is skipped and logged as a warning | D-006 (S-006) |
+| SpiceForgeServer/Api.cs | new op `preflight.run` (document as `elements` or as `schx` text) | D-007 (S-007) |
+| SpiceForgeServer/Documents/PreflightService.cs | new: reads the document, runs `CircuitChecker.Check`, then Core's `Preflight.Run` | D-007 (S-007) |
+| SpiceForgeServer/Api.cs | new ops `blocks.capture` and `blocks.list`; the library folder is `blocks` inside the folder of `ServerOptions.SettingsPath` (the `PedalDesigner` folder of the user's application data, or `$PD_SETTINGS_DIR`) unless the call gives `library` | D-006 (S-008) |
+| SpiceForgeServer/Documents/BlocksService.cs | new: the two ops, over Core's `Blocks` | D-006 (S-008) |

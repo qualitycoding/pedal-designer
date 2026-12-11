@@ -6,5 +6,7 @@ internal static class Registry
     public static void AddAll(Dictionary<string, Func<string[], int>> commands)
     {
         commands["value"] = ValueCommand.Run;
+        commands["preflight"] = PreflightCommand.Run;
+        commands["block"] = BlockCommand.Run;
     }
 }

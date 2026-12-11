@@ -185,7 +185,7 @@ jobs:
           echo "::notice title=mesa files::$(ls "$srcdir" | tr '\n' ' ')"
           # The application directory comes first in the DLL search order, so Mesa's opengl32.dll next to pluginval.exe
           # replaces the system one for pluginval and for the plug-in editor it loads. No test is skipped.
-          pvdir="$(dirname "$PLUGINVAL_BIN")"
+          pvdir="$(dirname "$PLUGINVAL")"
           for f in opengl32.dll libgallium_wgl.dll; do
             test -f "$srcdir/$f" || { echo "::error title=mesa layout::missing $f in $srcdir"; exit 1; }
             cp "$srcdir/$f" "$pvdir/"
