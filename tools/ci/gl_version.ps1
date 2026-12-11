@@ -1,6 +1,7 @@
 # Prints the OpenGL version, renderer and vendor that a plain window gets on this machine, as GitHub notices (D-018).
 # Windows only: it creates a window, picks a pixel format, makes a context current and asks opengl32 for its strings.
 $ErrorActionPreference = 'Stop'
+try {
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -38,3 +39,8 @@ if (-not [PdGl]::wglMakeCurrent($dc, $rc)) { throw 'wglMakeCurrent failed' }
 $text = "version=$([PdGl]::Get(0x1F02)) renderer=$([PdGl]::Get(0x1F01)) vendor=$([PdGl]::Get(0x1F00))"
 Write-Output $text
 Write-Output "::notice title=opengl::$text"
+} catch {
+  $message = ($_ | Out-String) -replace "`r", '' -replace "`n", ' // '
+  Write-Output "::error title=opengl::$message"
+  exit 1
+}

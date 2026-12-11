@@ -148,19 +148,6 @@ jobs:
             echo "PLUGINVAL=$(cygpath -m "$hits")" >> "$GITHUB_ENV"
           fi
 
-      - name: OpenGL version (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          set -euo pipefail
-          text="$(xvfb-run -a glxinfo | grep -E 'OpenGL (version|renderer|vendor) string' | tr '\n' ';')"
-          echo "$text"
-          echo "::notice title=opengl::$text"
-
-      - name: OpenGL version (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: tools/ci/gl_version.ps1
-
       - name: iPlug2 template (VST3 spike)
         run: |
           set -euo pipefail
@@ -191,6 +178,19 @@ jobs:
           grep -q '^SUCCESS' artifacts/pluginval-template.log
           grep -q 'Num plugins found: 1' artifacts/pluginval-template.log
           echo "::notice title=pluginval template::sha=$GITHUB_SHA $(grep -E '^SUCCESS|Num plugins found' artifacts/pluginval-template.log | tr '\n' ' ')"
+
+      - name: OpenGL version (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          text="$(xvfb-run -a glxinfo | grep -E 'OpenGL (version|renderer|vendor) string' | tr '\n' ';')"
+          echo "$text"
+          echo "::notice title=opengl::$text"
+
+      - name: OpenGL version (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: tools/ci/gl_version.ps1
 
       - name: Frozen suite and tests_extra
         if: always()
