@@ -287,6 +287,11 @@ jobs:
           set -euo pipefail
           scripts/validate_baseline.sh
 
+      - name: DEMO ONLY, reverted next commit - a failing circuit that is not in the baseline
+        if: always() && runner.os == 'Linux'
+        run: |
+          cp "Dependencies/LiveSPICE/Tests/Unstable/Fuzz Face.schx" "Dependencies/LiveSPICE/Tests/Unstable/Fuzz Face demo copy.schx"
+
       - name: SpiceForge validation (blocking, new failures only)
         if: always() && runner.os == 'Linux'
         run: |
