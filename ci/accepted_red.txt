@@ -54,42 +54,9 @@ tests/test_preflight.py::test_T019_bjt_cutoff_warning owner-step: S-007
 tests/test_preflight.py::test_T044_invalid_value_reported[pf_bad_value-R1] owner-step: S-007
 tests/test_preflight.py::test_T044_invalid_value_reported[pf_bad_diode-D1] owner-step: S-007
 tests/test_preflight.py::test_T043_malformed_schematic_refused owner-step: S-007
-tests/test_server_ops.py::test_T050_values_check_accepts_rkm owner-step: S-005
 tests/test_server_ops.py::test_T051_preflight_op owner-step: S-007
 tests/test_server_ops.py::test_T052_blocks_capture_op owner-step: S-008
 tests/test_server_ops.py::test_T053_export_emit_op owner-step: S-009
 tests/test_ui_smoke.py::test_T060_rkm_in_properties_panel owner-step: S-012
 tests/test_ui_smoke.py::test_T061_preflight_panel_lists_errors owner-step: S-012
 tests/test_ui_smoke.py::test_T062_export_dialog_and_block_capture_present owner-step: S-012
-tests/test_values.py::test_T001_rkm_values[4k7|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[2M2|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[4R7|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[R47|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[0R1|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[1K5|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[47k|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[4k7\u03a9|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[4k7 ohm|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[100n|F] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[47p|F] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[1u5|F] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[4\xb57|F] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[2n2F|F] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[220u|F] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[1m5|H] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[1G|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[k47|ohm] owner-step: S-005
-tests/test_values.py::test_T001_rkm_values[10M|ohm] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[|ohm|empty] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[4k7k|ohm|two letters] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[4k7F|ohm|wrong-unit] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[4R7|F|R for a capacitor] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[k|ohm|no digit] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[-4k7|ohm|negative] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[4x7|ohm|unknown letter] owner-step: S-005
-tests/test_values.py::test_T002_refused_values[1e999|ohm|non-finite] owner-step: S-005
-tests/test_values.py::test_T003_si_values_still_accepted[4.7k|ohm] owner-step: S-005
-tests/test_values.py::test_T003_si_values_still_accepted[4.7 k\u03a9|ohm] owner-step: S-005
-tests/test_values.py::test_T003_si_values_still_accepted[100 nF|F] owner-step: S-005
-tests/test_values.py::test_T003_si_values_still_accepted[10 \xb5F|F] owner-step: S-005
-tests/test_values.py::test_T003_si_values_still_accepted[9V|V] owner-step: S-005
