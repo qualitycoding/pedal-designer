@@ -1,5 +1,5 @@
 # GATE G-004 (round 1 of no limit)
-- Status: OPEN
+- Status: ANSWERED
 - Opened: 2026-12-11T17:35Z, commit 5440c6d652a1635c93914017ca5993e6202b1030 (the evidence commit; this record is committed on top of it), step S-004
 - Blocks: S-009, S-010 and everything after them
 - Continues meanwhile: S-005, S-006, S-007, S-008
@@ -24,7 +24,7 @@ My reading: only the editor tests fail, and only on Windows; the plug-in loads, 
 ## Allowed responses
 `use-dpf`, `use-software-gl`, `drop-platform: <linux|windows>`, `stop`.
 ## Response
-- Response: (none yet)
-- Given by:
-- Verbatim:
-- Recorded by:
+- Response: use-software-gl
+- Given by: repository owner, 2026-12-11 17:44 UTC, via chat
+- Verbatim: "use-software-gl"
+- Recorded by: implementer, this commit

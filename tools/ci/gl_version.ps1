@@ -2,6 +2,20 @@
 # Windows only: it creates a window, picks a pixel format, makes a context current and asks opengl32 for its strings.
 $ErrorActionPreference = 'Stop'
 try {
+# With PD_MESA_DIR set (the software OpenGL step), load Mesa's opengl32.dll from there first: a later import of
+# "opengl32.dll" then reuses it, as pluginval does from its own folder.
+if ($env:PD_MESA_DIR) {
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class PdLoad {
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern IntPtr LoadLibraryEx(string path, IntPtr file, uint flags);
+}
+"@
+  $mesa = [PdLoad]::LoadLibraryEx((Join-Path $env:PD_MESA_DIR 'opengl32.dll'), [IntPtr]::Zero, 8)
+  if ($mesa -eq [IntPtr]::Zero) { throw "LoadLibraryEx of Mesa opengl32.dll failed: $([Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
+}
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;

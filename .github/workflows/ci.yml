@@ -156,6 +156,43 @@ jobs:
           echo "$text"
           echo "::notice title=opengl::$text"
 
+      - name: Software OpenGL for the editor tests (Windows, Mesa llvmpipe; G-004 use-software-gl)
+        if: runner.os == 'Windows'
+        env:
+          MESA_VERSION: 26.2.4
+          # Recorded from the first download (the step fails while it is empty, so that an unchecked file is never used).
+          MESA_SHA256: ""
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mesa"
+          mkdir -p "$dir"
+          asset="mesa3d-${MESA_VERSION}-release-msvc.7z"
+          curl -fsSL -o "$dir/$asset" "https://github.com/pal1000/mesa-dist-win/releases/download/${MESA_VERSION}/$asset"
+          actual="$(sha256sum "$dir/$asset" | cut -d' ' -f1)"
+          echo "::notice title=mesa download::$asset sha256=$actual"
+          if [ -z "$MESA_SHA256" ]; then
+            echo "::error title=mesa download::MESA_SHA256 is not pinned yet; sha256=$actual"
+            exit 1
+          fi
+          test "$actual" = "$MESA_SHA256"
+          7z x -y -o"$dir/x" "$dir/$asset" > /dev/null
+          src="$(find "$dir/x" -type f -name opengl32.dll -path '*x64*' | head -1)"
+          if [ -z "$src" ]; then
+            echo "::error title=mesa layout::no x64/opengl32.dll; found: $(find "$dir/x" -maxdepth 2 | head -30 | tr '\n' ';')"
+            exit 1
+          fi
+          srcdir="$(dirname "$src")"
+          echo "::notice title=mesa files::$(ls "$srcdir" | tr '\n' ' ')"
+          # The application directory comes first in the DLL search order, so Mesa's opengl32.dll next to pluginval.exe
+          # replaces the system one for pluginval and for the plug-in editor it loads. No test is skipped.
+          pvdir="$(dirname "$PLUGINVAL_BIN")"
+          for f in opengl32.dll libgallium_wgl.dll libglapi.dll; do
+            test -f "$srcdir/$f" || { echo "::error title=mesa layout::missing $f in $srcdir"; exit 1; }
+            cp "$srcdir/$f" "$pvdir/"
+          done
+          echo "PD_MESA_DIR=$(cygpath -m "$srcdir")" >> "$GITHUB_ENV"
+          echo "GALLIUM_DRIVER=llvmpipe" >> "$GITHUB_ENV"
+
       - name: OpenGL version (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -199,17 +236,6 @@ jobs:
           grep -q '^SUCCESS' artifacts/pluginval-template.log
           grep -q 'Num plugins found: 1' artifacts/pluginval-template.log
           echo "::notice title=pluginval template::sha=$GITHUB_SHA $(grep -E '^SUCCESS|Num plugins found' artifacts/pluginval-template.log | tr '\n' ' ')"
-
-      - name: pluginval without the GUI tests (diagnostic for G-004, not a pass)
-        if: always() && runner.os == 'Windows'
-        run: |
-          set -euo pipefail
-          bundle="$(find "$RUNNER_TEMP/pdtemplate" -type d -name PdTemplate.vst3 | head -1)"
-          rc=0
-          "$PLUGINVAL" --verbose --skip-gui-tests --strictness-level 5 --timeout-ms 120000 --validate "$bundle" > artifacts/pluginval-template-nogui.log 2>&1 || rc=$?
-          echo "::notice title=pluginval nogui diagnostic::exit=$rc $(grep -E '^SUCCESS|^FAILED|Num plugins found' artifacts/pluginval-template-nogui.log | tr '\n' ' ')"
-          if [ "$rc" -ne 0 ]; then python scripts/annotate_tail.py artifacts/pluginval-template-nogui.log "pluginval nogui exit $rc" 15; fi
-          exit "$rc"
 
       - name: Frozen suite and tests_extra
         if: always()
@@ -259,6 +285,12 @@ jobs:
           set -euo pipefail
           scripts/validate_baseline.sh
 
+      - name: SpiceForge validation (blocking, new failures only)
+        if: always() && runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          scripts/validate_check.sh
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -268,4 +300,5 @@ jobs:
             artifacts/junit.xml
             artifacts/junit-extra.xml
             artifacts/validate-baseline.log
+            artifacts/validate-check.log
           if-no-files-found: error

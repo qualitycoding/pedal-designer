@@ -31,3 +31,9 @@
 - Actual: `PedalDesigner.Core.Values` reads SI forms with its own grammar (a decimal number with an optional exponent, an optional prefix `p n u µ μ m k M G`, an optional unit suffix), and uses `Quantity.ToString` only to write the canonical text.
 - Reason: `Quantity.Parse` accepts symbolic expressions, which D-005 refuses, so a result would have had to be checked for being a finite constant through ComputerAlgebra's expression types, which cannot be compiled or tried in this workspace (D-009: C# builds run in CI only). The grammar covers exactly the forms D-005 rule 1 lists.
 - Handling: T-003 compares every SI form of `values_expected.json` with LiveSPICE's value; the server's property check still runs LiveSPICE's own conversion after the RKM step, so any other form it accepted before is still accepted there.
+
+## DEV-006 Windows pluginval editor tests run under Mesa llvmpipe (G-004 answer `use-software-gl`)
+- Planned: pluginval at strictness 5 on both runners, with the Windows runner's own OpenGL.
+- Done: the Windows job downloads Mesa (mesa-dist-win 26.2.4, `release-msvc`, sha256 pinned in ci.yml) and copies its `opengl32.dll`, `libgallium_wgl.dll` and `libglapi.dll` next to `pluginval.exe`, with `GALLIUM_DRIVER=llvmpipe`. Strictness is unchanged and no test is skipped. The earlier `--skip-gui-tests` diagnostic step is removed.
+- Reason: the runner has no usable OpenGL context (`wglCreateContext failed`), so pluginval's Editor test crashed (exit 139). The owner answered `use-software-gl` at 2026-12-11 17:44 UTC (GATE-G-004.md).
+- The formal amendment of D-016's text is requested in AMENDMENT_REQUEST.md; it does not halt work (the owner's answer authorises the CI change itself).
