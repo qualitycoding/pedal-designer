@@ -160,15 +160,15 @@ jobs:
         if: runner.os == 'Windows'
         env:
           MESA_VERSION: 26.2.4
-          # Recorded from the first download (the step fails while it is empty, so that an unchecked file is never used).
-          MESA_SHA256: ""
+          # Recorded from the first download of this release; the step fails while it is empty, so that an unchecked file is never used.
+          MESA_SHA256: "351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695"
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/mesa"
           mkdir -p "$dir"
           asset="mesa3d-${MESA_VERSION}-release-msvc.7z"
           curl -fsSL -o "$dir/$asset" "https://github.com/pal1000/mesa-dist-win/releases/download/${MESA_VERSION}/$asset"
-          actual="$(sha256sum "$dir/$asset" | cut -d' ' -f1)"
+          actual="$(sha256sum "$dir/$asset" | cut -d' ' -f1 | tr -d '\\')"
           echo "::notice title=mesa download::$asset sha256=$actual"
           if [ -z "$MESA_SHA256" ]; then
             echo "::error title=mesa download::MESA_SHA256 is not pinned yet; sha256=$actual"

@@ -4,8 +4,6 @@ tests/test_blocks.py::test_T040_capture_round_trip owner-step: S-008
 tests/test_blocks.py::test_T041_capture_refuses_io_components owner-step: S-008
 tests/test_blocks.py::test_T042_deep_nesting_is_safe owner-step: S-008
 tests/test_blocks.py::test_T045_block_names_and_overwrite owner-step: S-008
-tests/test_controls.py::test_T004_nested_controls_are_qualified owner-step: S-006
-tests/test_controls.py::test_T005_instances_move_independently owner-step: S-006
 tests/test_export.py::test_T020_manifest_has_static_named_parameters owner-step: S-009
 tests/test_export.py::test_T021_generated_engine_compiles_warning_free owner-step: S-009
 tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[clipper-params0-pd_args0] owner-step: S-009
