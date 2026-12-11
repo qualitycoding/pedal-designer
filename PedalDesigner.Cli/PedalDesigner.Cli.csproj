@@ -17,7 +17,7 @@
     <ProjectReference Include="..\SpiceForgeServer\SpiceForgeServer.csproj" />
   </ItemGroup>
 
-  <!-- The built editor goes beside pd.dll in wwwroot, where the server looks for it by default (--webRoot). -->
+  <!-- The built editor goes beside pd.dll in wwwroot, where the server looks for it by default. -->
   <ItemGroup>
     <Content Include="..\SpiceForgeWebUI\dist\**\*" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
