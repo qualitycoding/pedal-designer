@@ -1,6 +1,3 @@
 # Frozen testcases that may fail until their owning step is done (plan/DECISIONS.md D-016, "Accepted red").
 # Format: <node id> owner-step: S-xxx. Remove a line when its testcase passes.
 tests/test_listen_bundle.py::test_T070_bundle_references_match_sources owner-step: S-LISTEN
-tests/test_ui_smoke.py::test_T060_rkm_in_properties_panel owner-step: S-012
-tests/test_ui_smoke.py::test_T061_preflight_panel_lists_errors owner-step: S-012
-tests/test_ui_smoke.py::test_T062_export_dialog_and_block_capture_present owner-step: S-012

@@ -104,6 +104,8 @@ interface Tab {
   file: { path: string; modified: string } | null;
   /** For naming untitled tabs: Untitled 1, Untitled 2... */
   untitled: number;
+  /** The name of a file opened from the browser's computer, which has no path here: shown instead of Untitled n. */
+  label: string | null;
   /** Where the view was when the tab was last shown. */
   place: SchematicView["place"] | null;
   /** The modified time the server reported, when the file changed on disk since we read or wrote it. */
@@ -125,7 +127,7 @@ function fileName(path: string) {
 
 /** A tab's name: its file's, numbered for a second copy of a file open in more than one tab, or Untitled n. */
 function tabName(tab: Tab) {
-  if (!tab.file) return `Untitled ${tab.untitled}`;
+  if (!tab.file) return tab.label ?? `Untitled ${tab.untitled}`;
   const copies = tabs.filter((t) => t.file && samePath(t.file.path, tab.file!.path));
   const index = copies.indexOf(tab);
   return index > 0 ? `${fileName(tab.file.path)} (${index + 1})` : fileName(tab.file.path);
@@ -155,8 +157,8 @@ function activate(tab: Tab | null) {
   simulation.shownChanged();
 }
 
-function addTab(state: EditorState, file: Tab["file"]): Tab {
-  const tab: Tab = { state, file, untitled: file ? 0 : ++untitledCount, place: null, changedOnDisk: null };
+function addTab(state: EditorState, file: Tab["file"], label: string | null = null): Tab {
+  const tab: Tab = { state, file, untitled: file ? 0 : ++untitledCount, label, place: null, changedOnDisk: null };
   tabs.push(tab);
   activate(tab);
   return tab;
@@ -861,10 +863,11 @@ async function openContent(name: string, text: string) {
     if (active && pristine(active)) {
       const reused = active;
       reused.state = state;
+      reused.label = name.replace(/\.(schx|xml)$/i, "");
       reused.place = null;
       active = null;
       activate(reused);
-    } else addTab(state, null);
+    } else addTab(state, null, name.replace(/\.(schx|xml)$/i, ""));
     reportOpened({ path: name, document: read.document, modified: "", messages: read.messages });
   } catch (e) {
     setStatus(errorText(e), "error");
