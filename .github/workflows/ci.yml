@@ -262,6 +262,7 @@ jobs:
           rm -f artifacts/xunit-*.trx
           n=0
           while IFS= read -r project; do
+            project=${project%$'\r'}
             case "$project" in ''|'#'*) continue;; esac
             n=$((n + 1))
             dotnet test "$project" -c Release --results-directory artifacts --logger "trx;LogFileName=xunit-$n.trx" -- RunConfiguration.TreatNoTestsAsError=true 2>&1 | tee "artifacts/xunit-$n.log" || { python scripts/build_errors.py "artifacts/xunit-$n.log" "xunit ($project)"; exit 1; }

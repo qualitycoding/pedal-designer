@@ -67,3 +67,6 @@
 tests/** text eol=lf
 tests/**/*.f64 binary
 tests/**/*.schx text eol=lf
+
+# CI list files are read by shell loops: keep LF on Windows checkouts
+ci/*.txt text eol=lf
