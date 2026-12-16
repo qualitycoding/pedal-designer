@@ -40,7 +40,7 @@
 
 ## DEV-007 Pre-flight: three codes beyond D-007's table, and the bench codes deferred
 - Planned: the codes of the D-007 table only.
-- Done: LiveSPICE's own build problems that have no code in the table are reported as `BUILD_ERROR` (error) and `BUILD_WARNING` (warning), and an exception while solving for the operating point as `SOLVE_FAILED` (error), so that no problem is dropped. `NEWTON_CAPPED`, `BENCH_FAILED` and `BENCH_SKIPPED` belong to S-010 (the bench exists from then; PLAN.md S-010 action 4) and are not produced yet.
+- Done: LiveSPICE's own build problems that have no code in the table are reported as `BUILD_ERROR` (error) and `BUILD_WARNING` (warning), and an exception while solving for the operating point as `SOLVE_FAILED` (error), so that no problem is dropped. `NEWTON_CAPPED`, `BENCH_FAILED` and `BENCH_SKIPPED` belong to S-010 (the bench exists from then; PLAN.md S-010 action 4); S-010 adds them with `OVER_BUDGET` (`PedalDesigner.Core/PreflightBench.cs`).
 - Reason: D-007 lists what is checked, not what LiveSPICE's check may otherwise say; dropping those would hide faults.
 
 ## DEV-008 Frozen fixture generator corrected by the owner's approval (TC-001)
@@ -48,3 +48,10 @@
 - Done: with the repository owner's explicit approval in chat on 2026-12-16 (answer to the question in TEST_CHALLENGE.md's report: "Yes, approved"), the regex in `elements()` of `tests/fixtures/make_fixtures.py` was changed to take a whole element, the generator was run, and exactly five lines of `tests/FROZEN_MANIFEST.sha256` were updated: `make_fixtures.py`, `pf_no_ground.schx`, `pf_no_input.schx`, `pf_no_output.schx`, `pf_bjt_cutoff.schx`. No test file was touched, and the other 40 manifest lines are unchanged.
 - Reason: the old pattern left a stray `</Element>` in four fixtures, so they were not well-formed XML (TEST_CHALLENGE.md, TC-001). The planning agent's amendment process (re-research, cold read, pre-mortem) was not run; the owner's approval replaced it, and the planner should be told when the plan is reviewed (S-RETRO).
 - Check: `sha256sum -c tests/FROZEN_MANIFEST.sha256` exits 0; every `tests/fixtures/circuits/*.schx` parses as XML; the other `pf_*.schx` files and `ts9_log.schx` are byte-identical to before.
+
+## DEV-009 Child processes of `export build` are killed as a tree, not in a Job Object or process group
+- Planned: git, cmake and compiler children run in a Windows Job Object with kill-on-close, or their own process group on Linux, killed on normal exit, cancel or SIGTERM (D-008, "Child processes of `export build`").
+- Done: `PedalDesigner.Export/ChildProcesses.cs` starts each child with the framework's process API and, on process exit, Ctrl+C or SIGTERM, kills every child it started and their descendants with `Process.Kill(entireProcessTree: true)`. A SIGKILL of `pd` leaves children alive, as the decision already says; the build lock and the cache lock are operating-system locks, which the system releases at the holder's death, and a leftover `tmp-*` fetch folder is deleted by the next run (tests_extra `test_killing_pd_during_the_fetch_leaves_the_next_run_able_to_succeed`, both runners).
+- Reason: .NET has no Job Object or process-group API without native calls through P/Invoke; the tree kill reaches the same processes on the paths the decision lists (exit, cancel, SIGTERM); only the SIGKILL case is tested (the exit, cancel and SIGTERM paths are not).
+- Check: the kill-during-fetch and second-run tests above.
+
