@@ -93,6 +93,17 @@ jobs:
             dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd 2>&1 | tee artifacts/publish-pd.log || { python scripts/build_errors.py artifacts/publish-pd.log "publish (pd)"; exit 1; }
           fi
 
+      - name: Visual C++ environment (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          tools/ci/msvc_env.sh
+          echo "CXX=cl" >> "$GITHUB_ENV"
+
+      - name: C++ compiler (Linux)
+        if: runner.os == 'Linux'
+        run: echo "CXX=g++" >> "$GITHUB_ENV"
+
       - name: Python test dependencies
         run: |
           set -euo pipefail
@@ -259,6 +270,29 @@ jobs:
             python scripts/check_required_extra.py artifacts/junit-extra.xml ci/required_extra.txt
           fi
 
+      - name: xUnit (the non-frozen test projects)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          rm -f artifacts/xunit-*.trx
+          n=0
+          while IFS= read -r project; do
+            case "$project" in ''|'#'*) continue;; esac
+            n=$((n + 1))
+            dotnet test "$project" -c Release --logger "trx;LogFileName=$PWD/artifacts/xunit-$n.trx" -- RunConfiguration.TreatNoTestsAsError=true 2>&1 | tee "artifacts/xunit-$n.log" || { python scripts/build_errors.py "artifacts/xunit-$n.log" "xunit ($project)"; exit 1; }
+          done < ci/test_projects.txt
+          if [ "$n" -gt 0 ]; then
+            python scripts/check_xunit.py ci/required_xunit.txt artifacts/xunit-*.trx
+          fi
+
+      - name: DC comparison notice (S-009 action 0a)
+        if: always()
+        run: |
+          if [ -f artifacts/dc-compare.txt ]; then
+            echo "::notice title=dc-compare::sha=$GITHUB_SHA $(tr '\n' ';' < artifacts/dc-compare.txt)"
+          fi
+
       - name: Assert that tests ran
         if: always()
         run: |
@@ -304,6 +338,7 @@ jobs:
           path: |
             artifacts/junit.xml
             artifacts/junit-extra.xml
+            artifacts/xunit-*.trx
             artifacts/validate-baseline.log
             artifacts/validate-check.log
           if-no-files-found: error

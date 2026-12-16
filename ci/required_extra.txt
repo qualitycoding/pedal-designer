@@ -7,3 +7,9 @@ tests_extra.test_pd_cli::test_controls_lists_the_fuzz_face_pots any
 tests_extra.test_pd_cli::test_unregistered_command_exits_2_not_3 any
 tests_extra.test_pd_cli::test_server_op_unknown_op_is_an_input_error any
 tests_extra.test_pd_cli::test_serve_prints_its_url_and_serves_the_editor any
+# S-009
+tests_extra.test_export_dc::test_export_time_and_static_dc_points_agree[ts9_log-Level-Drive] any
+tests_extra.test_export_dc::test_export_time_and_static_dc_points_agree[ts9_log-Level] any
+tests_extra.test_export_dc::test_export_time_and_static_dc_points_agree[blues_breaker-0] any
+tests_extra.test_export_dc::test_export_time_and_static_dc_points_agree[ts9-default] any
+tests_extra.test_export_dc::test_export_time_and_static_dc_points_agree[sp3t-default] any

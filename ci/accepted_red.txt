@@ -1,18 +1,7 @@
 # Frozen testcases that may fail until their owning step is done (plan/DECISIONS.md D-016, "Accepted red").
 # Format: <node id> owner-step: S-xxx. Remove a line when its testcase passes.
-tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[clipper-params0-pd_args0] owner-step: S-009
-tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[rc2-params1-pd_args1] owner-step: S-009
-tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[ts9-params2-None] owner-step: S-009
-tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[tone_stacks-params3-None] owner-step: S-009
-tests/test_export.py::test_T023_cpp_engine_matches_ngspice[clipper] owner-step: S-009
-tests/test_export.py::test_T023_cpp_engine_matches_ngspice[rc2] owner-step: S-009
 tests/test_export.py::test_T024_vst3_builds_and_validates owner-step: S-010
 tests/test_export.py::test_T025_missing_toolchain_reported owner-step: S-010
-tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[44100] owner-step: S-009
-tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[88200] owner-step: S-009
-tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[96000] owner-step: S-009
-tests/test_export.py::test_T029_both_engines_match_ngspice_at_other_rates[44100] owner-step: S-009
-tests/test_export.py::test_T029_both_engines_match_ngspice_at_other_rates[96000] owner-step: S-009
 tests/test_listen_bundle.py::test_T070_bundle_references_match_sources owner-step: S-LISTEN
 tests/test_perf.py::test_T030_live_engine_budget owner-step: S-011
 tests/test_perf.py::test_T031_exported_engine_budget owner-step: S-011

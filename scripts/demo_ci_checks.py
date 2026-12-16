@@ -99,6 +99,21 @@ def main():
         results.append(run("check_required_extra with a required testcase passed", "check_required_extra.py", ["extra_ok.xml", "req.txt"], t, env) == 0)
         (t / "skipok_noreason.txt").write_text("skip-ok: tests_extra.test_a::test_one ubuntu-24.04\n")
         results.append(run("check_required_extra with a skip-ok line without a reason", "check_required_extra.py", ["extra_skip.xml", "skipok_noreason.txt"], t, env) != 0)
+        # xUnit
+        ns = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
+
+        def trx(tests):
+            units = "".join(f'<UnitTest id="{i}"><TestMethod className="{c}" name="{n}"/></UnitTest>' for i, (c, n, _) in enumerate(tests))
+            rows = "".join(f'<UnitTestResult testId="{i}" outcome="{o}"/>' for i, (_, _, o) in enumerate(tests))
+            return f'<TestRun xmlns="{ns}"><Results>{rows}</Results><TestDefinitions>{units}</TestDefinitions></TestRun>'
+
+        (t / "none.trx").write_text(trx([]))
+        (t / "pass.trx").write_text(trx([("A.B", "Concurrent", "Passed")]))
+        (t / "fail.trx").write_text(trx([("A.B", "Concurrent", "Failed")]))
+        (t / "xreq.txt").write_text("A.B.Concurrent any\n")
+        results.append(run("check_xunit on a TRX with no tests", "check_xunit.py", ["xreq.txt", "none.trx"], t, env) != 0)
+        results.append(run("check_xunit with the required test failed", "check_xunit.py", ["xreq.txt", "fail.trx"], t, env) != 0)
+        results.append(run("check_xunit with the required test passed", "check_xunit.py", ["xreq.txt", "pass.trx"], t, env) == 0)
     print()
     print("every check behaved as expected" if all(results) else "AT LEAST ONE CHECK DID NOT BEHAVE AS EXPECTED")
     return 0 if all(results) else 1
