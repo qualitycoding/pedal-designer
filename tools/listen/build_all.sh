@@ -59,4 +59,6 @@ LISTEN_BUNDLE="$PWD/$B/bundle" LISTEN_SOURCES="$PWD/$B/ref" LISTEN_CANDIDATES="$
 
 python tools/listen/render_demos.py --di "$B/di" --events tools/listen/demos --out "$B/demos" --work "$B/work"
 
+python tools/listen/hash_exports.py --markdown >> "$B/METRICS.md"
+
 echo "listening evidence built in $B (pairs seed $SEED)"
