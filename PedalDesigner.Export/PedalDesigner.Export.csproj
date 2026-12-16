@@ -17,4 +17,8 @@
     <ProjectReference Include="..\PedalDesigner.Core\PedalDesigner.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PedalDesigner.Export.Tests" />
+  </ItemGroup>
+
 </Project>

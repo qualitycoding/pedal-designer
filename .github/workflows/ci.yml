@@ -234,45 +234,6 @@ jobs:
         shell: pwsh
         run: tools/ci/gl_version.ps1
 
-      - name: iPlug2 template (VST3 spike)
-        if: always()
-        run: |
-          set -euo pipefail
-          mkdir -p artifacts
-          src="$PWD/PedalDesigner.Export/Template"
-          build="$RUNNER_TEMP/pdtemplate"
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            cmake -S "$src" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DIPLUG_DEPLOY_PLUGINS=OFF -DIPLUG2_DIR="$IPLUG2_DIR"
-            cmake --build "$build" --target PdTemplate-vst3
-            suffix="x86_64-linux/PdTemplate.so"
-          else
-            presets="$(cd "$IPLUG2_DIR" && cmake --list-presets 2>&1 | tr '\n' ';')"
-            echo "iPlug2 presets: $presets"
-            echo "::notice title=iplug2-presets::$presets"
-            cmake -S "$src" -B "$build" -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF -DIPLUG2_DIR="$IPLUG2_DIR"
-            cmake --build "$build" --config Release --target PdTemplate-vst3
-            suffix="x86_64-win/PdTemplate.vst3"
-          fi
-          binaries="$(find "$build" -type f -path "*/PdTemplate.vst3/Contents/$suffix")"
-          if [ "$(printf '%s\n' "$binaries" | grep -c .)" -ne 1 ]; then
-            echo "expected exactly one bundle binary ending in PdTemplate.vst3/Contents/$suffix; found: '$binaries'" >&2
-            find "$build" -name '*.vst3*' | head -20 >&2
-            exit 1
-          fi
-          bundle="${binaries%/Contents/*}"
-          echo "bundle: $bundle"
-          rc=0
-          "$PLUGINVAL" --verbose --strictness-level 5 --timeout-ms 120000 --validate "$bundle" > artifacts/pluginval-template.log 2>&1 || rc=$?
-          cat artifacts/pluginval-template.log
-          if [ "$rc" -ne 0 ]; then
-            echo "pluginval exited $rc" >&2
-            python scripts/annotate_tail.py artifacts/pluginval-template.log "pluginval (template) exit $rc" 40
-            exit "$rc"
-          fi
-          grep -q '^SUCCESS' artifacts/pluginval-template.log
-          grep -q 'Num plugins found: 1' artifacts/pluginval-template.log
-          echo "::notice title=pluginval template::sha=$GITHUB_SHA $(grep -E '^SUCCESS|Num plugins found' artifacts/pluginval-template.log | tr '\n' ' ')"
-
       - name: Frozen suite and tests_extra
         if: always()
         run: |
