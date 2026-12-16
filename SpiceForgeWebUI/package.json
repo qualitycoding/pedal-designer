@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && node build.mjs",
     "watch": "node build.mjs --watch",
     "check": "tsc --noEmit",
-    "test": "tsc --noEmit && node build.mjs --test && node dist-test/conformance.mjs"
+    "test": "tsc --noEmit && node build.mjs --test && node dist-test/pedal.mjs && node dist-test/conformance.mjs",
+    "test:pedal": "tsc --noEmit && node build.mjs --test && node dist-test/pedal.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -121,6 +121,8 @@ function drawSymbol(s: SymbolElement, layout: Layout, m: Mapping, box: Box, wire
   if (isLabel(s)) classes.push("label");
   const g = el("g", { class: classes.join(" ") });
   g.dataset["id"] = s.id;
+  const componentName = s.component.properties["Name"];
+  if (componentName) g.setAttribute("data-testid", `symbol-${componentName}`);
 
   // A transparent box over the symbol, for hovering, and the dashed outline LiveSPICE draws when highlighted.
   const width = box.max[0] - box.min[0];

@@ -31,12 +31,13 @@ const options = {
 if (process.argv.includes("--test")) {
   // The conformance test runs under Node, against a running server.
   await esbuild.build({
-    entryPoints: ["test/conformance.ts"],
+    entryPoints: ["test/conformance.ts", "test/pedal.ts"],
     bundle: true,
     format: "esm",
     platform: "node",
     target: "node22",
-    outfile: "dist-test/conformance.mjs",
+    outdir: "dist-test",
+    outExtension: { ".js": ".mjs" },
     logLevel: "warning",
   });
 } else if (watch) {

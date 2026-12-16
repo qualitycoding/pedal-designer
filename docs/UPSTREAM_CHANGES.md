@@ -41,3 +41,8 @@
 | SpiceForgeServer/Protocol/Connection.cs | `PedalDesigner.Core.InputException` is answered as BadRequest, like the server's own input errors | D-008 (S-010) |
 | SpiceForgeServer/Documents/SimulationService.cs | property `IsRunning`: whether a simulation is playing, so the pre-flight cost check can skip itself | D-008 (S-010) |
 | SpiceForgeServer/Api.cs | new op `export.build`; `preflight.run` takes `bench` and uses `IsRunning` | D-008 (S-010) |
+| SpiceForgeServer/Documents/FileService.cs | new `Parse(text, name)`: `Read` from text, with no path and no recent-file entry | D-008, DEV-011 (S-012) |
+| SpiceForgeServer/Api.cs | new op `file.parse`; `export.engineSettings` takes `sim` | DEV-011, DEV-012 (S-012) |
+| SpiceForgeServer/Simulating/SimulationService.cs | `SettingsOf(id)`: the running simulation's settings | DEV-012 (S-012) |
+| SpiceForgeWebUI/src/{main,properties,render,simulation,help}.ts, static/{index.html,style.css}, new src/pedal.ts, test/pedal.ts | test ids; pre-flight panel, block capture, My Blocks, export dialog; open from the browser | S-012 |
+

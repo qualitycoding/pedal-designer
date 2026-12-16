@@ -88,6 +88,7 @@ public sealed class Api
             ["fs.mkdir"] = (_, a) => Done(context.Files.CreateFolder(a.String("path"))),
             ["fs.delete"] = (_, a) => Done(context.Files.Delete(a.String("path"))),
             ["file.read"] = (_, a) => Engine.Run<JsonNode?>(() => context.Files.Read(a.String("path"))),
+            ["file.parse"] = (_, a) => Engine.Run<JsonNode?>(() => context.Files.Parse(a.String("text"), a.String("name"))),
             ["file.write"] = (_, a) => Engine.Run<JsonNode?>(() =>
                 context.Files.Write(a.String("path"), a.Object("document"), a.Bool("overwrite", true), a.OptionalString("expectModified"))),
             ["file.watch"] = FileWatch,
@@ -103,7 +104,7 @@ public sealed class Api
             ["blocks.list"] = (_, a) => Engine.Run<JsonNode?>(() => BlocksService.List(context.Options, a)),
             ["export.emit"] = (_, a) => Engine.Run<JsonNode?>(() => ExportService.Emit(a)),
             ["export.build"] = (session, a) => ExportService.Build(context.Hub, session, a),
-            ["export.engineSettings"] = (_, a) => Done(ExportService.EngineSettings(context.Options, context.Settings.SimulationDefaults)),
+            ["export.engineSettings"] = (_, a) => Done(ExportService.EngineSettings(context.Options, a.OptionalString("sim") is string sim ? context.Simulations.SettingsOf(sim) : context.Settings.SimulationDefaults)),
             ["log.history"] = (_, a) => Done(new JsonObject { ["entries"] = context.Log.History(Math.Clamp(a.Int("limit", 200), 0, LogHub.HistoryLength)) }),
             ["log.setVerbosity"] = LogSetVerbosity,
             ["sim.start"] = context.Simulations.Start,

@@ -233,6 +233,9 @@ export class SimulationPanel {
     };
     const e = this.el;
     this.fillPresets();
+    e.oversample.setAttribute("data-testid", "sim-oversample");
+    e.cap.setAttribute("data-testid", "sim-cap");
+    e.resampling.setAttribute("data-testid", "sim-resampling");
     e.oversample.append(...[1, 2, 4, 8, 16].map((n) => new Option(`${n}×`, String(n))));
     e.cap.append(...[8, 16, 32, 64, 127].map((n) => new Option(`cap ${n}`, String(n))));
     e.resampling.append(new Option("sinc", "sinc"), new Option("linear", "linear"));
@@ -398,6 +401,11 @@ export class SimulationPanel {
     this.host.svg.classList.toggle("picking", channel !== null);
     for (const b of this.el.outputs.querySelectorAll<HTMLButtonElement>("button[data-pick]")) b.classList.toggle("active", b.dataset["pick"] === channel);
     this.host.changed();
+  }
+
+  /** The id of the running simulation of this editor state, or null (the export dialog compares its settings, D-003). */
+  simulationOf(state: EditorState | null): string | null {
+    return state !== null && state === this.state && this.info ? this.info.sim : null;
   }
 
   /** Whether this editor state is the schematic being simulated. */

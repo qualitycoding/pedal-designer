@@ -24,7 +24,8 @@
       <button id="open" disabled title="Open a schematic (Ctrl+O)">Open…</button>
       <button id="save" disabled title="Save (Ctrl+S)">Save</button>
       <button id="save-as" disabled title="Save under a new name (Ctrl+Shift+S)">Save As…</button>
-      <button id="export" disabled title="Save the drawing as an SVG or PNG image">Export…</button>
+      <button id="export" disabled title="Save the drawing as an SVG or PNG image">Save image…</button>
+      <input id="open-file-input" data-testid="open-file-input" type="file" accept=".schx,.xml" multiple hidden />
       <span class="separator"></span>
       <button id="undo" disabled title="Undo (Ctrl+Z)">Undo</button>
       <button id="redo" disabled title="Redo (Ctrl+Y)">Redo</button>
@@ -33,6 +34,10 @@
       <button id="copy" disabled title="Copy (Ctrl+C)">Copy</button>
       <button id="paste" disabled title="Paste (Ctrl+V)">Paste</button>
       <button id="delete" disabled title="Delete (Del)">Delete</button>
+      <span class="separator"></span>
+      <button id="preflight-run" data-testid="preflight-run" disabled title="Check the circuit for problems that would stop it working as a plug-in">Pre-flight</button>
+      <button id="block-capture" data-testid="block-capture" disabled title="Turn the selected components into a block in My Blocks">Capture block…</button>
+      <button id="export-open" data-testid="export-open" disabled title="Export this circuit as a VST3 plug-in">Export VST3…</button>
       <span class="separator"></span>
       <button id="simulate" disabled title="Simulate this schematic (F5)">Simulate</button>
       <button id="audio" disabled title="The audio device: driver, channels, rate and buffer size, and a test">Audio…</button>
@@ -48,7 +53,7 @@
           <span id="find-count" class="find-count"></span>
           <button id="find-close" title="Close (Esc)">×</button>
         </div>
-        <svg id="schematic" xmlns="http://www.w3.org/2000/svg" tabindex="0" data-tool="select">
+        <svg id="schematic" data-testid="schematic-canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" data-tool="select">
           <g id="drawing"></g>
           <g id="overlay"></g>
           <g id="probes"></g>
@@ -69,6 +74,7 @@
         </section>
       </aside>
     </div>
+    <section id="preflight" data-testid="preflight-panel" class="preflight" hidden></section>
     <section id="sim" class="sim" hidden></section>
     <footer class="statusbar">
       <span id="status">Connecting…</span>

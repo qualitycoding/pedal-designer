@@ -26,6 +26,15 @@ const Sections: Section[] = [
     ],
   },
   {
+    title: "Plug-ins",
+    rows: [
+      ["Pre-flight", "Check the circuit for problems; click a problem to select the components involved"],
+      ["Capture block…", "Turn the selected components into a block (not the Input, the Speaker or a Port); blocks are listed under My Blocks in the library"],
+      ["Export VST3…", "Write the circuit as a C++ project and build a VST3; Build waits for you to confirm when the preview's engine settings differ from the export's"],
+      ["Drop a .schx file on the page", "Open a schematic from this computer, in an untitled tab"],
+    ],
+  },
+  {
     title: "Values",
     rows: [
       ["4k7, 2M2, 4R7, 100n, 4.7k", "Values: all of these are accepted in a component's properties, and shown as, for example, 4.7 kΩ"],

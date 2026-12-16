@@ -18,8 +18,8 @@ body {
 /* Named areas, so a hidden banner (display: none, out of the grid) doesn't shift the other rows. */
 body {
   display: grid;
-  grid-template-rows: auto auto auto 1fr auto auto;
-  grid-template-areas: "toolbar" "tabs" "banner" "workspace" "sim" "status";
+  grid-template-rows: auto auto auto 1fr auto auto auto;
+  grid-template-areas: "toolbar" "tabs" "banner" "workspace" "preflight" "sim" "status";
   background: var(--chrome);
 }
 
@@ -1626,4 +1626,97 @@ button:disabled {
 .help-dialog .help-note {
   margin: 8px 0 10px;
   color: var(--muted);
+}
+
+/* ---- Pedal Designer: pre-flight, blocks, export ---- */
+
+.preflight {
+  grid-area: preflight;
+  max-height: 180px;
+  overflow: auto;
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--chrome-border);
+  background: var(--chrome);
+}
+
+.preflight[hidden] {
+  display: none;
+}
+
+.preflight-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.problem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  color: var(--text);
+}
+
+.problem:hover {
+  background: var(--hover, rgba(128, 128, 128, 0.18));
+}
+
+.problem code {
+  font-weight: 600;
+}
+
+.problem.error code {
+  color: var(--error);
+}
+
+.my-blocks .blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+
+.export-dialog .field,
+.choice-dialog .field {
+  display: block;
+  margin: 8px 0 2px;
+}
+
+.export-dialog .field input[type="text"],
+.choice-dialog .field input[type="text"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.export-dialog .path-row input {
+  flex: 1;
+}
+
+.export-dialog .settings.differs {
+  color: var(--error);
+}
+
+.export-dialog .progress {
+  max-height: 140px;
+  overflow: auto;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.export-dialog .result.error {
+  min-height: 0;
+}
+
+.check {
+  display: block;
+  margin: 6px 0;
 }

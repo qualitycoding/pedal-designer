@@ -117,6 +117,52 @@ public sealed class FileService : IDisposable
         };
     }
 
+    /// <summary>
+    /// Reads a schematic from its text, as the browser gives it when a file is chosen on the computer the page runs on (or dropped
+    /// on it): the same document and messages as <see cref="Read"/>, but with no path, no modified time and no entry in the recent
+    /// files, since nothing on the server's disk was read. (Pedal Designer, S-012: the editor's `open-file-input`.)
+    /// </summary>
+    public JsonObject Parse(string text, string name)
+    {
+        XDocument xml;
+        try
+        {
+            xml = XDocument.Parse(text);
+        }
+        catch (XmlException ex)
+        {
+            throw new ApiException(ErrorCodes.IoError, $"'{name}' isn't a schematic: {ex.Message}");
+        }
+        if (xml.Root?.Name.LocalName != "Schematic")
+            throw new ApiException(ErrorCodes.IoError, $"'{name}' isn't a schematic.");
+
+        CapturingLog capture = log.For("file");
+        JsonObject document;
+        try
+        {
+            document = SchxConverter.ToDocument(xml.Root, component =>
+            {
+                string? problem = SchxConverter.ResolveComponent(component);
+                if (problem != null)
+                    capture.WriteLine(MessageType.Warning, "{0}: a component couldn't be loaded: {1}", name, problem);
+                return problem;
+            });
+        }
+        catch (FormatException ex)
+        {
+            throw new ApiException(ErrorCodes.IoError, $"'{name}' isn't a valid schematic: {ex.Message}");
+        }
+        return new JsonObject
+        {
+            ["document"] = document,
+            ["messages"] = Json.Array(capture.Messages.Select(m => (JsonNode?)new JsonObject
+            {
+                ["level"] = LogHub.LevelName(m.Level),
+                ["message"] = m.Message,
+            })),
+        };
+    }
+
     public JsonObject Write(string path, JsonObject document, bool overwrite, string? expectModified)
     {
         string full = FullPath(path);

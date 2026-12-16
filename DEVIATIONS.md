@@ -61,3 +61,27 @@
 - Done: the pre-flight cost check is implemented as D-008 states (`PedalDesigner.Core/PreflightBench.cs`: more than 0.1 % of the 8 x 48,000 steps of the measured second at the Newton cap). On both runners at 07c842a and after, `pd bench --seconds 2 --block 128` reports `capped_steps` 365 for the fixture `fuzz_face.schx` and for LiveSPICE's `Tests/Unstable/Fuzz Face.schx`, and 0 for the TS-9. 365 is 0.095 % of one second's 384,000 steps over both seconds, and the pre-flight did not warn, so none of the 365 fall in the measured second (the run settles in the warm-up). The planned positive test therefore cannot pass with this fixture without changing the threshold or the input.
 - Reason: the planner's expectation that the Fuzz Face caps above 0.1 % in the measured second is not supported by the measurement. The threshold is left as D-008 states it. The warning logic is tested in xUnit on constructed `BenchResult`s (`PreflightBenchTests`: just above the threshold warns, exactly at it does not, same for the 5.208 µs budget), and the real-circuit test now requires the check to run without `BENCH_FAILED` and writes the figures to `artifacts/preflight-cost.txt`. The TS-9 negative test is unchanged.
 - Check: CI at the commit that adds `PreflightBenchTests`. Amendment requested as AR-002 (AMENDMENT_REQUEST.md); the planner may choose a circuit or input that does cap.
+
+## DEV-011: the Open button keeps the server's file dialog; the hidden file input is an additional way in (S-012)
+
+- **Plan:** D-008's editor test ids call `open-file-input` "the file input behind Open".
+- **Done:** the Open… button still opens SpiceForge's file dialog, which browses the server's own disk and keeps the file's
+  path, so Save writes back to it, with recent files, changed-on-disk banners and the rest. The hidden input `open-file-input`
+  (and dropping a `.schx` file on the page) reads the file in the browser and sends its text to a new server op,
+  `file.parse` (listed in docs/UPSTREAM_CHANGES.md), which opens it in an untitled tab. The frozen tests need only the input.
+- **Why:** replacing the dialog would remove the path-keeping behaviour the rest of the editor relies on (Save, tabs, watching
+  files); a browser file input never gives a path.
+- **Effect:** a schematic opened that way has to be saved under a name (Save As).
+
+## DEV-012: `export.engineSettings` takes the running simulation's id (S-012)
+
+D-003 says `export.engineSettings {"sim"?: int}` reports that simulation's settings as `preview`; S-009 built it with the
+persisted defaults only. S-012 adds the `sim` argument (a simulation id is a string, `s1`, not an integer), added to
+`SimulationService.SettingsOf`. An id that is not running is refused with NotFound.
+
+## DEV-013: "My Blocks" lists blocks and opens them; it does not place them (S-012)
+
+PLAN.md S-012 action 3 asks only for a "My Blocks" section that lists `blocks.list`. A placeable library entry would need a
+`Circuit` component embedding the block (D-006), which the server builds only with `blocks.capture` and `replace`. Version 1
+therefore lists the blocks and opens one in a tab on a click; placing is `pd block capture --replace-out`. The README
+(S-013) states this limitation.

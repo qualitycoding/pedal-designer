@@ -28,6 +28,15 @@ public sealed class SimulationService : IDisposable
         }
     }
 
+    /// <summary>The settings (<c>oversample</c>, <c>iterationCap</c>, <c>resampling</c>, ...) of the running simulation <paramref name="id"/>; NotFound if there is none.</summary>
+    public JsonObject SettingsOf(string id)
+    {
+        lock (sync)
+            return current != null && current.Id == id && !current.IsStopped
+                ? (JsonObject)(current.ToJson()["settings"]?.DeepClone() ?? new JsonObject())
+                : throw new ApiException(ErrorCodes.NotFound, $"There's no running simulation '{id}'.");
+    }
+
     public async Task<JsonNode?> Start(Session session, Args args)
     {
         JsonObject document = args.Object("document");

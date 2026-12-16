@@ -46,15 +46,18 @@ The window's title is the active tab's name, with "• " in front when it has un
 | Open… | The open dialog (Ctrl+O) |
 | Save | Save (Ctrl+S); Save As for an untitled schematic |
 | Save As… | Save under a new name (Ctrl+Shift+S) |
-| Export… | A menu: SVG image or PNG image |
+| Save image… | A menu: SVG image or PNG image |
 | Undo, Redo | Their tooltips name the edit ("Undo Move") |
 | Cut, Copy, Paste, Delete | On the selection |
+| Pre-flight | Runs the pre-flight checks on the schematic shown and lists what they find in the pre-flight panel (see Pre-flight, blocks and export) |
+| Capture block… | Turns the selected components into a block (enabled when the selection can be captured) |
+| Export VST3… | The export dialog |
 | Simulate | Simulate the schematic shown (F5); highlighted while it's the one being simulated, when a click starts it again from scratch |
 | Audio… | The audio dialog |
 | Help | The shortcuts (F1) |
 
-A button is disabled when it can't act: everything needing the server until it's connected; Save and Export with
-no tab, Export with an empty drawing; Cut, Copy and Delete with nothing selected; Undo and Redo with nothing to undo
+A button is disabled when it can't act: everything needing the server until it's connected; Save and Save image with
+no tab, Save image and Export VST3 with an empty drawing, Pre-flight with no tab; Cut, Copy and Delete with nothing selected; Undo and Redo with nothing to undo
 or redo; Audio… when the server has no audio support.
 
 ### View section
@@ -172,11 +175,18 @@ One dialog, in three modes: Open schematic, Save schematic as, and Choose a fold
   with unsaved changes, says it discards them) or Keep mine (saving then asks before overwriting). Saving one of two
   tabs on the same file shows the banner on the other.
 
-### Export
+### Saving an image
 
-Export… saves the drawing as an SVG image, or as a PNG at twice its size. It's drawn afresh, without the selection,
+Save image… saves the drawing as an SVG image, or as a PNG at twice its size. It's drawn afresh, without the selection,
 hover marks or the grid, in the theme's colours and on its canvas colour, with a 20-unit margin. The file is named
 after the tab.
+
+### Opening a file from this computer
+
+The page also has a hidden file input (`open-file-input`) and accepts `.schx` files dropped on it. The file's text goes to
+the server (`file.parse`), which reads it as `file.read` reads a file on its own disk, and it opens in an untitled tab:
+there is no path on the server to save back to, so Save asks for a name. The Open… button still uses the file dialog,
+which browses the server's own disk and keeps the path.
 
 ## Schematic editor
 
@@ -382,6 +392,56 @@ Terminal colour and wire tooltips show the connections; there's no separate netl
 - **Focus:** the grid isn't rebuilt under a field being edited. A press on the schematic ends the edit (committing
   it to the component it was showing), and the grid then follows the new selection.
 
+## Pre-flight, blocks and export
+
+Pedal Designer's additions, for turning a circuit into a VST3 plug-in. Every control has a `data-testid`, listed in
+plan/DECISIONS.md (Editor test ids) and used by the browser tests.
+
+### Test ids
+
+`open-file-input`, `schematic-canvas` (the drawing), `symbol-<Name>` on each symbol's group (its component's Name),
+`property-<Property>` on each properties field (a refused value also sets `aria-invalid="true"`), `preflight-run`,
+`preflight-panel`, `problem-<CODE>` on each listed problem, `block-capture`, `block-name`, `block-ports`,
+`block-overwrite`, `block-capture-go`, `my-blocks`, `block-<Name>`, `export-open`, `export-name`, `export-out`,
+`export-settings`, `export-confirm`, `export-build`, `export-progress`, `export-result`, and on the simulation panel's
+engine selects `sim-oversample`, `sim-cap` and `sim-resampling`.
+
+### Pre-flight panel
+
+Pre-flight runs `preflight.run` on the schematic shown, which includes a cost check of about two seconds (skipped, with
+a warning, when the schematic has errors or a simulation is playing). The panel appears under the workspace: "Pre-flight:
+n errors, m warnings", then one row per problem, errors first, each with its code (NO_GROUND, ...) and a message that
+names the components involved. Clicking a row selects the elements it names. The × closes the panel.
+
+### Capture block
+
+Capture block… is enabled when the selection holds components, each with a name, and none is the Input, the Speaker or
+a Port. It opens a dialog for the block's name (a letter, then letters, digits, spaces, `_` and `-`, 48 at most) and,
+optionally, its port names, separated by commas or spaces; otherwise the ports are P1, P2 and so on. The server writes
+the block to the block library folder and the status bar says where. If a block of that name exists, the dialog says so
+and offers a checkbox to replace it. The schematic itself is not changed.
+
+### My Blocks
+
+A section at the foot of the library lists the blocks in the block library folder, with their port counts. Clicking one
+opens it in a tab. Placing a block into another schematic is not offered in version 1; `pd block capture --replace-out`
+does it.
+
+### Export VST3
+
+Export VST3… opens a dialog with:
+
+- **Plug-in name:** starts as the tab's name, cleaned to the name rule; the dialog says what is wrong with one that breaks it.
+- **Output folder:** a text box and Choose…, which opens the folder dialog. The project is written to a folder named for
+  the plug-in inside it, and the dialog says where.
+- **Engine settings:** "Preview runs at *oversampling*x, *resampling*, cap *n*; the export uses 8x, linear, cap 8." The
+  preview's settings are the running simulation's, when the schematic shown is being simulated, otherwise the saved
+  defaults. When they differ the sentence is shown in the error colour with a checkbox, "I understand...", and **Build
+  stays disabled until it is ticked.**
+- **Build:** writes the C++ project (`export.emit`), then builds the VST3 (`export.build`) and shows each step as the
+  server reports it. When the build needs tools the computer does not have, the dialog lists them and says the project is
+  already written, so pressing Build again goes straight to the build. Closing is not possible while building.
+
 ## Simulation
 
 One schematic is simulated at a time, in the panel under the workspace.
@@ -513,5 +573,6 @@ Where the editor behaves differently from LiveSPICE's WPF application, deliberat
   Save All or Exit.
 - **One simulation at a time,** in a panel under the schematic it simulates, following its edits, rather than
   windows on copies. Probes are added without rebuilding.
+- **Pedal Designer** adds the Pre-flight, Capture block and Export VST3 buttons, My Blocks, and the file input and drop of schematics from the browser's computer; LiveSPICE has none of them.
 - **Not here:** docking layouts, the simulation log panel, input and output gain controls, and LiveSPICE's
   spectrogram.

@@ -137,6 +137,7 @@ export class PropertiesPanel {
       input.addEventListener("change", () => void this.commit(subject, d, input.value, input));
     }
     field.disabled = d.readOnly;
+    field.setAttribute("data-testid", `property-${d.name}`);
     field.addEventListener("focus", () => (this.help.replaceChildren(h("strong", { textContent: d.name }), h("div", { textContent: d.description ?? "" }))));
     const name = h("label", { textContent: d.name, title: d.description ?? "" });
     // A quantity's value carries its units ("100 Ω"), as LiveSPICE's grid shows it.
@@ -148,6 +149,7 @@ export class PropertiesPanel {
     if (!doc || value === "") return;
     const fail = (message: string) => {
       field.classList.add("invalid");
+      field.setAttribute("aria-invalid", "true");
       field.title = message;
       this.onError(`${d.name}: ${message}`);
     };
@@ -176,6 +178,7 @@ export class PropertiesPanel {
     if (bad) return fail(bad.message ?? "not a valid value.");
 
     field.classList.remove("invalid");
+    field.removeAttribute("aria-invalid");
     field.title = "";
     const components: ComponentData[] = subject.kind === "symbols" ? subject.symbols.map((s) => s.component) : [];
     const entries = [...groups.values()].map((targets, i) => ({ targets, value: checked[i]!.value ?? value }));

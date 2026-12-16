@@ -21,6 +21,7 @@ import { showAbout, versionLabel } from "./about";
 import { showHelp } from "./help";
 import { applyTheme, currentTheme, initTheme, isTheme, Themes } from "./theme";
 import { SchematicView } from "./view";
+import { BlocksSection, PreflightPanel, capturable, captureBlockDialog, exportDialog, type PreflightResult } from "./pedal";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -54,6 +55,9 @@ const buttons = {
   simulate: $<HTMLButtonElement>("simulate"),
   audio: $<HTMLButtonElement>("audio"),
   export: $<HTMLButtonElement>("export"),
+  preflight: $<HTMLButtonElement>("preflight-run"),
+  blockCapture: $<HTMLButtonElement>("block-capture"),
+  exportVst3: $<HTMLButtonElement>("export-open"),
   help: $<HTMLButtonElement>("help"),
 };
 
@@ -62,6 +66,7 @@ const layouts = new LayoutCache(client);
 const view = new SchematicView(svg);
 const editor = new Editor(svg, drawing, overlay, view, layouts);
 const library = new LibraryPanel($("library"), client);
+const preflightPanel = new PreflightPanel($("preflight"), (ids) => editor.selectOnly(ids));
 const properties = new PropertiesPanel($("properties"), editor, client, () => library.types);
 makePanelsResizable($("library").parentElement!, [
   { panel: $("library"), side: "left", variable: "--library-width", key: "spiceforge.libraryWidth", defaultWidth: 236, min: 160, max: 600, title: "Drag to resize the library; double-click for its default width" },
@@ -257,6 +262,11 @@ function updateChrome() {
   const selected = editor.selection.size;
   buttons.save.disabled = buttons.saveAs.disabled = !connected || !open;
   buttons.export.disabled = !open || !editor.bounds;
+  buttons.preflight.disabled = !connected || !open;
+  buttons.exportVst3.disabled = !connected || !open || !editor.bounds;
+  const capture = capturable(editor.selectedElements().filter((e): e is SymbolElement => e.kind === "symbol"));
+  buttons.blockCapture.disabled = !connected || !open || !capture.ok;
+  buttons.blockCapture.title = capture.ok ? "Turn the selected components into a block in My Blocks" : capture.reason;
   buttons.undo.disabled = !h.canUndo;
   buttons.redo.disabled = !h.canRedo;
   buttons.undo.title = h.undoLabel ? `Undo ${h.undoLabel} (Ctrl+Z)` : "Undo (Ctrl+Z)";
@@ -833,6 +843,85 @@ buttons.open.addEventListener("click", async () => {
   if (path) await open(path, true);
 });
 
+/**
+ * Opens a schematic whose text the page has (a file chosen with the hidden file input, or dropped on the page), rather than
+ * one the server reads from its own disk: an untitled tab, since there is no server path to save back to.
+ */
+async function openContent(name: string, text: string) {
+  setStatus(`Opening ${name}…`);
+  try {
+    const read = await client.request<{ document: SchematicDocument; messages: { level: string; message: string }[] }>("file.parse", { text, name });
+    const symbols = read.document.elements.filter((e): e is SymbolElement => e.kind === "symbol");
+    await layouts.fetch(symbols.map((s) => s.component));
+    const state = newEditorState(read.document);
+    if (active && pristine(active)) {
+      const reused = active;
+      reused.state = state;
+      reused.place = null;
+      active = null;
+      activate(reused);
+    } else addTab(state, null);
+    reportOpened({ path: name, document: read.document, modified: "", messages: read.messages });
+  } catch (e) {
+    setStatus(errorText(e), "error");
+  }
+}
+
+const fileInput = $<HTMLInputElement>("open-file-input");
+fileInput.addEventListener("change", async () => {
+  for (const file of [...(fileInput.files ?? [])]) await openContent(file.name, await file.text());
+  fileInput.value = "";
+});
+document.addEventListener("dragover", (e) => {
+  if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+});
+document.addEventListener("drop", async (e) => {
+  const files = [...(e.dataTransfer?.files ?? [])].filter((f) => /\.(schx|xml)$/i.test(f.name));
+  if (files.length === 0) return;
+  e.preventDefault();
+  for (const file of files) await openContent(file.name, await file.text());
+});
+
+// ---- Pedal Designer: pre-flight, blocks, export ----
+
+buttons.preflight.addEventListener("click", async () => {
+  const doc = editor.document;
+  if (!doc) return;
+  preflightPanel.running();
+  try {
+    preflightPanel.show(await client.request<PreflightResult>("preflight.run", { document: doc }));
+  } catch (e) {
+    preflightPanel.failed(errorText(e));
+  }
+});
+
+const blocks = new BlocksSection($("library"), client, (path) => void open(path));
+buttons.blockCapture.addEventListener("click", async () => {
+  const doc = editor.document;
+  const selected = capturable(editor.selectedElements().filter((e): e is SymbolElement => e.kind === "symbol"));
+  if (!doc || !selected.ok) return;
+  const made = await captureBlockDialog(client, doc, selected.names);
+  if (!made) return;
+  setStatus(`Captured the block ${made.name} (${made.ports} port${made.ports === 1 ? "" : "s"}): ${made.path}`);
+  void blocks.refresh();
+});
+
+buttons.exportVst3.addEventListener("click", () => {
+  if (!active) return;
+  const from = active.file?.path ?? localStorage.getItem("spiceforge.activeFile") ?? hello?.folders.user ?? "";
+  const folder = /\.(schx|xml)$/i.test(from) ? from.replace(/[\\/][^\\/]*$/, "") : from;
+  const suggestion = tabName(active).replace(/\.(schx|xml)$/i, "").replace(/[^A-Za-z0-9 _-]/g, "").replace(/^[^A-Za-z]+/, "").slice(0, 48).trim();
+  void exportDialog({
+    client,
+    document: () => editor.document,
+    suggestedName: () => suggestion || "My Pedal",
+    startFolder: () => folder,
+    places,
+    simulation: () => simulation.simulationOf(active?.state ?? null),
+    status: (text, kind) => setStatus(text, kind),
+  });
+});
+
 /** The file dialogs' places: LiveSPICE's user folder, and the example schematics the server has. */
 function places(): Place[] {
   const list: Place[] = [];
@@ -979,6 +1068,7 @@ async function start() {
   }
   try {
     await library.load();
+    void blocks.refresh();
     editor.wireNameOf = wireNames(library.types);
     editor.redraw();
   } catch (e) {
