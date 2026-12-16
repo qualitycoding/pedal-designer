@@ -252,23 +252,28 @@ int hostile() {
   const int sizes[] = {1, 2, 7, 63, 64, 65, 255, 256, 257, 1000, 4097};
   for (int id = 0; id < pdgen::kParamCount; ++id) {
     for (const double v : bad) {
-      pd::PdDsp dsp(48000, nullptr);
-      std::vector<double> in(8192), out(8192);
+      // The reference gets the value the plug-in must end up with: NaN is ignored, anything else is clamped to 0..1.
+      const bool ignored = std::isnan(v);
+      const double expected = v < 0 ? 0.0 : (v > 1 ? 1.0 : v);
+      pd::PdDsp dsp(48000, nullptr), reference(48000, nullptr);
+      std::vector<double> in(8192), out(8192), refOut(8192);
       long n = 0;
       auto run = [&](int count) {
         for (int i = 0; i < count; ++i, ++n) in[static_cast<std::size_t>(i)] = signal(n, 48000);
         dsp.process(in.data(), nullptr, out.data(), count);
-        for (int i = 0; i < count; ++i)
-          check(std::isfinite(out[static_cast<std::size_t>(i)]), "non-finite output after host value " + std::to_string(v) + " for parameter " + std::to_string(id));
+        reference.process(in.data(), nullptr, refOut.data(), count);
+        for (int i = 0; i < count; ++i) {
+          const std::size_t k = static_cast<std::size_t>(i);
+          check(std::isfinite(out[k]), "non-finite output after host value " + std::to_string(v) + " for parameter " + std::to_string(id));
+          check(out[k] == refOut[k], "host value " + std::to_string(v) + " for parameter " + std::to_string(id) + " does not give the sound of " + (ignored ? "no change" : std::to_string(expected)));
+        }
       };
       for (int size : sizes) run(size);
       dsp.setHostValue(id, v);
+      if (!ignored) reference.setHostValue(id, expected);
       for (int size : sizes) run(size);
       check(dsp.recoveries() == 0, "host value " + std::to_string(v) + " for parameter " + std::to_string(id) + " made the engine recover " + std::to_string(dsp.recoveries()) + " time(s)");
       for (int i = 0; i < 20; ++i) run(4096);
-      double peak = 0;
-      for (int i = 0; i < 4096; ++i) peak = std::fmax(peak, std::fabs(out[static_cast<std::size_t>(i)]));
-      check(peak > 1e-6, "the output is silent after host value " + std::to_string(v) + " for parameter " + std::to_string(id));
     }
   }
   // Automation: every parameter moved at every block, for blocks of each size, including the sizes either side of the engine's chunk.
@@ -295,7 +300,7 @@ int hostile() {
   built.process(in.data(), nullptr, out.data(), 512);
   for (double y : out) check(std::isfinite(y), "non-finite output after a reset with NaN host values");
   check(built.recoveries() == 0, "a reset with NaN host values made the engine recover");
-  std::puts("hostile: NaN, infinite and huge host values and odd block sizes give finite sound and no recovery");
+  std::puts("hostile: NaN, infinite and huge host values and odd block sizes give the sound of the clamped value, finite, with no recovery");
   return 0;
 }
 #endif
