@@ -8,5 +8,6 @@ internal static class Registry
         commands["value"] = ValueCommand.Run;
         commands["preflight"] = PreflightCommand.Run;
         commands["block"] = BlockCommand.Run;
+        commands["export"] = ExportCommand.Run;
     }
 }

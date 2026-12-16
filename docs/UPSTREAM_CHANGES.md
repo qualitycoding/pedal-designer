@@ -30,3 +30,6 @@
 | SpiceForgeServer/Documents/PreflightService.cs | new: reads the document, runs `CircuitChecker.Check`, then Core's `Preflight.Run` | D-007 (S-007) |
 | SpiceForgeServer/Api.cs | new ops `blocks.capture` and `blocks.list`; the library folder is `blocks` inside the folder of `ServerOptions.SettingsPath` (the `PedalDesigner` folder of the user's application data, or `$PD_SETTINGS_DIR`) unless the call gives `library` | D-006 (S-008) |
 | SpiceForgeServer/Documents/BlocksService.cs | new: the two ops, over Core's `Blocks` | D-006 (S-008) |
+| SpiceForgeServer/Api.cs | new ops `export.emit` and `export.engineSettings` | D-003, D-008 (S-009) |
+| SpiceForgeServer/Documents/ExportService.cs | new: the two ops, over `PedalDesigner.Export`; the preview settings are the persisted `simulationDefaults`, the export's are fixed at 8x, cap 8, linear | D-003 (S-009) |
+| SpiceForgeServer/SpiceForgeServer.csproj | reference to `PedalDesigner.Export` | D-008 (S-009) |

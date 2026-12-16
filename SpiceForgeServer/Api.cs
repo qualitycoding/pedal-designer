@@ -101,6 +101,8 @@ public sealed class Api
             ["preflight.run"] = (_, a) => Engine.Run<JsonNode?>(() => PreflightService.Run(a.Object("document"))),
             ["blocks.capture"] = (_, a) => Engine.Run<JsonNode?>(() => BlocksService.Capture(context.Options, a)),
             ["blocks.list"] = (_, a) => Engine.Run<JsonNode?>(() => BlocksService.List(context.Options, a)),
+            ["export.emit"] = (_, a) => Engine.Run<JsonNode?>(() => ExportService.Emit(a)),
+            ["export.engineSettings"] = (_, a) => Done(ExportService.EngineSettings(context.Options, context.Settings.SimulationDefaults)),
             ["log.history"] = (_, a) => Done(new JsonObject { ["entries"] = context.Log.History(Math.Clamp(a.Int("limit", 200), 0, LogHub.HistoryLength)) }),
             ["log.setVerbosity"] = LogSetVerbosity,
             ["sim.start"] = context.Simulations.Start,
