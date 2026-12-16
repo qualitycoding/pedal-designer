@@ -90,6 +90,9 @@ const simulation = new SimulationPanel({
 });
 let hello: Hello | null = null;
 let connected = false;
+/** Resolved once the page has connected, loaded the components and reopened its tabs: a file given to the page before then waits for it. */
+let markReady: () => void = () => {};
+const ready = new Promise<void>((resolve) => (markReady = resolve));
 /** The last elements copied, as LiveSPICE clipboard XML: used when the system clipboard can't be read. */
 let clipboardFallback: string | null = null;
 
@@ -848,6 +851,7 @@ buttons.open.addEventListener("click", async () => {
  * one the server reads from its own disk: an untitled tab, since there is no server path to save back to.
  */
 async function openContent(name: string, text: string) {
+  await ready;
   setStatus(`Opening ${name}…`);
   try {
     const read = await client.request<{ document: SchematicDocument; messages: { level: string; message: string }[] }>("file.parse", { text, name });
@@ -887,11 +891,18 @@ document.addEventListener("drop", async (e) => {
 buttons.preflight.addEventListener("click", async () => {
   const doc = editor.document;
   if (!doc) return;
-  preflightPanel.running();
+  // The panel appears with the result, not before it.
+  setStatus("Running the pre-flight checks…");
+  buttons.preflight.disabled = true;
   try {
-    preflightPanel.show(await client.request<PreflightResult>("preflight.run", { document: doc }));
+    const result = await client.request<PreflightResult>("preflight.run", { document: doc });
+    preflightPanel.show(result);
+    setStatus(`Pre-flight: ${result.errors.length} error(s), ${result.warnings.length} warning(s).`, result.errors.length ? "error" : "info");
   } catch (e) {
     preflightPanel.failed(errorText(e));
+    setStatus(`The pre-flight checks could not run: ${errorText(e)}`, "error");
+  } finally {
+    updateChrome();
   }
 });
 
@@ -1086,6 +1097,7 @@ async function start() {
   for (const f of files) if (!shown || !samePath(f, shown)) await open(f);
   if (shown && files.some((f) => samePath(f, shown))) await open(shown);
   if (tabs.length === 0) newTab();
+  markReady();
 
   // A simulation this browser tab was showing before a reload carries on, if its schematic is open again.
   await simulation.resume((key) => {

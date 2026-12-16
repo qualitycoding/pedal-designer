@@ -126,12 +126,6 @@ export class PreflightPanel {
     private readonly selectElements: (ids: string[]) => void,
   ) {}
 
-  /** Shown while the checks run (the cost check takes a couple of seconds). */
-  running() {
-    this.root.hidden = false;
-    this.root.replaceChildren(this.title("Pre-flight"), h("div", { className: "muted", textContent: "Checking…" }));
-  }
-
   failed(message: string) {
     this.root.hidden = false;
     this.root.replaceChildren(this.title("Pre-flight"), h("div", { className: "error", textContent: `The checks could not run: ${message}` }));

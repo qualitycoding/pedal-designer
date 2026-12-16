@@ -127,7 +127,7 @@ public sealed class FileService : IDisposable
         XDocument xml;
         try
         {
-            xml = XDocument.Parse(text);
+            xml = XDocument.Parse(text.TrimStart('\uFEFF'));
         }
         catch (XmlException ex)
         {

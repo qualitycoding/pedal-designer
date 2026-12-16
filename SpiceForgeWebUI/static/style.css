@@ -1720,3 +1720,7 @@ button:disabled {
   display: block;
   margin: 6px 0;
 }
+
+.check[hidden] {
+  display: none;
+}
