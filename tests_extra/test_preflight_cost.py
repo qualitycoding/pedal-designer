@@ -23,9 +23,18 @@ def preflight(circuit):
     return result
 
 
+def bench_figures(schematic):
+    r = pd("bench", schematic, "--seconds", "2", "--block", "128")
+    return f"{pathlib.Path(schematic).name}: exit {r.returncode} {(r.stdout.strip() or r.stderr.strip())[-400:]}"
+
+
 def test_fuzz_face_warns_that_the_solver_hit_its_limit():
     result = preflight("fuzz_face")
-    assert "NEWTON_CAPPED" in codes(result["warnings"]), result["warnings"]
+    unstable = pathlib.Path(__file__).resolve().parent.parent / "Dependencies" / "LiveSPICE" / "Tests" / "Unstable" / "Fuzz Face.schx"
+    figures = [bench_figures(CIRCUITS / "fuzz_face.schx"), bench_figures(CIRCUITS / "ts9.schx")]
+    if unstable.exists():
+        figures.append(bench_figures(unstable))
+    assert "NEWTON_CAPPED" in codes(result["warnings"]), (result["warnings"], figures)
     assert result["errors"] == [], result["errors"]
 
 
