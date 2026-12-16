@@ -3,8 +3,6 @@
 tests/test_export.py::test_T024_vst3_builds_and_validates owner-step: S-010
 tests/test_export.py::test_T025_missing_toolchain_reported owner-step: S-010
 tests/test_listen_bundle.py::test_T070_bundle_references_match_sources owner-step: S-LISTEN
-tests/test_perf.py::test_T030_live_engine_budget owner-step: S-011
-tests/test_perf.py::test_T031_exported_engine_budget owner-step: S-011
 tests/test_ui_smoke.py::test_T060_rkm_in_properties_panel owner-step: S-012
 tests/test_ui_smoke.py::test_T061_preflight_panel_lists_errors owner-step: S-012
 tests/test_ui_smoke.py::test_T062_export_dialog_and_block_capture_present owner-step: S-012

@@ -303,7 +303,7 @@ jobs:
           while IFS= read -r project; do
             case "$project" in ''|'#'*) continue;; esac
             n=$((n + 1))
-            dotnet test "$project" -c Release --logger "trx;LogFileName=$PWD/artifacts/xunit-$n.trx" -- RunConfiguration.TreatNoTestsAsError=true 2>&1 | tee "artifacts/xunit-$n.log" || { python scripts/build_errors.py "artifacts/xunit-$n.log" "xunit ($project)"; exit 1; }
+            dotnet test "$project" -c Release --results-directory artifacts --logger "trx;LogFileName=xunit-$n.trx" -- RunConfiguration.TreatNoTestsAsError=true 2>&1 | tee "artifacts/xunit-$n.log" || { python scripts/build_errors.py "artifacts/xunit-$n.log" "xunit ($project)"; exit 1; }
           done < ci/test_projects.txt
           if [ "$n" -gt 0 ]; then
             python scripts/check_xunit.py ci/required_xunit.txt artifacts/xunit-*.trx
