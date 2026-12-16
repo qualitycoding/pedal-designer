@@ -25,7 +25,8 @@ def preflight(circuit):
 
 def bench_figures(schematic):
     r = pd("bench", schematic, "--seconds", "2", "--block", "128")
-    return f"{pathlib.Path(schematic).name}: exit {r.returncode} {(r.stdout.strip() or r.stderr.strip())[-400:]}"
+    j = r.json or {}
+    return f"{pathlib.Path(schematic).name}: exit {r.returncode} capped {j.get('capped_steps')} mean_us {j.get('mean_us_per_sample')}"
 
 
 def test_fuzz_face_warns_that_the_solver_hit_its_limit():
