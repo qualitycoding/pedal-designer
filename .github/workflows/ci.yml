@@ -275,7 +275,7 @@ jobs:
         if: always()
         env:
           # The step being worked on: the reasons its tests fail travel as annotations, as the logs cannot be read.
-          PD_FAIL_DETAIL: "test_preflight|test_server_ops"
+          PD_FAIL_DETAIL: "test_export|test_server_ops"
         run: |
           set -euo pipefail
           if [ -f artifacts/junit-extra.xml ]; then
