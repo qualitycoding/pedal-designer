@@ -89,16 +89,18 @@ public static class IPlug2Cache
         {
             if (Git(git, environment, iplug2, null, "rev-parse", "HEAD").Trim() != Exporter.IPlug2Commit)
                 return "iPlug2 is not at " + Exporter.IPlug2Commit;
-            if (Git(git, environment, iplug2, null, "status", "--porcelain", "--", ".", ":(exclude)" + SdkFolder).Trim().Length > 0)
-                return "iPlug2 has local changes";
+            string changed = Git(git, environment, iplug2, null, "status", "--porcelain", "--", ".", ":(exclude)" + SdkFolder).Trim();
+            if (changed.Length > 0)
+                return "iPlug2 has local changes: " + Head(changed);
             string sdk = Path.Combine(iplug2, "Dependencies", "IPlug", "VST3_SDK");
             foreach (string file in SdkFiles)
                 if (!File.Exists(Path.Combine(sdk, file)) && !Directory.Exists(Path.Combine(sdk, file)))
                     return "the VST3 SDK lacks " + file;
             if (Git(git, environment, sdk, null, "rev-parse", "HEAD").Trim() != Vst3SdkCommit)
                 return "the VST3 SDK is not at " + Vst3SdkCommit;
-            if (Git(git, environment, sdk, null, "status", "--porcelain").Trim().Length > 0)
-                return "the VST3 SDK has local changes";
+            string sdkChanged = Git(git, environment, sdk, null, "status", "--porcelain").Trim();
+            if (sdkChanged.Length > 0)
+                return "the VST3 SDK has local changes: " + Head(sdkChanged);
             return null;
         }
         catch (InvalidOperationException ex)
@@ -109,11 +111,16 @@ public static class IPlug2Cache
 
     private static string Git(string git, IReadOnlyDictionary<string, string>? environment, string folder, Action<string>? progress, params string[] arguments)
     {
-        ProcessResult result = ChildProcesses.Run(git, arguments, folder, environment, progress);
+        // No line-ending conversion, whatever the user's git is set to: the verification compares the files with the pinned commits,
+        // and a Windows checkout with core.autocrlf=true reports files committed with CRLF as modified.
+        string[] full = new[] { "-c", "core.autocrlf=false" }.Concat(arguments).ToArray();
+        ProcessResult result = ChildProcesses.Run(git, full, folder, environment, progress);
         if (result.ExitCode != 0)
             throw new InvalidOperationException($"git {string.Join(' ', arguments.Take(3))} failed ({result.ExitCode}): {Tail(result.Output)}");
         return result.Output;
     }
+
+    private static string Head(string text) => text.Length <= 300 ? text.Replace('\n', ';') : text[..300].Replace('\n', ';') + "...";
 
     private static string Tail(string text) => text.Length <= 600 ? text.Trim() : "..." + text[^600..].Trim();
 
