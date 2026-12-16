@@ -4,20 +4,51 @@ Pedal Designer is a guitar-pedal circuit designer with live audio simulation, re
 
 ## What this fork adds
 
-- **Value entry in RKM and SI forms.** `4k7`, `2M2`, `4R7`, `100n` and `4.7k` are all accepted.
-- **Pre-flight checks.** A design is checked before simulation for faults such as a missing ground, a node with no DC path and a shorted supply.
-- **Blocks.** A selection of components can be captured as a reusable block and placed again from a library.
-- **Per-design VST3 export.** A design is turned into generated C++ and built into a VST3 plug-in through iPlug2.
+Each behaviour below names the test that shows it. The frozen suite is in `tests/` (run by CI as `pytest tests`); the extra tests are in `tests_extra/`.
+
+- **Value entry in RKM and SI forms.** `4k7`, `2M2`, `4R7`, `100n` and `4.7k` are all accepted in a component's properties and shown in canonical form such as 4.7 kΩ. Malformed, wrong-unit, negative and non-finite entries are refused with a message. Shown by T-001, T-002, T-003, T-050 and, in the editor, T-060.
+- **Pre-flight checks.** A design is checked before it is simulated or exported: a missing ground, a missing input or output, a node with no DC path, a shorted supply, an unconnected terminal and a component value that is not a number each give a stable code and a plain-English message (T-013 to T-019, T-044). Circuits that LiveSPICE simulates correctly report no errors (T-012). The editor lists them in a panel that selects the components involved (T-051, T-061). A two-second cost check also warns when the solver hits its iteration limit (`NEWTON_CAPPED`) or the design costs more than a quarter of a core (`OVER_BUDGET`); its two thresholds are tested on constructed results in `PedalDesigner.Export.Tests`, and the Fuzz Face does not reach `NEWTON_CAPPED` (DEV-010).
+- **Blocks.** Selected components are captured as a reusable block, a LiveSPICE subcircuit schematic in the block library (T-052); the selection can be replaced by one instance of it without changing the circuit (T-040). Input, Speaker and Port components cannot be captured (T-041), block names follow the plug-in name rule and an existing block is not overwritten (T-045), and deeply nested blocks are refused rather than built (T-042). Every control inside a block is listed under its instance path, such as `X1/Treble`, so two instances move independently (T-004, T-005). In the editor, **Capture block** is enabled for a capturable selection (T-062) and **My Blocks** in the library lists the blocks.
+- **Per-design VST3 export.** A design becomes a C++ project that builds into a VST3 plug-in through iPlug2. The plug-in has one parameter per control (T-020, T-028), a stable ID derived from the name and layout (T-033), and an engine that reproduces the editor's own output (T-022) and the ngspice references (T-023), also at 44.1, 88.2 and 96 kHz (T-029) and with the control layer's tapers, switches, groups and ramps (T-032). The generated code compiles with warnings as errors (T-021) and the built plug-in passes pluginval at strictness 5 (T-024). Names outside the plug-in name rule and non-empty output folders are refused (T-026, T-027). The editor's **Export VST3…** dialog is described below (T-062).
+- **Real-time budget.** The Fuzz Face with both pots swept runs within a quarter of a core at 48 kHz in the editor's engine (T-030) and in the exported engine (T-031); `docs/perf/BASELINE.md` has the figures of the last green CI run.
+
+## Building and running
+
+You need the .NET 10 SDK and Node.js 22.
+
+```
+cd SpiceForgeWebUI && npm ci && npm run build && cd ..
+dotnet build SpiceForge.slnx -c Release
+dotnet run --project PedalDesigner.Cli -c Release -- serve
+```
+
+`pd serve` prints one line, `URL: <address>`, and serves the editor there. CI builds and tests on `ubuntu-24.04` and `windows-2022` only (T-082), and none of its checks can be skipped past (T-080, T-081). The `pd` command also runs everything the editor does without it: `pd render`, `pd preflight`, `pd block capture`, `pd export emit`, `pd export build`, `pd bench` and `pd controls`.
+
+### Entering values, running pre-flight, capturing blocks
+
+Select a component and type a value such as `4k7` in its properties and press Enter (T-060). **Pre-flight** in the toolbar checks the schematic shown and lists each problem under the workspace; click a problem to select the components involved (T-061). Select components and press **Capture block…**, name the block (and, if you want, its ports) and it appears under **My Blocks** in the library; clicking it there opens it in a tab. Placing a block into another schematic is not offered in the editor in version 1: use `pd block capture --replace-out` (DEV-013).
+
+### Exporting a VST3
+
+Press **Export VST3…**, give the plug-in a name and an output folder and press **Build**. The dialog compares the settings of the simulation you are hearing with the export's fixed 8x oversampling, linear resampling and iteration cap 8; when they differ, Build waits until you confirm (`tests_extra/test_ui_export.py`). The build runs on this computer, so the toolchain has to be installed; when something is missing the dialog lists it and the build exits with code 5 (T-025).
+
+- **Windows x64:** Visual Studio 2022 or later with the C++ tools (`Microsoft.VisualStudio.Component.VC.Tools.x86.x64`), CMake (Visual Studio's own copy counts) and git.
+- **Linux x64:** CMake, Ninja, pkg-config, a C++ compiler (g++ or clang++), git, and the development files for GTK 3, X11, GL, FreeType and Fontconfig (`pkg-config --exists gtk+-3.0 x11 gl freetype2 fontconfig` must succeed).
+- The first build fetches iPlug2 and the VST3 SDK at pinned commits into a cache folder, so it needs network access to GitHub; later builds use the cache.
+
+## Limitations of version 1
+
+- There is no macOS support; Windows x64 and Linux x64 only.
+- No binary releases are published; the plug-in is built from source on your own machine.
+- The exported plug-in supports the host rates 44.1, 48, 88.2 and 96 kHz; at any other rate it passes its input through unchanged.
+- My Blocks' promoted controls cannot be renamed or hidden: every control inside a block is exposed under its instance path (D-018).
+- A design whose controls move a bias point far from the export-time one can drift audibly for up to its bias time constant after loading, and in hosts that stop processing on transport stop, after each stop (D-017). The listening checks at gate G-LISTEN listen for it.
+- A file opened from the browser's own computer (dropped on the page) opens in an untitled tab; Open… keeps the file's path (DEV-011).
+- The op-amp-at-rail and BJT-saturation warnings are not implemented.
 
 ## Based on
 
 Pedal Designer is a fork of [SpiceForge](https://github.com/mikeoliphant/SpiceForge) by Mike Oliphant (MIT licence), which is built on [LiveSPICE](https://github.com/dsharlet/LiveSPICE) by Dillon Sharlet (MIT licence). The SpiceForge README follows unchanged below this section.
-
-## Limitations of version 1
-
-- There is no macOS support.
-- The op-amp-at-rail and BJT-saturation warnings are not implemented.
-- No binary releases are published; the plug-in is built from source on the user's own machine.
 
 ---
 
