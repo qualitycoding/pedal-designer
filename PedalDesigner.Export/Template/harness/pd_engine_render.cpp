@@ -72,16 +72,16 @@ int main(int argc, char** argv) {
       else if (a == "--ramp-ms") rampMs = std::atof(v);
       else if (a == "--rate") rate = std::atof(v);
       else if (a == "--param") {
-        int id;
-        double value;
+        int id = 0;
+        double value = 0.0;
         if (!parseId(v, &id, &value)) return usage("bad --param");
         initial[static_cast<std::size_t>(id)] = normalise(id, value);
       } else {
         const std::string text = v;
         const std::size_t colon = text.find(':');
         if (colon == std::string::npos) return usage("bad --param-at");
-        int id;
-        double value;
+        int id = 0;
+        double value = 0.0;
         if (!parseId(text.substr(colon + 1), &id, &value)) return usage("bad --param-at");
         timed.push_back({std::atof(text.substr(0, colon).c_str()), {id, normalise(id, value)}});
       }

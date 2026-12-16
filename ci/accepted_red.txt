@@ -13,11 +13,6 @@ tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[88200] owner-s
 tests/test_export.py::test_T029_cpp_engine_matches_at_other_rates[96000] owner-step: S-009
 tests/test_export.py::test_T029_both_engines_match_ngspice_at_other_rates[44100] owner-step: S-009
 tests/test_export.py::test_T029_both_engines_match_ngspice_at_other_rates[96000] owner-step: S-009
-tests/test_export.py::test_T032_control_layer_parity[ts9_log-cpp0-None] owner-step: S-009
-tests/test_export.py::test_T032_control_layer_parity[ts9_log-cpp1-None] owner-step: S-009
-tests/test_export.py::test_T032_control_layer_parity[sp3t-cpp2-None] owner-step: S-009
-tests/test_export.py::test_T032_control_layer_parity[blues_breaker-cpp3-None] owner-step: S-009
-tests/test_export.py::test_T032_control_layer_parity[ts9-cpp4-cs4] owner-step: S-009
 tests/test_listen_bundle.py::test_T070_bundle_references_match_sources owner-step: S-LISTEN
 tests/test_perf.py::test_T030_live_engine_budget owner-step: S-011
 tests/test_perf.py::test_T031_exported_engine_budget owner-step: S-011
