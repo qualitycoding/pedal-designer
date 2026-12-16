@@ -89,5 +89,10 @@ public static class ExportService
         {
             throw new ApiException(ErrorCodes.BadRequest, ex.Message);
         }
+        catch (InvalidOperationException ex)
+        {
+            // A failed cmake step or a missing bundle: its message (the tail of cmake's output), not a stack trace, goes to the dialog.
+            throw new ApiException(ErrorCodes.IoError, ex.Message);
+        }
     }
 }

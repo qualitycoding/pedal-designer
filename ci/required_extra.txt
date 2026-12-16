@@ -52,3 +52,5 @@ tests_extra.test_ui_export::test_capture_block_adds_it_to_my_blocks any
 tests_extra.test_ui_export::test_capture_block_is_disabled_when_the_input_is_selected any
 tests_extra.test_ui_export::test_engine_settings_of_an_unknown_simulation_is_not_found any
 tests_extra.test_ui_export::test_file_parse_reads_a_schematic_from_its_text any
+tests_extra.test_ui_export::test_export_dialog_lists_the_missing_tools_in_plain_words ubuntu-24.04
+skip-ok: tests_extra.test_ui_export::test_export_dialog_lists_the_missing_tools_in_plain_words windows-2022 on Windows the tools come from Visual Studio, not from PATH (PM2-12)

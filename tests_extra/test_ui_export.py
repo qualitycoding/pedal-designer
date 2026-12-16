@@ -27,9 +27,8 @@ def free_port():
     return port
 
 
-@pytest.fixture
-def server():
-    proc = subprocess.Popen(pd_command() + ["serve", "--port", str(free_port())], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+def start_server(env=None):
+    proc = subprocess.Popen(pd_command() + ["serve", "--port", str(free_port())], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
     url, deadline, seen = None, time.time() + 120, []
     while time.time() < deadline:
         line = proc.stdout.readline()
@@ -43,6 +42,12 @@ def server():
     if url is None:
         proc.kill()
         pytest.fail("pd serve did not print its URL: " + "".join(seen)[-800:])
+    return proc, url
+
+
+@pytest.fixture
+def server():
+    proc, url = start_server()
     yield url
     proc.terminate()
     proc.wait(timeout=30)
@@ -153,3 +158,32 @@ def test_file_parse_reads_a_schematic_from_its_text():
     assert parsed["document"] == read["document"]
     bad = pd("server-op", "file.parse", "--args", json.dumps({"text": "<Foo/>", "name": "foo.schx"}), env=env)
     assert bad.returncode != 0 and "isn't a schematic" in bad.stdout + bad.stderr, (bad.returncode, bad.stdout[-300:])
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="on Windows the tools come from Visual Studio, not from PATH (PM2-12)")
+def test_export_dialog_lists_the_missing_tools_in_plain_words(tmp_path):
+    """PLAN.md S-012 action 4: a build that finds no toolchain (exit 5 on the command line, T-025) is shown in the dialog as a list of what is missing."""
+    from playwright.sync_api import sync_playwright
+
+    env = dict(os.environ, PATH=str(tmp_path / "empty"))
+    proc, url = start_server(env)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(url)
+            open_fixture(page, "rc2")
+            page.get_by_test_id("export-open").click()
+            page.wait_for_function("document.querySelector('[data-testid=export-settings]').textContent.includes('Preview runs at')", timeout=30000)
+            page.get_by_test_id("export-out").fill(str(tmp_path / "out"))
+            page.get_by_test_id("export-build").click()
+            result = page.get_by_test_id("export-result")
+            result.get_by_text("missing tools").wait_for(timeout=60000)
+            text = result.inner_text()
+            assert "cmake" in text and "C++ compiler" in text, text
+            assert "already written" in text, text
+            assert (tmp_path / "out" / "rc2" / "export.json").exists()
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=30)

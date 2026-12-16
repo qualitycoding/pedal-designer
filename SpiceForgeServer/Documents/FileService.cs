@@ -75,10 +75,12 @@ public sealed class FileService : IDisposable
         DateTime modified;
         try
         {
+            // The checks the pd commands give a file (no DTD, bounded size and nesting; T-043), before the default reader sees it.
+            PedalDesigner.Core.SchematicGuard.CheckFile(full);
             xml = XDocument.Load(full);
             modified = File.GetLastWriteTimeUtc(full);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException or PedalDesigner.Core.InputException)
         {
             settings.Forget(full);
             string message = ex is FileNotFoundException or DirectoryNotFoundException ? $"There's no file '{full}'." : ex.Message;
@@ -124,10 +126,21 @@ public sealed class FileService : IDisposable
     /// </summary>
     public JsonObject Parse(string text, string name)
     {
+        text = text.TrimStart('\uFEFF');
+        // The text comes from a browser, so it gets the checks the pd commands give a file: no DTD, bounded size and nesting (T-043).
+        try
+        {
+            PedalDesigner.Core.SchematicGuard.CheckText(text);
+        }
+        catch (PedalDesigner.Core.InputException ex)
+        {
+            throw new ApiException(ErrorCodes.IoError, $"'{name}' isn't a schematic: {ex.Message}");
+        }
         XDocument xml;
         try
         {
-            xml = XDocument.Parse(text.TrimStart('\uFEFF'));
+            using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            xml = XDocument.Load(reader);
         }
         catch (XmlException ex)
         {

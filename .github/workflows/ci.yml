@@ -327,3 +327,62 @@ jobs:
             artifacts/validate-baseline.log
             artifacts/validate-check.log
           if-no-files-found: error
+
+  deps:
+    name: deps (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      - name: Restore
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          dotnet restore SpiceForge.slnx
+
+      - name: NuGet packages that are outdated
+        run: |
+          set -euo pipefail
+          dotnet list SpiceForge.slnx package --outdated | tee artifacts/outdated.txt
+
+      - name: NuGet packages with known vulnerabilities
+        run: |
+          set -euo pipefail
+          dotnet list SpiceForge.slnx package --vulnerable --include-transitive | tee artifacts/vulnerable.txt
+          if grep -Eq 'High|Critical' artifacts/vulnerable.txt; then exit 1; fi
+
+      - name: npm packages that are outdated
+        run: |
+          set -euo pipefail
+          cd SpiceForgeWebUI
+          npm ci
+          rc=0
+          npm outdated | tee ../artifacts/npm-outdated.txt || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+
+      - name: Upload the lists
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: deps
+          path: artifacts/*.txt
