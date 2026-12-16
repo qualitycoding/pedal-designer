@@ -67,7 +67,9 @@ class PdDsp {
     if (active_ == nullptr) return;
     active_->setRamps(potRamp_, switchRamp_);
     active_->reset();
+#ifndef PD_TEST_NO_WRITEBACK  // a test build can leave the write-back out, to show the reset test catches its absence
     applyHostValuesAtOnce();
+#endif
   }
 
   // The 200 ms output fade-in after a reset or a state restore.
@@ -82,6 +84,28 @@ class PdDsp {
     switchRamp_ = sw;
     if (active_ != nullptr) active_->setRamps(pot, sw);
   }
+
+#ifdef PD_TESTING
+  // Test hook: the state a reset is meant to leave (plan/PLAN.md S-010 action 2a).
+  struct DebugState {
+    std::vector<double> host, parameterValues, potCurrent, potRampTarget;
+    std::vector<int> switchApplied;
+    Engine::WriteCounters writes;
+  };
+  DebugState debugState() const {
+    DebugState d;
+    d.host = host_;
+    if (active_ == nullptr) return d;
+    for (int i = 0; i < active_->parameterCount(); ++i) d.parameterValues.push_back(active_->parameterValue(i));
+    for (int k = 0; k < active_->potCount(); ++k) {
+      d.potCurrent.push_back(active_->potCurrent(k));
+      d.potRampTarget.push_back(active_->potRampTarget(k));
+    }
+    for (int k = 0; k < active_->switchCount(); ++k) d.switchApplied.push_back(active_->switchApplied(k));
+    d.writes = active_->writes();
+    return d;
+  }
+#endif
 
   bool supported() const { return active_ != nullptr; }
   double rate() const { return rate_; }

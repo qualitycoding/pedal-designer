@@ -44,12 +44,16 @@ public static class IPlug2Cache
         {
             string? problem = Verify(git, environment, target);
             if (problem == null)
+            {
+                progress?.Invoke($"Using the cached iPlug2 at {target}.");
                 return target;
+            }
             progress?.Invoke($"The cached iPlug2 failed verification ({problem}); fetching it again.");
             DeleteFolder(target);
         }
 
         string temporary = Path.Combine(cache, "tmp-" + Guid.NewGuid().ToString("N")[..12]);
+        progress?.Invoke($"Fetching iPlug2 and the VST3 SDK into {cache} (this takes a few minutes the first time).");
         try
         {
             string iplug2 = Path.Combine(temporary, "iPlug2");

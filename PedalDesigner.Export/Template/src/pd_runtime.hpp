@@ -500,6 +500,8 @@ class PotControl {
   }
   double target = 0;  // the wiper position to move to, 0 to 1
   bool moving() const { return rampDone_ < rampLength_; }
+  double current() const { return current_; }
+  double rampTarget() const { return rampTarget_; }
   void latch(long smoothing) {
     const double wanted = target;
     if (wanted == rampTarget_) return;
@@ -539,6 +541,7 @@ class SwitchControl {
   }
   int target = 0;  // the position to move to
   bool moving() const { return rampDone_ < rampLength_; }
+  int applied() const { return applied_; }
   void latch(long smoothing) {
     const int wanted = target;
     if (wanted == applied_) return;
@@ -685,6 +688,9 @@ class Engine {
     inputPrevious_ = 0;
     upInput_ = 0;
     if (spec_.resetScratch != nullptr) spec_.resetScratch(spec_.state);
+#ifdef PD_TESTING
+    if (spec_.newton) ++writes_.scratch;
+#endif
     if (spec_.reduction != nullptr) reduction_.markStale();
   }
 
@@ -694,6 +700,9 @@ class Engine {
     for (int k = 0; k < spec_.switchCount; ++k) switches_[static_cast<std::size_t>(k)].jumpTo(positions[k]);
     for (std::size_t k = 0; k < pots_.size(); ++k) pots_[k].apply(spec_.parameters);
     for (std::size_t k = 0; k < switches_.size(); ++k) switches_[k].apply(spec_.parameters);
+#ifdef PD_TESTING
+    ++writes_.parameters;
+#endif
   }
 
   // Where each control is to go; the next process call moves it there (smoothly, if ramps are set).
@@ -701,6 +710,19 @@ class Engine {
   void setSwitch(int k, int position) { switches_[static_cast<std::size_t>(k)].target = position; }
 
   long cappedSteps() const { return cappedSteps_; }
+#ifdef PD_TESTING
+  // Test hooks (plan/PLAN.md S-010 action 2a): how often each group of arrays that docs/export/ENGINE_INVENTORY.md lists
+  // is written, per engine instance, and the controls' state.
+  struct WriteCounters {
+    long reduction = 0, parameters = 0, scratch = 0, history = 0, oversampler = 0, jacobian = 0;
+  };
+  const WriteCounters& writes() const { return writes_; }
+  int parameterCount() const { return spec_.parameterCount; }
+  double parameterValue(int i) const { return spec_.parameters[i]; }
+  double potCurrent(int k) const { return pots_[static_cast<std::size_t>(k)].current(); }
+  double potRampTarget(int k) const { return pots_[static_cast<std::size_t>(k)].rampTarget(); }
+  int switchApplied(int k) const { return switches_[static_cast<std::size_t>(k)].applied(); }
+#endif
   long rejectedSettings() const { return spec_.reduction != nullptr ? reduction_.rejected() : 0; }
 
   // Whether the circuit's state is all finite (a cheap check after each block).
@@ -729,6 +751,9 @@ class Engine {
       for (std::size_t k = 0; k < switches_.size(); ++k) switches_[k].advance(length);
       for (std::size_t k = 0; k < pots_.size(); ++k) pots_[k].apply(spec_.parameters);
       for (std::size_t k = 0; k < switches_.size(); ++k) switches_[k].apply(spec_.parameters);
+#ifdef PD_TESTING
+      ++writes_.parameters;
+#endif
       run(in + start, length, out + start);
       start += length;
     }
@@ -755,6 +780,9 @@ class Engine {
         stepIn_[static_cast<std::size_t>(s)] = upInput_;
       }
     }
+#ifdef PD_TESTING
+    ++writes_.oversampler;
+#endif
     runSteps(steps);
     // LinearOversampler.Downsample (Oversampler.cs 73-85), or zeros for an output that isn't an unknown.
     for (int o = 0; o < spec_.outputCount; ++o) {
@@ -783,7 +811,14 @@ class Engine {
   // CompiledCircuit.RunSteps (CompiledCircuit.cs 142-171).
   void runSteps(int count) {
     // Runtime parameters only change between calls, so the reduced coefficients only need checking here.
-    if (spec_.reduction != nullptr) reduction_.update(spec_.parameters);
+    if (spec_.reduction != nullptr) {
+      const bool recomputed = reduction_.update(spec_.parameters);
+#ifdef PD_TESTING
+      if (recomputed) ++writes_.reduction, ++writes_.jacobian;
+#else
+      (void)recomputed;
+#endif
+    }
     const int depth = spec_.historyDepth;
     const std::size_t unknowns = static_cast<std::size_t>(spec_.unknowns);
     for (int n = 0; n < count; ++n) {
@@ -791,6 +826,10 @@ class Engine {
       input_ = stepIn_[static_cast<std::size_t>(n)];
       const int result = spec_.step(spec_.state, time_, input_, inputPrevious_, history_.data(), y_.data());
       if (spec_.newton && (result & 0x80) != 0) ++cappedSteps_;
+#ifdef PD_TESTING
+      ++writes_.history;
+      if (spec_.newton) ++writes_.scratch;
+#endif
 
       double* oldest = history_[static_cast<std::size_t>(depth - 1)];
       for (int d = depth - 1; d > 0; --d) history_[static_cast<std::size_t>(d)] = history_[static_cast<std::size_t>(d - 1)];
@@ -813,6 +852,9 @@ class Engine {
   double time_ = 0, input_ = 0, inputPrevious_ = 0, upInput_ = 0, inverseFactor_ = 1;
   long potSmoothing_ = 0, switchSmoothing_ = 0;
   long cappedSteps_ = 0;
+#ifdef PD_TESTING
+  WriteCounters writes_;
+#endif
 };
 
 }  // namespace pd

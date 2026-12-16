@@ -9,6 +9,7 @@
 #ifdef _MSC_VER
 #define _CRT_SECURE_NO_WARNINGS
 #endif
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -123,6 +124,27 @@ int main(int argc, char** argv) {
     maxFraction = std::fmax(maxFraction, us / blockDurationUs);
   }
   const long measured = totalBlocks - warmupBlocks;
+#ifdef PD_BENCH_COUNT_NEW
+  {
+    // The allocation test (plan/PLAN.md S-010 action 2a, AA-22): after the sweep, a 10 s silence tail with the pots still
+    // moving, then a reset at 44.1 kHz and one at 48 kHz, each followed by 16 blocks of the test signal. None may allocate.
+    std::fill(in.begin(), in.end(), 0.0);
+    const long tail = static_cast<long>(10 * rate) / block;
+    for (long b = 0; b < tail; ++b) {
+      for (int id = 0; id < pdgen::kPotCount; ++id) dsp.setHostValue(id, triangle(sampleIndex / rate));
+      dsp.process(in.data(), nullptr, out.data(), block);
+      sampleIndex += block;
+    }
+    for (const double other : {44100.0, 48000.0}) {
+      dsp.reset(other, initial.data());
+      dsp.startFade();
+      for (long b = 0; b < 16; ++b) {
+        for (int n = 0; n < block; ++n) in[static_cast<std::size_t>(n)] = testSample((b * block + n) / other, scale);
+        dsp.process(in.data(), nullptr, out.data(), block);
+      }
+    }
+  }
+#endif
   if (!finite || dsp.recoveries() > 0) {
     std::puts("{\"error\":\"non-finite\"}");
     return 6;

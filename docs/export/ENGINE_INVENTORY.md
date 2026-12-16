@@ -18,3 +18,18 @@ C# engine fills outside the lambda. Each is listed with the routine that writes 
 Arrays the step tree names as constants but nothing writes (zero at construction) are emitted as zero-initialised
 scratch members; an array that is nonzero and not listed above is refused by the emitter (exit 4), so a new array in a
 later SpiceForge revision cannot be exported silently with stale data.
+
+## Written for each circuit
+
+The table above lists every array the engine can write; a circuit writes only those on the code paths it takes. The
+groups below are the columns of `pd::Engine::WriteCounters` (built with `PD_TESTING`; `PdDsp::debugState()` returns them):
+`reduction` (the port reduction's live arrays), `parameters` (`ParameterValues`), `scratch` (the Newton scratch arrays),
+`history` (history rows, `y`, `time`), `oversampler` (the oversampler input and the speaker sum), `jacobian` (the Jacobian
+symbols and results). `tests_extra/test_export_runtime.py::test_two_instances_share_nothing` renders two instances of each
+circuit below with different parameters and fails unless exactly the groups listed here were written, so a group that
+a circuit does not take is listed as absent rather than assumed.
+
+| Circuit | Groups written | Groups not written |
+| --- | --- | --- |
+| `fuzz_face` | reduction, parameters, scratch, history, oversampler, jacobian | none (two BJTs: the Newton path and the port reduction are taken) |
+| `blues_breaker` | reduction, parameters, scratch, history, oversampler, jacobian | none (diodes and a transistor: the Newton path and the port reduction are taken) |
