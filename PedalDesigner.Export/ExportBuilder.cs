@@ -25,6 +25,8 @@ public static class ExportBuilder
         string name = manifest["name"]?.GetValue<string>() ?? throw new InputException("export.json has no name.");
         string pluginId = manifest["plugin_id"]?.GetValue<string>() ?? throw new InputException("export.json has no plugin_id.");
         NameRules.Check(name, "Plug-in name");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(pluginId, "^[0-9a-fA-F]{1,64}$"))
+            throw new InputException("export.json: plugin_id is not a hexadecimal identifier.");
         string engineFile = Path.Combine(dir, "src", "Engine.cpp");
         if (!File.Exists(engineFile))
             throw new InputException("src/Engine.cpp is missing from the export folder.");

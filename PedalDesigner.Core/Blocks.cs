@@ -406,7 +406,8 @@ public static class Blocks
             try
             {
                 SchematicGuard.CheckFile(file);
-                count = XDocument.Load(file).Descendants("Component")
+                using var reader = System.Xml.XmlReader.Create(file, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null });
+                count = XDocument.Load(reader).Descendants("Component")
                     .Count(c => c.Attribute("_Type")?.Value.StartsWith("Circuit.Port,", StringComparison.Ordinal) == true);
             }
             catch (Exception ex) when (ex is InputException or System.Xml.XmlException or IOException)
