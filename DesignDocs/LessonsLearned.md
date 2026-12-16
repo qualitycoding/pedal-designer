@@ -1391,6 +1391,13 @@ CLAP and VST3 on Windows and Linux, an editor drawn into the host's window (`Aud
   that the 6SL7GT is in the catalogue. Without the fix, those five checks fail (three refused, "4.7 F", the triode
   missing); with it, 0 problems, and the conformance test stays at 53 schematics, 477 comparisons, 0 failures.
 
+## Exporting a plug-in (Pedal Designer)
+
+- A fresh clone of the VST3 SDK on Windows can report local changes straight after it was cloned (line endings first, then an intermittent `M public.sdk`). Checking it needs `-c core.autocrlf=false` on every git call and `git submodule status` for its four submodules, not `status --porcelain` on them.
+- Measure a premise of the plan before writing its test. The plan expected the Fuzz Face to trip the NEWTON_CAPPED warning; it caps 365 steps in two seconds (0.095 %), under the 0.1 % threshold, on both runners. The thresholds stayed and are tested on constructed results instead.
+- A reset that does not write the host values back is audible as a jump. The reset test fails when the write-back is removed (`-DPD_TEST_NO_WRITEBACK`), so it can fail.
+- A list file read on Windows can carry a CR at the end of every line; `.gitattributes` fixes the line endings of `ci/*.txt` and the loop that reads them strips a CR as well.
+
 ## Open issues
 
 - The Rat at 0.5 input was −10 dB from stock LiveSPICE, while stock under noise stayed near −80 dB, and the cause was

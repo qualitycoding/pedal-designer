@@ -38,3 +38,6 @@
 | SpiceForge/LinearPortReduction.cs | internal `Snapshot()` and the record `ReductionSnapshot`: its constructor data and learned masks | D-003 (S-009) |
 | SpiceForge/SchematicProcessor.cs | internal `EngineForExport`, `SpeakerScales`, and `Indices`, `Parameters`, `Contacts` on the controls | D-003 (S-009) |
 | SpiceForge/SpiceForge.csproj | `InternalsVisibleTo` `PedalDesigner.Export` | D-003 (S-009) |
+| SpiceForgeServer/Protocol/Connection.cs | `PedalDesigner.Core.InputException` is answered as BadRequest, like the server's own input errors | D-008 (S-010) |
+| SpiceForgeServer/Documents/SimulationService.cs | property `IsRunning`: whether a simulation is playing, so the pre-flight cost check can skip itself | D-008 (S-010) |
+| SpiceForgeServer/Api.cs | new op `export.build`; `preflight.run` takes `bench` and uses `IsRunning` | D-008 (S-010) |

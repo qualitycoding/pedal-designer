@@ -117,3 +117,6 @@ Pedal Designer is a fork of SpiceForge. What it adds, and what each exported plu
 - [iPlug2](https://github.com/iPlug2/iPlug2) (zlib-style licence): the shell that exported plug-ins are built on.
 - [VST3 SDK](https://github.com/steinbergmedia/vst3sdk) by Steinberg (MIT): the VST3 interfaces used by exported plug-ins. VST is a trademark of Steinberg Media Technologies GmbH.
 - [ngspice](https://ngspice.sourceforge.io/) (BSD-3-Clause): used only to produce the reference renderings that the tests compare against. It is not shipped.
+- [pluginval](https://github.com/Tracktion/pluginval) by Tracktion (GPLv3), version 1.0.4: run in CI and by the export tests to check that a generated plug-in loads and behaves as a VST3. It is a separate program that is not linked into or shipped with anything here.
+- [Mesa](https://www.mesa3d.org/) (MIT) as built by [mesa-dist-win](https://github.com/pal1000/mesa-dist-win) by pal1000 (MIT), version 26.2.4: the software OpenGL driver the Windows CI runner uses so that pluginval's editor test has a GL context (gate G-004). It is not shipped.
+- [Roboto](https://fonts.google.com/specimen/Roboto) by Christian Robertson (Apache-2.0): the font of the exported plug-in's editor, used from iPlug2's examples folder and not copied into this repository.

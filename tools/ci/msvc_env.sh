@@ -43,4 +43,7 @@ for entry in "${entries[@]}"; do
   esac
 done
 [ "$added" -gt 0 ] || fail "no Visual Studio or Windows Kits entry in the PATH vcvars64.bat set"
-echo "::notice title=msvc_env::$install, $added PATH entries added"
+# The compiler's version goes into EXECUTION_LOG.md with each Windows result (PM4-13).
+tools=$(printf '%s\n' "$dump" | grep -i '^VCToolsVersion=' | head -n1 | cut -d= -f2- || true)
+vsver=$(printf '%s\n' "$dump" | grep -i '^VisualStudioVersion=' | head -n1 | cut -d= -f2- || true)
+echo "::notice title=msvc_env::$install, $added PATH entries added, VCToolsVersion=${tools:-unknown}, VisualStudioVersion=${vsver:-unknown}"
