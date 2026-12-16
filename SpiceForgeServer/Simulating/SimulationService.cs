@@ -18,6 +18,16 @@ public sealed class SimulationService : IDisposable
 
     public SimulationService(ServerContext context) => this.context = context;
 
+    /// <summary>Whether a simulation is playing (pre-flight's cost check is not run then, D-008).</summary>
+    public bool IsRunning
+    {
+        get
+        {
+            lock (sync)
+                return current != null && !current.IsStopped;
+        }
+    }
+
     public async Task<JsonNode?> Start(Session session, Args args)
     {
         JsonObject document = args.Object("document");

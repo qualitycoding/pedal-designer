@@ -4,7 +4,7 @@ using SpiceForge;
 namespace PedalDesigner.Core;
 
 /// <summary>What <c>pd bench</c> reports (plan/DECISIONS.md, Interfaces "bench").</summary>
-public sealed record BenchResult(double MeanMicrosecondsPerSample, double OverHalfFraction, double MaxBlockFraction, long Blocks, long WarmupBlocks, long CappedSteps);
+public sealed record BenchResult(double MeanMicrosecondsPerSample, double OverHalfFraction, double MaxBlockFraction, long Blocks, long WarmupBlocks, long CappedSteps, long MeasuredCappedSteps = 0);
 
 /// <summary>
 /// Times SpiceForge's compiled engine block by block, as the live plug-in would run it: <c>SchematicProcessor</c> at the given
@@ -55,8 +55,11 @@ public static class Bench
         long overHalf = 0;
         double maxFraction = 0, totalMicroseconds = 0;
         long sampleIndex = 0;
+        long cappedAtWarmupEnd = 0;
         for (long b = 0; b < totalBlocks; b++)
         {
+            if (b == warmupBlocks)
+                cappedAtWarmupEnd = processor.CappedSteps;
             for (int n = 0; n < block; n++)
                 input[0][n] = TestSample((sampleIndex + n) / (double)rate, scale);
             if (potSweep)
@@ -77,7 +80,7 @@ public static class Bench
             maxFraction = Math.Max(maxFraction, microseconds / blockMicroseconds);
         }
         long measured = totalBlocks - warmupBlocks;
-        return new BenchResult(totalMicroseconds / (measured * (double)block), overHalf / (double)measured, maxFraction, measured, warmupBlocks, processor.CappedSteps);
+        return new BenchResult(totalMicroseconds / (measured * (double)block), overHalf / (double)measured, maxFraction, measured, warmupBlocks, processor.CappedSteps, processor.CappedSteps - cappedAtWarmupEnd);
     }
 
     private static double TestSample(double t, double scale)

@@ -12,7 +12,8 @@ namespace SpiceForgeServer.Documents;
 /// </summary>
 public static class PreflightService
 {
-    public static JsonObject Run(JsonObject document)
+    /// <summary>With <paramref name="bench"/> the cost checks of D-008 run too, unless a simulation is playing.</summary>
+    public static JsonObject Run(JsonObject document, bool bench = true, bool simulationPlaying = false)
     {
         JsonObject elementsDocument = document;
         if (document["schx"] is JsonValue value && value.TryGetValue(out string? text))
@@ -33,7 +34,10 @@ public static class PreflightService
         var ids = new List<string>();
         for (int i = 0; i < elements.Count; i++)
             ids.Add(elements[i] is JsonObject e && e["id"] is JsonValue v && v.TryGetValue(out string? id) ? id : $"#{i}");
-        return Preflight.Run(schematic, check, ids).ToJson();
+        PreflightResult result = Preflight.Run(schematic, check, ids);
+        if (bench)
+            result = PreflightBench.Apply(result, schematic, simulationPlaying);
+        return result.ToJson();
     }
 
     /// <summary>The schematic root element of a document: its <c>schx</c> text, checked as every schematic file is, or the
