@@ -271,6 +271,22 @@ int hostile() {
       check(peak > 1e-6, "the output is silent after host value " + std::to_string(v) + " for parameter " + std::to_string(id));
     }
   }
+  // Automation: every parameter moved at every block, for blocks of each size, including the sizes either side of the engine's chunk.
+  for (int id = 0; id < pdgen::kParamCount; ++id) {
+    for (int size : sizes) {
+      pd::PdDsp dsp(48000, nullptr);
+      std::vector<double> in(static_cast<std::size_t>(size)), out(static_cast<std::size_t>(size));
+      long n = 0;
+      for (int block = 0; block < 300; ++block) {
+        dsp.setHostValue(id, (block % 11) / 10.0);
+        for (int i = 0; i < size; ++i, ++n) in[static_cast<std::size_t>(i)] = signal(n, 48000);
+        dsp.process(in.data(), nullptr, out.data(), size);
+        for (int i = 0; i < size; ++i)
+          check(std::isfinite(out[static_cast<std::size_t>(i)]), "non-finite output while parameter " + std::to_string(id) + " is automated at block size " + std::to_string(size));
+      }
+      check(dsp.recoveries() == 0, "automating parameter " + std::to_string(id) + " at block size " + std::to_string(size) + " made the engine recover");
+    }
+  }
   // The same values at construction and at a reset.
   std::vector<double> values(static_cast<std::size_t>(pdgen::kParamCount > 0 ? pdgen::kParamCount : 1), std::nan(""));
   pd::PdDsp built(48000, values.data());

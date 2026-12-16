@@ -11,7 +11,8 @@ namespace PedalDesigner.Core;
 /// <item>refuses any <c>Type</c> attribute of an <c>Element</c>, and any <c>_Type</c> attribute, whose type name does not
 /// resolve, by name lookup in the Circuit and ComputerAlgebra assemblies only, to a type assignable to
 /// <see cref="Circuit.Element"/> or <see cref="Circuit.Component"/>;</item>
-/// <item>refuses embedded circuits nested deeper than <see cref="MaxCircuitDepth"/>.</item>
+/// <item>refuses embedded circuits nested deeper than <see cref="MaxCircuitDepth"/>, and elements nested deeper than
+/// <see cref="MaxElementDepth"/>.</item>
 /// </list>
 /// Everything it refuses is an <see cref="InputException"/>.
 /// </summary>
@@ -19,6 +20,11 @@ public static class SchematicGuard
 {
     /// <summary>The deepest nesting of embedded circuits (<c>Circuit.Circuit</c> components) that is accepted.</summary>
     public const int MaxCircuitDepth = 64;
+
+    /// <summary>The deepest nesting of XML elements that is accepted. A real schematic nests a few levels per embedded circuit
+    /// (at most <see cref="MaxCircuitDepth"/> of them); a file nested far deeper would overflow the stack of the recursive
+    /// readers downstream, which no handler can catch.</summary>
+    public const int MaxElementDepth = 1000;
 
     private static readonly System.Reflection.Assembly[] Assemblies =
     {
@@ -104,6 +110,8 @@ public static class SchematicGuard
             {
                 if (reader.NodeType == XmlNodeType.Element)
                 {
+                    if (reader.Depth > MaxElementDepth)
+                        throw new InputException($"{label} nests elements deeper than {MaxElementDepth} levels.");
                     if (!sawRoot)
                     {
                         sawRoot = true;

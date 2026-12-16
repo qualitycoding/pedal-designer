@@ -69,3 +69,7 @@ tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0-ohm] any
 tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0.0-F] any
 tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0e-9-H] any
 tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0R-ohm] any
+tests_extra.test_adversarial::test_deeply_nested_elements_are_refused_not_a_stack_overflow any
+tests_extra.test_adversarial::test_invalid_utf8_and_utf16_without_a_bom_are_refused any
+tests_extra.test_adversarial::test_empty_and_binary_files_are_refused any
+tests_extra.test_adversarial::test_a_folder_and_a_missing_file_are_input_errors_not_crashes any
