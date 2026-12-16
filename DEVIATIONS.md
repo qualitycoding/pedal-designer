@@ -55,3 +55,9 @@
 - Reason: .NET has no Job Object or process-group API without native calls through P/Invoke; the tree kill reaches the same processes on the paths the decision lists (exit, cancel, SIGTERM); only the SIGKILL case is tested (the exit, cancel and SIGTERM paths are not).
 - Check: the kill-during-fetch and second-run tests above.
 
+
+## DEV-010 The Fuzz Face does not earn NEWTON_CAPPED; the threshold is tested on constructed results
+- Planned: a tests_extra test where the Fuzz Face warns `NEWTON_CAPPED` and the TS-9 does not (PLAN.md S-010 action 4; PM4-08).
+- Done: the pre-flight cost check is implemented as D-008 states (`PedalDesigner.Core/PreflightBench.cs`: more than 0.1 % of the 8 x 48,000 steps of the measured second at the Newton cap). On both runners at 07c842a and after, `pd bench --seconds 2 --block 128` reports `capped_steps` 365 for the fixture `fuzz_face.schx` and for LiveSPICE's `Tests/Unstable/Fuzz Face.schx`, and 0 for the TS-9. 365 is 0.095 % of one second's 384,000 steps over both seconds, and the pre-flight did not warn, so none of the 365 fall in the measured second (the run settles in the warm-up). The planned positive test therefore cannot pass with this fixture without changing the threshold or the input.
+- Reason: the planner's expectation that the Fuzz Face caps above 0.1 % in the measured second is not supported by the measurement. The threshold is left as D-008 states it. The warning logic is tested in xUnit on constructed `BenchResult`s (`PreflightBenchTests`: just above the threshold warns, exactly at it does not, same for the 5.208 µs budget), and the real-circuit test now requires the check to run without `BENCH_FAILED` and writes the figures to `artifacts/preflight-cost.txt`. The TS-9 negative test is unchanged.
+- Check: CI at the commit that adds `PreflightBenchTests`. Amendment requested as AR-002 (AMENDMENT_REQUEST.md); the planner may choose a circuit or input that does cap.

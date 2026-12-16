@@ -21,6 +21,26 @@ public static class PreflightBench
     public const int Block = 128;
     public const int Oversample = 8;
 
+    /// <summary>The warnings a bench result earns: <c>NEWTON_CAPPED</c> when more than 0.1 % of the oversampled steps of the
+    /// measured second hit the iteration cap, and <c>OVER_BUDGET</c> when the mean cost per sample is above the budget.</summary>
+    public static IReadOnlyList<PreflightProblem> Judge(BenchResult result)
+    {
+        var found = new List<PreflightProblem>();
+        long steps = result.Blocks * Block * (long)Oversample;
+        if (result.MeasuredCappedSteps > CappedShare * steps)
+            found.Add(new PreflightProblem("NEWTON_CAPPED",
+                $"The solver hit its iteration limit on {result.MeasuredCappedSteps} of {steps} steps in the measured second "
+                + $"({100.0 * result.MeasuredCappedSteps / steps:0.##} %). The sound may be inaccurate where the circuit is pushed hard.",
+                Array.Empty<string>()));
+        if (result.MeanMicrosecondsPerSample > BudgetMicrosecondsPerSample)
+            found.Add(new PreflightProblem("OVER_BUDGET",
+                $"This design needs {result.MeanMicrosecondsPerSample.ToString("0.00", CultureInfo.InvariantCulture)} µs per sample here, "
+                + $"over the {BudgetMicrosecondsPerSample.ToString("0.00", CultureInfo.InvariantCulture)} µs that a quarter of one core allows at 48 kHz. "
+                + "A plug-in made from it may stutter live and in a DAW.",
+                Array.Empty<string>()));
+        return found;
+    }
+
     public static PreflightResult Apply(PreflightResult found, XElement schematic, bool simulationPlaying)
     {
         var errors = found.Errors.ToList();
@@ -40,18 +60,7 @@ public static class PreflightBench
         {
             new XDocument(schematic).Save(path);
             BenchResult result = Bench.Run(path, 2, Block, potSweep: false, Rate);
-            long steps = result.Blocks * Block * (long)Oversample;
-            if (result.MeasuredCappedSteps > CappedShare * steps)
-                warnings.Add(new PreflightProblem("NEWTON_CAPPED",
-                    $"The solver hit its iteration limit on {result.MeasuredCappedSteps} of {steps} steps in the measured second "
-                    + $"({100.0 * result.MeasuredCappedSteps / steps:0.##} %). The sound may be inaccurate where the circuit is pushed hard.",
-                    Array.Empty<string>()));
-            if (result.MeanMicrosecondsPerSample > BudgetMicrosecondsPerSample)
-                warnings.Add(new PreflightProblem("OVER_BUDGET",
-                    $"This design needs {result.MeanMicrosecondsPerSample.ToString("0.00", CultureInfo.InvariantCulture)} µs per sample here, "
-                    + $"over the {BudgetMicrosecondsPerSample.ToString("0.00", CultureInfo.InvariantCulture)} µs that a quarter of one core allows at 48 kHz. "
-                    + "A plug-in made from it may stutter live and in a DAW.",
-                    Array.Empty<string>()));
+            warnings.AddRange(Judge(result));
         }
         catch (Exception ex)
         {

@@ -26,17 +26,22 @@ def preflight(circuit):
 def bench_figures(schematic):
     r = pd("bench", schematic, "--seconds", "2", "--block", "128")
     j = r.json or {}
-    return f"{pathlib.Path(schematic).name}: exit {r.returncode} capped {j.get('capped_steps')} mean_us {j.get('mean_us_per_sample')}"
+    return f"{pathlib.Path(schematic).name}: exit {r.returncode} capped_steps {j.get('capped_steps')} mean_us {j.get('mean_us_per_sample')}"
 
 
-def test_fuzz_face_warns_that_the_solver_hit_its_limit():
+def test_fuzz_face_cost_check_runs_and_records_its_figures():
+    """The plan expected the Fuzz Face to earn NEWTON_CAPPED (PLAN.md S-010 action 4); measured at 07c842a and the commit after it: its 365 capped steps
+    in the two seconds are 0.095 % of one second's steps, and none fall in the measured second, so it does not (DEV-010). The
+    thresholds are tested on constructed results in xUnit (PreflightBenchTests); here the real check must run without a failure."""
     result = preflight("fuzz_face")
     unstable = pathlib.Path(__file__).resolve().parent.parent / "Dependencies" / "LiveSPICE" / "Tests" / "Unstable" / "Fuzz Face.schx"
     figures = [bench_figures(CIRCUITS / "fuzz_face.schx"), bench_figures(CIRCUITS / "ts9.schx")]
     if unstable.exists():
         figures.append(bench_figures(unstable))
-    assert "NEWTON_CAPPED" in codes(result["warnings"]), (result["warnings"], figures)
+    with open(pathlib.Path("artifacts") / "preflight-cost.txt", "a", encoding="utf-8") as log:
+        log.write("\n".join(figures) + "\n")
     assert result["errors"] == [], result["errors"]
+    assert "BENCH_SKIPPED" not in codes(result["warnings"]), result["warnings"]
 
 
 def test_ts9_does_not_warn_of_the_solver_limit():
