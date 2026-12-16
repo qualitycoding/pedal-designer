@@ -91,6 +91,22 @@ def extra_cases(path):
     return passed, skipped
 
 
+def failure_details(path, pattern, limit=10, width=420):
+    """The first lines of the failure message of up to `limit` failed testcases whose classname::name matches `pattern`
+    (the diagnostic for a step: the runner's logs cannot be read, so the reason has to travel as an annotation)."""
+    found = []
+    for case in ET.parse(path).getroot().iter("testcase"):
+        node = case.find("failure") if case.find("failure") is not None else case.find("error")
+        name = f'{case.get("classname", "")}::{case.get("name", "")}'
+        if node is None or not re.search(pattern, name):
+            continue
+        text = " ".join((node.get("message") or node.text or "").split())
+        found.append(f"{name.split('::', 1)[1]}: {text[:width]}")
+        if len(found) == limit:
+            break
+    return found
+
+
 def main(argv):
     if len(argv) not in (2, 3):
         print("usage: junit_annotations.py <junit.xml> [<junit-extra.xml>]", file=sys.stderr)
@@ -99,6 +115,11 @@ def main(argv):
     passed, failed = frozen_ids(argv[1])
     emit("passed", sha, [f"T-{i:03d}" for i in passed])
     emit("failed", sha, [f"T-{i:03d}" for i in failed])
+    pattern = os.environ.get("PD_FAIL_DETAIL", "")
+    if pattern:
+        for n, line in enumerate(failure_details(argv[1], pattern), 1):
+            line = f"sha={sha} {line}".replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::notice title=fail-detail {n}::{line}")
     if len(argv) == 3 and os.path.isfile(argv[2]):
         ep, es = extra_cases(argv[2])
         emit("extra-passed", sha, ep)

@@ -1,9 +1,5 @@
 # Frozen testcases that may fail until their owning step is done (plan/DECISIONS.md D-016, "Accepted red").
 # Format: <node id> owner-step: S-xxx. Remove a line when its testcase passes.
-tests/test_blocks.py::test_T040_capture_round_trip owner-step: S-008
-tests/test_blocks.py::test_T041_capture_refuses_io_components owner-step: S-008
-tests/test_blocks.py::test_T042_deep_nesting_is_safe owner-step: S-008
-tests/test_blocks.py::test_T045_block_names_and_overwrite owner-step: S-008
 tests/test_export.py::test_T020_manifest_has_static_named_parameters owner-step: S-009
 tests/test_export.py::test_T021_generated_engine_compiles_warning_free owner-step: S-009
 tests/test_export.py::test_T022_cpp_engine_matches_csharp_engine[clipper-params0-pd_args0] owner-step: S-009
@@ -36,24 +32,13 @@ tests/test_export.py::test_T033_plugin_id_follows_name_and_layout owner-step: S-
 tests/test_listen_bundle.py::test_T070_bundle_references_match_sources owner-step: S-LISTEN
 tests/test_perf.py::test_T030_live_engine_budget owner-step: S-011
 tests/test_perf.py::test_T031_exported_engine_budget owner-step: S-011
-tests/test_preflight.py::test_T012_working_circuits_have_no_errors[clipper] owner-step: S-007
-tests/test_preflight.py::test_T012_working_circuits_have_no_errors[rc2] owner-step: S-007
-tests/test_preflight.py::test_T012_working_circuits_have_no_errors[ts9] owner-step: S-007
-tests/test_preflight.py::test_T012_working_circuits_have_no_errors[ce_amp] owner-step: S-007
-tests/test_preflight.py::test_T012_working_circuits_have_no_errors[tone_stacks] owner-step: S-007
-tests/test_preflight.py::test_T012_working_circuits_have_no_errors[fuzz_face] owner-step: S-007
 tests/test_preflight.py::test_T013_to_T017_errors[pf_no_ground-NO_GROUND-None] owner-step: S-007
 tests/test_preflight.py::test_T013_to_T017_errors[pf_no_input-NO_INPUT-None] owner-step: S-007
 tests/test_preflight.py::test_T013_to_T017_errors[pf_no_output-NO_OUTPUT-None] owner-step: S-007
 tests/test_preflight.py::test_T013_to_T017_errors[pf_no_dc_path-NO_DC_PATH-C9] owner-step: S-007
 tests/test_preflight.py::test_T013_to_T017_errors[pf_shorted_rail-SHORTED_SOURCE-V9] owner-step: S-007
-tests/test_preflight.py::test_T018_unconnected_terminal_warning owner-step: S-007
 tests/test_preflight.py::test_T019_bjt_cutoff_warning owner-step: S-007
-tests/test_preflight.py::test_T044_invalid_value_reported[pf_bad_value-R1] owner-step: S-007
-tests/test_preflight.py::test_T044_invalid_value_reported[pf_bad_diode-D1] owner-step: S-007
-tests/test_preflight.py::test_T043_malformed_schematic_refused owner-step: S-007
 tests/test_server_ops.py::test_T051_preflight_op owner-step: S-007
-tests/test_server_ops.py::test_T052_blocks_capture_op owner-step: S-008
 tests/test_server_ops.py::test_T053_export_emit_op owner-step: S-009
 tests/test_ui_smoke.py::test_T060_rkm_in_properties_panel owner-step: S-012
 tests/test_ui_smoke.py::test_T061_preflight_panel_lists_errors owner-step: S-012
