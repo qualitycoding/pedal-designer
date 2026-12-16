@@ -1,6 +1,6 @@
 // pd_dsp_tests - checks of the exported plug-in DSP (pd_plugin_dsp.hpp over the generated Engine.cpp) that the frozen suite
 // cannot reach (plan/PLAN.md S-010 action 2a). Built by tests_extra/test_export_runtime.py with -DPD_TESTING, with the export's
-// src folder on the include path. Usage: pd_dsp_tests <mode>; modes: sp3t, threads, reset, instances, asan.
+// src folder on the include path. Usage: pd_dsp_tests <mode>; modes: sp3t, threads, reset, instances, asan, hostile.
 // Exit 0 when every check passed (one summary line on standard output), 1 with the reason on standard error otherwise.
 #include <atomic>
 #include <chrono>
@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <thread>
 #include <vector>
@@ -242,6 +243,45 @@ int asan() {
   std::puts("asan: reset at 44.1 then 48 kHz, finite output, linear 200 ms fade-in");
   return 0;
 }
+
+// S-ADVERSARIAL: a host (or a saved state) can hand the plug-in NaN, infinite or enormous parameter values, and blocks of any
+// size. Neither may reach the engine as a non-finite control (a recovery per block, silence for ever), or index a switch table
+// out of range (pd_plugin_dsp.hpp clamp01 and position).
+int hostile() {
+  const double bad[] = {std::nan(""), std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity(), 1e308, -1e308, 2.0, -1.0};
+  const int sizes[] = {1, 2, 7, 63, 64, 65, 255, 256, 257, 1000, 4097};
+  for (int id = 0; id < pdgen::kParamCount; ++id) {
+    for (const double v : bad) {
+      pd::PdDsp dsp(48000, nullptr);
+      std::vector<double> in(8192), out(8192);
+      long n = 0;
+      auto run = [&](int count) {
+        for (int i = 0; i < count; ++i, ++n) in[static_cast<std::size_t>(i)] = signal(n, 48000);
+        dsp.process(in.data(), nullptr, out.data(), count);
+        for (int i = 0; i < count; ++i)
+          check(std::isfinite(out[static_cast<std::size_t>(i)]), "non-finite output after host value " + std::to_string(v) + " for parameter " + std::to_string(id));
+      };
+      for (int size : sizes) run(size);
+      dsp.setHostValue(id, v);
+      for (int size : sizes) run(size);
+      check(dsp.recoveries() == 0, "host value " + std::to_string(v) + " for parameter " + std::to_string(id) + " made the engine recover " + std::to_string(dsp.recoveries()) + " time(s)");
+      for (int i = 0; i < 20; ++i) run(4096);
+      double peak = 0;
+      for (int i = 0; i < 4096; ++i) peak = std::fmax(peak, std::fabs(out[static_cast<std::size_t>(i)]));
+      check(peak > 1e-6, "the output is silent after host value " + std::to_string(v) + " for parameter " + std::to_string(id));
+    }
+  }
+  // The same values at construction and at a reset.
+  std::vector<double> values(static_cast<std::size_t>(pdgen::kParamCount > 0 ? pdgen::kParamCount : 1), std::nan(""));
+  pd::PdDsp built(48000, values.data());
+  built.reset(44100, values.data());
+  std::vector<double> in(512, 0.1), out(512);
+  built.process(in.data(), nullptr, out.data(), 512);
+  for (double y : out) check(std::isfinite(y), "non-finite output after a reset with NaN host values");
+  check(built.recoveries() == 0, "a reset with NaN host values made the engine recover");
+  std::puts("hostile: NaN, infinite and huge host values and odd block sizes give finite sound and no recovery");
+  return 0;
+}
 #endif
 
 }  // namespace
@@ -254,7 +294,8 @@ int main(int argc, char** argv) {
   if (mode == "reset") return reset();
   if (mode == "instances") return instances();
   if (mode == "asan") return asan();
-  std::fprintf(stderr, "usage: pd_dsp_tests sp3t|threads|reset|instances|asan\n");
+  if (mode == "hostile") return hostile();
+  std::fprintf(stderr, "usage: pd_dsp_tests sp3t|threads|reset|instances|asan|hostile\n");
   return 2;
 #else
   (void)argc;

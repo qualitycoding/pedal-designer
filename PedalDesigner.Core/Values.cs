@@ -97,6 +97,8 @@ public static class Values
         if (!double.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double digits))
             return false;
         double value = digits * Multipliers[letter];
+        if (Underflowed(number, value))
+            throw new InputException($"'{text!.Trim()}' is too small to be a value: it would round to zero.");
         result = Finish(value, expected, text!.Trim());
         return true;
     }
@@ -126,7 +128,20 @@ public static class Values
         double value = digits;
         if (m.Groups[4].Success)
             value *= SiPrefixes[m.Groups[4].Value[0]];
+        if (Underflowed(number, value))
+            throw new InputException($"'{text}' is too small to be a value: it would round to zero.");
         return m.Groups[1].Value == "-" ? -value : value;
+    }
+
+    /// <summary>True when the digits of a number hold a non-zero digit but the value came out as zero (1e-400, or a fraction
+    /// with hundreds of leading zeros): a typed value must not turn into an open or short circuit unseen.</summary>
+    private static bool Underflowed(string number, double value)
+    {
+        if (value != 0)
+            return false;
+        int e = number.IndexOfAny(new[] { 'E', 'e' });
+        string mantissa = e >= 0 ? number[..e] : number;
+        return mantissa.Any(c => c >= '1' && c <= '9');
     }
 
     private static ParsedValue Finish(double value, Units expected, string text)

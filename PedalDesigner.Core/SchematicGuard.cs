@@ -34,6 +34,24 @@ public static class SchematicGuard
     }
 
     /// <summary>Checks schematic text held in memory (a document the editor sent).</summary>
+    /// <summary>
+    /// Refuses a pot whose saved position (the <c>Wipe</c> attribute) is NaN, infinite or outside 0..1, before the schematic is
+    /// solved: LiveSPICE reads a plain number without a check, and the position becomes the plug-in's default control value.
+    /// </summary>
+    public static void CheckPotPositions(string path)
+    {
+        using XmlReader reader = XmlReader.Create(path, Settings());
+        while (reader.Read())
+        {
+            if (reader.NodeType != XmlNodeType.Element || reader.GetAttribute("Wipe") is not string text)
+                continue;
+            string name = reader.GetAttribute("Name") ?? "a pot";
+            if (!double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double wipe)
+                || !double.IsFinite(wipe) || wipe < 0 || wipe > 1)
+                throw new InputException($"Pot '{name}' is set to '{text}'; a pot's position must be a number from 0 to 1.");
+        }
+    }
+
     public static void CheckText(string text, string label = "the schematic")
     {
         using var reader = new StringReader(text);

@@ -39,8 +39,15 @@ public static class Exporter
             throw new InputException($"'{outputDirectory}' already holds files; --out must be empty or new.");
 
         SchematicGuard.CheckFile(request.SchematicPath);
+        SchematicGuard.CheckPotPositions(request.SchematicPath);
         ControlList controls = Controls.List(request.SchematicPath);
         var parameters = new List<ExportParameter>();
+        foreach (PotInfo pot in controls.Pots)
+        {
+            // A saved position of NaN, infinity or outside 0..1 would become the plug-in's default and reach the engine as it is.
+            if (!double.IsFinite(pot.Position) || pot.Position < 0 || pot.Position > 1)
+                throw new InputException($"Pot '{pot.Name}' is set to {pot.Position.ToString(System.Globalization.CultureInfo.InvariantCulture)}; a pot's position must be a number from 0 to 1.");
+        }
         foreach (PotInfo pot in controls.Pots)
             parameters.Add(new ExportParameter(parameters.Count, pot.Name, "pot", pot.Position, 0));
         foreach (SwitchInfo sw in controls.Switches)

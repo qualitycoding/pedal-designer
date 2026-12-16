@@ -60,7 +60,7 @@ class PdDsp {
       if (std::fabs(rate - pdgen::kRates[i]) < 0.5) active_ = engines_[i].get();
     for (int k = 0; k < pdgen::kParamCount; ++k) {
       const std::size_t i = static_cast<std::size_t>(k);
-      host_[i] = hostValues != nullptr ? clamp01(hostValues[k]) : pdgen::kParamDefault[k];
+      host_[i] = hostValues != nullptr && !std::isnan(hostValues[k]) ? clamp01(hostValues[k]) : pdgen::kParamDefault[k];
       pending_[i].store(host_[i], std::memory_order_relaxed);
     }
     fadeLeft_ = fadeTotal_ = 0;
@@ -113,7 +113,9 @@ class PdDsp {
   long cappedSteps() const { return active_ != nullptr ? active_->cappedSteps() : 0; }
 
   // Parameter `id` (0..kParamCount-1) to a host-normalised value, from the next block on. Any thread.
+  // A NaN is ignored (the parameter keeps its value); an infinite or out-of-range value is clamped to 0..1.
   void setHostValue(int id, double normalised) {
+    if (std::isnan(normalised)) return;
     pending_[static_cast<std::size_t>(id)].store(clamp01(normalised), std::memory_order_relaxed);
   }
 
@@ -159,7 +161,8 @@ class PdDsp {
   }
 
  private:
-  static double clamp01(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  // NaN compares false both ways, so it is turned into 0 here as a last line; callers drop it before this.
+  static double clamp01(double v) { return v >= 0 ? (v > 1 ? 1 : v) : 0; }
 
   static int position(int id, double normalised) {
     const int positions = pdgen::kParamPositions[id];

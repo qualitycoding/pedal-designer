@@ -170,6 +170,14 @@ public static class Preflight
     {
         foreach (Component component in components)
         {
+            // A pot's position is a plain number, not a Quantity: NaN, infinity or a value outside 0..1 is as invalid as a bad value.
+            if (component is IPotControl potControl && (!double.IsFinite(potControl.PotValue) || potControl.PotValue < 0 || potControl.PotValue > 1))
+            {
+                string potId = idOf(component);
+                yield return new PreflightProblem("INVALID_VALUE",
+                    $"{component.GetType().Name} {component.Name}: the position is {potControl.PotValue.ToString(CultureInfo.InvariantCulture)}, which is not a number from 0 to 1.",
+                    potId.Length > 0 ? new[] { potId } : Array.Empty<string>());
+            }
             foreach (PropertyInfo property in component.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
             {
                 if (property.GetCustomAttribute<Serialize>() == null || property.PropertyType != typeof(Quantity))

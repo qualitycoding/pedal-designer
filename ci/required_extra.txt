@@ -54,3 +54,18 @@ tests_extra.test_ui_export::test_engine_settings_of_an_unknown_simulation_is_not
 tests_extra.test_ui_export::test_file_parse_reads_a_schematic_from_its_text any
 tests_extra.test_ui_export::test_export_dialog_lists_the_missing_tools_in_plain_words ubuntu-24.04
 skip-ok: tests_extra.test_ui_export::test_export_dialog_lists_the_missing_tools_in_plain_words windows-2022 on Windows the tools come from Visual Studio, not from PATH (PM2-12)
+tests_extra.test_export_runtime::test_nan_infinite_and_huge_host_values_do_not_reach_the_engine[ts9] any
+tests_extra.test_export_runtime::test_nan_infinite_and_huge_host_values_do_not_reach_the_engine[sp3t] any
+tests_extra.test_export_runtime::test_pot_position_that_is_not_from_0_to_1_is_refused_by_export[NaN] any
+tests_extra.test_export_runtime::test_pot_position_that_is_not_from_0_to_1_is_refused_by_export[Infinity] any
+tests_extra.test_export_runtime::test_pot_position_that_is_not_from_0_to_1_is_refused_by_export[-Infinity] any
+tests_extra.test_export_runtime::test_pot_position_that_is_not_from_0_to_1_is_refused_by_export[7] any
+tests_extra.test_export_runtime::test_pot_position_that_is_not_from_0_to_1_is_refused_by_export[-0.5] any
+# S-ADVERSARIAL
+tests_extra.test_adversarial::test_value_that_underflows_to_zero_is_refused[exponent-F] any
+tests_extra.test_adversarial::test_value_that_underflows_to_zero_is_refused[exponent-ohm] any
+tests_extra.test_adversarial::test_value_that_underflows_to_zero_is_refused[long-fraction] any
+tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0-ohm] any
+tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0.0-F] any
+tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0e-9-H] any
+tests_extra.test_adversarial::test_a_real_zero_is_still_a_value[0R-ohm] any

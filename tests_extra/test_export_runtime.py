@@ -372,3 +372,28 @@ def test_replace_out_onto_an_existing_file_is_refused(tmp_path):
            "--replace-out", existing)
     assert r.returncode == 4, (r.returncode, r.stdout[-400:], r.stderr[-400:])
     assert existing.read_text(encoding="utf-8") == "keep me"
+
+
+# ---- S-ADVERSARIAL: hostile parameter values at the plug-in boundary ---------------------------------------------------------
+
+@pytest.mark.parametrize("circuit", ["ts9", "sp3t"])
+def test_nan_infinite_and_huge_host_values_do_not_reach_the_engine(tmp_path_factory, circuit):
+    """A host that sends NaN, infinity or 1e308 for a parameter (or a restored state that holds them) must leave the plug-in
+    making finite, non-silent sound with no recovery; a NaN on a switch must not index the position table out of range."""
+    exe = driver_for(tmp_path_factory, circuit)
+    r = run_driver(exe, "hostile")
+    assert r.returncode == 0, r.stderr[-1500:] + r.stdout[-500:]
+
+
+@pytest.mark.parametrize("wipe", ["NaN", "Infinity", "-Infinity", "7", "-0.5"])
+def test_pot_position_that_is_not_from_0_to_1_is_refused_by_export(tmp_path, wipe):
+    """S-ADVERSARIAL: a saved pot position becomes the plug-in's default control value; NaN, infinity or a value outside 0..1
+    must be refused as an input error (exit 4) before anything is solved or written."""
+    design = tmp_path / "wipe.schx"
+    text = (CIRCUITS / "fuzz_face.schx").read_text(encoding="utf-8")
+    assert re.search(r'Wipe="[^"]*"', text)
+    design.write_text(re.sub(r'Wipe="[^"]*"', f'Wipe="{wipe}"', text, count=1), encoding="utf-8")
+    r = pd("export", "emit", design, "--out", tmp_path / "out", "--name", "WipeTest")
+    assert r.returncode == 4, (r.returncode, r.stdout[-400:], r.stderr[-400:])
+    assert "position" in (r.stdout + r.stderr), (r.stdout[-400:], r.stderr[-400:])
+    assert not (tmp_path / "out" / "src").exists()
