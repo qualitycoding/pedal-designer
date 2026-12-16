@@ -14,7 +14,7 @@ public class EmitConcurrencyTests
     }
 
     [Fact]
-    public void Two_circuits_emitted_concurrently_50_times_equal_their_single_threaded_emission()
+    public async Task Two_circuits_emitted_concurrently_50_times_equal_their_single_threaded_emission()
     {
         string folder = Path.Combine(Path.GetTempPath(), "pd-concurrency-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
@@ -40,7 +40,7 @@ public class EmitConcurrencyTests
                     }));
                 }
             }
-            Task.WaitAll(tasks.ToArray());
+            await Task.WhenAll(tasks);
             Assert.Empty(mismatches);
         }
         finally
