@@ -1,0 +1,3 @@
+# arpeggio through the exported ts9, controls at the schematic's positions
+phrase arpeggio
+circuit ts9

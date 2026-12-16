@@ -85,3 +85,22 @@ PLAN.md S-012 action 3 asks only for a "My Blocks" section that lists `blocks.li
 `Circuit` component embedding the block (D-006), which the server builds only with `blocks.capture` and `replace`. Version 1
 therefore lists the blocks and opens one in a tab on a click; placing is `pd block capture --replace-out`. The README
 (S-013) states this limitation.
+
+## DEV-014: the listening references ask ngspice for output at one step per engine step, not four (S-LISTEN)
+
+tests/fixtures/make_refs.py writes ngspice output at a quarter of the engine's step (1/(4 F fs)) and interpolates to the
+instants it needs. For 4 s phrases that is 6.1 million rows per file (about 250 MB of text), too much for twelve files, so
+tools/listen/make_listen_refs.py asks for output every 1/(F fs), which is exactly the needed instants ((k - 1 + (j + 1)/F)/fs).
+The solver's own maximum step is still 1/(4 F fs) (the fourth argument of `.tran`), so the solution is the method's.
+
+## DEV-015: `actions/download-artifact` is used by the evidence workflow, pinned at v7.0.0 (S-LISTEN)
+
+plan/ENVIRONMENT.md pins no action for downloading an artifact, and the two-job evidence workflow (PM-19: the build job
+reads only, the publish job writes only) needs one. `actions/download-artifact` is pinned at
+`37930b1c2abaa49bbe596cd826c3c89aef350131` (v7.0.0), the major version that pairs with the pinned upload-artifact v7.0.2.
+
+## DEV-016: demo parameters may be named, and a sweep demo is made for every pot (S-LISTEN)
+
+PLAN.md S-LISTEN action 6 writes `jump <param-id> ...` and `sweep <param-id> ...` with an id. render_demos.py also accepts a
+control's name (resolved against export.json), and makes, besides the event files, one sweep demo per pot of each pedal from the
+manifest, so that no pot of the TS-9 or the Fuzz Face goes unswept whichever ids the export gives them.

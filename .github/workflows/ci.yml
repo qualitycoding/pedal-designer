@@ -234,6 +234,28 @@ jobs:
         shell: pwsh
         run: tools/ci/gl_version.ps1
 
+      - name: Fetch the listening evidence (S-LISTEN)
+        # When both evidence branches exist, the bundle, the sources and the candidates they hold are what T-070 checks (D-018).
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/evidence/G-LISTEN > /dev/null 2>&1 \
+             && git ls-remote --exit-code --heads origin refs/heads/evidence/G-LISTEN-key > /dev/null 2>&1; then
+            python -m pip install soundfile==0.14.0
+            mkdir -p build/listen
+            git fetch --depth 1 origin refs/heads/evidence/G-LISTEN:refs/remotes/origin/evidence/G-LISTEN
+            git fetch --depth 1 origin refs/heads/evidence/G-LISTEN-key:refs/remotes/origin/evidence/G-LISTEN-key
+            git archive refs/remotes/origin/evidence/G-LISTEN | tar -x -C build/listen
+            git archive refs/remotes/origin/evidence/G-LISTEN-key | tar -x -C build/listen
+            {
+              echo "LISTEN_BUNDLE=$GITHUB_WORKSPACE/build/listen/bundle"
+              echo "LISTEN_SOURCES=$GITHUB_WORKSPACE/build/listen/ref"
+              echo "LISTEN_CANDIDATES=$GITHUB_WORKSPACE/build/listen/cand"
+            } >> "$GITHUB_ENV"
+            echo "::notice title=listen-evidence::public=$(git rev-parse refs/remotes/origin/evidence/G-LISTEN) key=$(git rev-parse refs/remotes/origin/evidence/G-LISTEN-key)"
+          else
+            echo "::notice title=listen-evidence::no evidence branches yet; T-070 stays accepted red (owner S-LISTEN)"
+          fi
+
       - name: Frozen suite and tests_extra
         if: always()
         run: |

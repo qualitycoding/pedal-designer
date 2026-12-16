@@ -1,0 +1,177 @@
+name: Listening evidence
+
+# plan/PLAN.md S-LISTEN action 7 (D-018): builds the blind pairs and demos for gate G-LISTEN and publishes them to two orphan
+# branches. Runs only for a push to the implementation branch whose head commit message contains [gate-evidence G-LISTEN].
+# evidence/G-LISTEN holds what the listener may see; evidence/G-LISTEN-key holds the sealed key, the sources and the stems.
+
+on:
+  push:
+    branches:
+      - impl-20261210T175941Z-pedal-designer
+
+concurrency:
+  group: evidence-G-LISTEN
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build (ubuntu-24.04)
+    if: contains(github.event.head_commit.message, '[gate-evidence G-LISTEN]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+
+      - name: Linux packages
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ngspice
+
+      - name: Python packages
+        run: |
+          set -euo pipefail
+          python -m pip install -r tests/requirements.txt
+
+      - name: Build the web editor
+        working-directory: SpiceForgeWebUI
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Publish the pd command
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd
+
+      - name: Build the evidence
+        env:
+          CXX: g++
+          PD_CLI: dotnet artifacts/pd/pd.dll
+          LISTEN_JOBS: '4'
+        run: |
+          set -euo pipefail
+          tools/listen/build_all.sh
+
+      - name: Lay out the two branches
+        run: |
+          set -euo pipefail
+          B=build/listen
+          P=build/evidence-public
+          K=build/evidence-key
+          rm -rf "$P" "$K"
+          mkdir -p "$P/bundle" "$K/bundle"
+          cp "$B"/bundle/pair-*.wav "$B/bundle/SHEET.md" "$P/bundle/"
+          cp -r "$B/demos" "$P/demos"
+          cp "$B/METRICS.md" "$P/METRICS.md"
+          cp "$B/bundle/key.json.b64" "$B/bundle/sources.json.b64" "$K/bundle/"
+          cp -r "$B/ref" "$K/ref"
+          cp -r "$B/cand" "$K/cand"
+          cat > "$P/ATTRIBUTION.md" <<'ATTRIBUTION'
+          # Attribution
+
+          Every file here was made by the Pedal Designer project from synthetic signals: guitar-like phrases from a Karplus-Strong
+          model (tools/listen/make_di.py), references from ngspice (tools/listen/make_listen_refs.py), and renders of the
+          exported engines. Nothing was taken from a recording or from a third party's audio, so it may be redistributed.
+          The pair and scoring scripts are from github.com/qualitycoding/skills (Apache-2.0).
+          ATTRIBUTION
+          cp "$P/ATTRIBUTION.md" "$K/ATTRIBUTION.md"
+          ( cd "$P" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
+          ( cd "$K" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
+          # Nothing in the listener's branch may carry the key or a stem name (D-018).
+          if grep -rIl 'key.json' "$P" > /dev/null; then echo "the public branch mentions the key" >&2; exit 1; fi
+          if find "$P" -type f \( -name 'clipper-*' -o -name 'rc2-*' -o -name 'key.json*' -o -name 'sources.json*' \) | grep -q .; then
+            echo "the public branch holds a file named after a circuit or the key" >&2
+            exit 1
+          fi
+
+      - name: Upload the public branch tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-public
+          path: build/evidence-public
+          if-no-files-found: error
+
+      - name: Upload the key branch tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-key
+          path: build/evidence-key
+          if-no-files-found: error
+
+  publish:
+    name: publish (ubuntu-24.04)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+
+      - name: Download the public branch tree
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: evidence-public
+          path: evidence-public
+
+      - name: Download the key branch tree
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: evidence-key
+          path: evidence-key
+
+      - name: Publish
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          publish() {
+            branch="$1"; tree="$2"; wt="$RUNNER_TEMP/wt-$(echo "$branch" | tr '/' '-')"
+            if git ls-remote --exit-code --heads origin "refs/heads/$branch" > /dev/null 2>&1; then
+              git fetch --depth 1 origin "refs/heads/$branch:refs/remotes/origin/$branch"
+              git worktree add --detach "$wt" "refs/remotes/origin/$branch"
+            else
+              git worktree add --detach "$wt"
+              ( cd "$wt" && git checkout --orphan "evidence-new-$$" && git rm -rf -q . )
+            fi
+            find "$wt" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            cp -a "$tree"/. "$wt"/
+            ( cd "$wt" && git add -A -f && git commit -q -m "Listening evidence for gate G-LISTEN from ${GITHUB_SHA}" -m "Built by run ${GITHUB_RUN_ID} from the implementation branch at ${GITHUB_SHA}." \
+                && git push origin "HEAD:refs/heads/$branch" && echo "$branch $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY" \
+                && echo "::notice title=evidence::branch=$branch sha=$(git rev-parse HEAD) source=${GITHUB_SHA}" )
+          }
+          publish evidence/G-LISTEN evidence-public
+          publish evidence/G-LISTEN-key evidence-key

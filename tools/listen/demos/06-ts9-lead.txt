@@ -1,0 +1,3 @@
+# lead through the exported ts9, controls at the schematic's positions
+phrase lead
+circuit ts9

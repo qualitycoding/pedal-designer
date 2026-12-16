@@ -1,0 +1,3 @@
+# arpeggio through the exported fuzz_face, controls at the schematic's positions
+phrase arpeggio
+circuit fuzz_face
