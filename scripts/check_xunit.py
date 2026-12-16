@@ -13,6 +13,7 @@ import pathlib
 import sys
 import xml.etree.ElementTree as ET
 
+DETAIL = {}
 NS = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
 
 
@@ -42,6 +43,9 @@ def read_trx(path):
     for result in root.iterfind(".//t:UnitTestResult", NS):
         name = names.get(result.get("testId")) or result.get("testName")
         results[name] = result.get("outcome", "")
+        message = result.find(".//t:ErrorInfo/t:Message", NS)
+        if message is not None and message.text:
+            DETAIL[name] = " ".join(message.text.split())[:1500]
     return results
 
 
@@ -63,7 +67,7 @@ def main(argv):
         results.update(found)
     for name, outcome in sorted(results.items()):
         if outcome != "Passed":
-            problems.append(f"{outcome or 'unknown'}: {name}")
+            problems.append(f"{outcome or 'unknown'}: {name} {DETAIL.get(name, '')}".rstrip())
     passed = []
     for name, where in required:
         if where not in ("any", runner):
@@ -76,6 +80,7 @@ def main(argv):
     print(f"::notice title=xunit-passed::sha={sha} {' '.join(passed)}")
     for p in problems:
         print(f"check_xunit: {p}", file=sys.stderr)
+        print(f"::notice title=xunit-problem::sha={sha} {p}"[:3000])
     if not problems:
         print(f"xunit ok on {runner or '?'}: {len(results)} tests, {len(passed)} required")
     return 1 if problems else 0

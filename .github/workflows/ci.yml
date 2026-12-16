@@ -104,6 +104,29 @@ jobs:
         if: runner.os == 'Linux'
         run: echo "CXX=g++" >> "$GITHUB_ENV"
 
+      - name: Benchmark figures (S-011)
+        # Figures only: T-030 and T-031 are the gates, and a failing bench is shown in the notice with its exit code.
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          dotnet artifacts/pd/pd.dll export emit tests/fixtures/circuits/fuzz_face.schx --out "$RUNNER_TEMP/ff" --name FuzzFace > /dev/null
+          csharp=$(dotnet artifacts/pd/pd.dll bench tests/fixtures/circuits/fuzz_face.schx --seconds 10 --block 128 --pot-sweep 2>&1); rc1=$?
+          cpp=$(dotnet artifacts/pd/pd.dll bench tests/fixtures/circuits/fuzz_face.schx --seconds 10 --block 128 --pot-sweep --engine cpp --export-dir "$RUNNER_TEMP/ff" 2>&1); rc2=$?
+          echo "csharp (exit $rc1): $csharp"
+          echo "cpp (exit $rc2): $cpp"
+          echo "::notice title=bench::sha=$GITHUB_SHA run_attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_CLASS csharp_exit=$rc1 csharp=$csharp cpp_exit=$rc2 cpp=$cpp"
+          {
+            echo "### Fuzz Face bench ($RUNNER_CLASS)"
+            echo "- C# engine (exit $rc1): \`$csharp\`"
+            echo "- exported C++ engine (exit $rc2): \`$cpp\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Benchmark of the Big Muff Pi (informational, no threshold)
+        run: |
+          set -uo pipefail
+          muff=$(dotnet artifacts/pd/pd.dll bench tools/bench/big_muff.schx --seconds 4 --block 128 2>&1); rc=$?
+          echo "::notice title=bench-big-muff::sha=$GITHUB_SHA runner=$RUNNER_CLASS exit=$rc $muff"
+
       - name: Python test dependencies
         run: |
           set -euo pipefail

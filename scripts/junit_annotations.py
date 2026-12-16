@@ -91,7 +91,7 @@ def extra_cases(path):
     return passed, skipped
 
 
-def failure_details(path, pattern, limit=10, width=1200):
+def failure_details(path, pattern, limit=10, width=2400):
     """The first lines of the failure message of up to `limit` failed testcases whose classname::name matches `pattern`
     (the diagnostic for a step: the runner's logs cannot be read, so the reason has to travel as an annotation)."""
     found = []
@@ -100,7 +100,10 @@ def failure_details(path, pattern, limit=10, width=1200):
         name = f'{case.get("classname", "")}::{case.get("name", "")}'
         if node is None or not re.search(pattern, name):
             continue
-        text = " ".join((node.get("message") or node.text or "").split())
+        full = " ".join((node.text or node.get("message") or "").split())
+        # a compiler's diagnostics come first: they are what the step needs and pytest's own wrapping is long
+        lines = re.findall(r"\S+\(\d+\) : (?:error|warning) [CD]\d+: .{0,160}?(?=\s\S+\(\d+\) : |\s\S+:\d+:\d+: |$)|\S+:\d+:\d+: (?:error|warning): .{0,200}?(?=\s\S+\(\d+\) : |\s\S+:\d+:\d+: |$)", full)
+        text = (" || ".join(dict.fromkeys(lines)) + " ## " if lines else "") + full
         found.append(f"{name.split('::', 1)[1]}: {text[:width]}")
         if len(found) == limit:
             break

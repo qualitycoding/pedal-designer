@@ -117,9 +117,19 @@ internal sealed class CppEmitter
         switch (e.NodeType)
         {
             case ExpressionType.Block:
+            {
+                // A return label's default value is only reached by falling off the end: after a `return` it is dead code,
+                // which MSVC /W4 reports as C4702.
+                bool afterReturn = false;
                 foreach (Expression child in ((BlockExpression)e).Expressions)
+                {
+                    if (afterReturn && child is LabelExpression dead && returnTargets.Contains(dead.Target))
+                        continue;
                     Statement(child, level, text);
+                    afterReturn = child is GotoExpression { Kind: GotoExpressionKind.Return };
+                }
                 return;
+            }
             case ExpressionType.Default:
                 return;
             case ExpressionType.Label:
