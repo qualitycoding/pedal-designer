@@ -414,6 +414,12 @@ internal sealed class LinearPortReduction
         Update(parameters, linearJacobian);
     }
 
+    /// <summary>Everything the C++ exporter needs to run <see cref="Update"/> outside .NET: the constructor's data and the
+    /// learned masks. Only meaningful once frozen.</summary>
+    internal ReductionSnapshot Snapshot() => new(
+        z, qz, cp, gain, sourceGain, g, nz, ch, cs, constant, cc, portGain, portGainSize, portSource, portSourceSize, portConstant,
+        tracked.Select(t => t.Used).ToArray(), varies, firstValues);
+
     /// <summary>
     /// Whether this live coefficient changed between the learning settings, so it depends on the parameters. One that
     /// doesn't can be compiled as a constant (its current value) rather than read from its array. Only meaningful once
@@ -438,3 +444,11 @@ internal sealed class LinearPortReduction
 
     private static double[][] Jagged(int rows, int columns) => Enumerable.Range(0, rows).Select(_ => new double[columns]).ToArray();
 }
+
+/// <summary>The data of a <see cref="LinearPortReduction"/> for export (see <see cref="LinearPortReduction.Snapshot"/>).
+/// <c>Used</c>, <c>Varies</c> and <c>First</c> hold one entry per coefficient array, in the order Zr, Qzr, CPr, Czr, Gain,
+/// Source, TermGain, FreeGain, ConstraintGain, ConstraintSource.</summary>
+internal sealed record ReductionSnapshot(
+    double[,] Z, double[,] Qz, double[,] CP, double[,] Gain, double[,] SourceGain, double[,] G, double[,] Nz, double[,] CH,
+    double[,] CS, double[] Constant, double[] CC, double[][] PortGain, double[][] PortGainSize, double[][] PortSource,
+    double[][] PortSourceSize, double[] PortConstant, bool[][][] Used, bool[][][] Varies, double[][][] First);

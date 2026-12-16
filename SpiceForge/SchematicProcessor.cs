@@ -111,6 +111,12 @@ public sealed class SchematicProcessor
     // Each signal's terms: an index into the signal nodes (after the speakers' outputs), and a weight.
     private readonly (int Node, double Weight)[][] signalTerms;
 
+    /// <summary>The first channel's engine, for the C++ exporter.</summary>
+    internal CompiledCircuit EngineForExport => engines[0];
+
+    /// <summary>Each Speaker's 1 / V0dBFS, for the C++ exporter.</summary>
+    internal IReadOnlyList<double> SpeakerScales => scales;
+
     /// <summary>The schematic's name (its file name).</summary>
     public string Name { get; }
 
@@ -459,6 +465,10 @@ public sealed class PotControl
 
     internal bool Moving => rampDone < rampLength;
 
+    /// <summary>The parameter indices this pot sets, and each one's taper, for the C++ exporter.</summary>
+    internal IReadOnlyList<int> Indices => indices;
+    internal IReadOnlyList<PotParameter> Parameters => pots;
+
     internal void Latch(long smoothing)
     {
         double wanted = Volatile.Read(ref target);
@@ -539,6 +549,10 @@ public sealed class SwitchControl
 
     /// <summary>The position the switch is moving to, or at.</summary>
     internal int Applied { get; private set; }
+
+    /// <summary>The parameter indices this switch sets, and each contact, for the C++ exporter.</summary>
+    internal IReadOnlyList<int> Indices => indices;
+    internal IReadOnlyList<SwitchParameter> Contacts => contacts;
 
     internal bool Moving => rampDone < rampLength;
 

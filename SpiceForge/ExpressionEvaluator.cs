@@ -28,8 +28,13 @@ public sealed class ExpressionEvaluator
             code.Add(LinqExpr.Assign(LinqExpr.ArrayAccess(results, LinqExpr.Constant(i)), value));
         }
 
-        evaluate = code.Build<Action<double[], double[]>>().Compile();
+        System.Linq.Expressions.Expression<Action<double[], double[]>> tree = code.Build<Action<double[], double[]>>();
+        Tree = tree;
+        evaluate = tree.Compile();
     }
+
+    /// <summary>The tree that was compiled, for the C++ exporter.</summary>
+    internal LambdaExpression Tree { get; }
 
     public void Evaluate(double[] values, double[] results) => evaluate(values, results);
 }

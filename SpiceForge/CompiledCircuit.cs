@@ -74,6 +74,13 @@ public sealed class CompiledCircuit
     /// <summary>For profiling only: the expression tree of the most recently compiled step function.</summary>
     internal static System.Linq.Expressions.LambdaExpression? LastStepForTesting { get; set; }
 
+    /// <summary>The expression tree of this instance's step function, for the C++ exporter (plan/DECISIONS.md D-003,
+    /// "Taking the lambda"): not the process-wide <see cref="LastStepForTesting"/>.</summary>
+    internal System.Linq.Expressions.LambdaExpression StepLambda { get; }
+
+    /// <summary>The circuit's schedule and coefficients, for the C++ exporter.</summary>
+    internal CircuitInterpreter Plan => plan;
+
     public CompiledCircuit(
         ExtractedSystem system,
         Expression inputSymbol,
@@ -97,7 +104,9 @@ public sealed class CompiledCircuit
         ParameterValues = plan.ParameterValues;
         this.plan = plan;
         reduce = plan.reduction != null;
-        step = new Emitter(plan, system, inputSymbol, timeStep, iterationCap, solution, segmentSolver).Build();
+        var emitter = new Emitter(plan, system, inputSymbol, timeStep, iterationCap, solution, segmentSolver);
+        step = emitter.Build();
+        StepLambda = emitter.Lambda!;
     }
 
     public void Run(double[] inputSamples, double[][] outputBuffers) => Run(inputSamples, outputBuffers, inputSamples.Length);
@@ -208,6 +217,9 @@ public sealed class CompiledCircuit
             CP = Jagged(plan.CP);
         }
 
+        /// <summary>The tree <see cref="Build"/> compiled.</summary>
+        public System.Linq.Expressions.LambdaExpression? Lambda { get; private set; }
+
         public StepFunction Build()
         {
             time = code.Decl<double>(Scope.Parameter, "time");
@@ -262,6 +274,7 @@ public sealed class CompiledCircuit
 
             var lambda = code.Build<StepFunction>();
             LastStepForTesting = lambda;
+            Lambda = lambda;
             return lambda.Compile();
         }
 

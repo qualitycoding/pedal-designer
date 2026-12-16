@@ -33,3 +33,8 @@
 | SpiceForgeServer/Api.cs | new ops `export.emit` and `export.engineSettings` | D-003, D-008 (S-009) |
 | SpiceForgeServer/Documents/ExportService.cs | new: the two ops, over `PedalDesigner.Export`; the preview settings are the persisted `simulationDefaults`, the export's are fixed at 8x, cap 8, linear | D-003 (S-009) |
 | SpiceForgeServer/SpiceForgeServer.csproj | reference to `PedalDesigner.Export` | D-008 (S-009) |
+| SpiceForge/CompiledCircuit.cs | instance property `StepLambda` (the tree of that instance's step) and `Plan`, both internal; `Emitter.Lambda` keeps the tree | D-003 (S-009) |
+| SpiceForge/ExpressionEvaluator.cs | internal `Tree`: the tree that was compiled | D-003 (S-009) |
+| SpiceForge/LinearPortReduction.cs | internal `Snapshot()` and the record `ReductionSnapshot`: its constructor data and learned masks | D-003 (S-009) |
+| SpiceForge/SchematicProcessor.cs | internal `EngineForExport`, `SpeakerScales`, and `Indices`, `Parameters`, `Contacts` on the controls | D-003 (S-009) |
+| SpiceForge/SpiceForge.csproj | `InternalsVisibleTo` `PedalDesigner.Export` | D-003 (S-009) |

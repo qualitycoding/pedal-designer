@@ -91,7 +91,7 @@ def extra_cases(path):
     return passed, skipped
 
 
-def failure_details(path, pattern, limit=10, width=420):
+def failure_details(path, pattern, limit=10, width=1200):
     """The first lines of the failure message of up to `limit` failed testcases whose classname::name matches `pattern`
     (the diagnostic for a step: the runner's logs cannot be read, so the reason has to travel as an annotation)."""
     found = []
