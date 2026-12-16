@@ -49,7 +49,8 @@ public static class IPlug2Cache
                 return target;
             }
             progress?.Invoke($"The cached iPlug2 failed verification ({problem}); fetching it again.");
-            DeleteFolder(target);
+            if (!DeleteFolder(target, out string? whyNot))
+                throw new InvalidOperationException($"The cached iPlug2 at {target} failed verification and could not be deleted: {whyNot}");
         }
 
         string temporary = Path.Combine(cache, "tmp-" + Guid.NewGuid().ToString("N")[..12]);
@@ -151,8 +152,11 @@ public static class IPlug2Cache
         }
     }
 
-    private static bool DeleteFolder(string folder)
+    private static bool DeleteFolder(string folder) => DeleteFolder(folder, out _);
+
+    private static bool DeleteFolder(string folder, out string? problem)
     {
+        problem = null;
         if (!Directory.Exists(folder))
             return true;
         try
@@ -164,6 +168,7 @@ public static class IPlug2Cache
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            problem = ex.Message;
             return false;
         }
     }

@@ -358,7 +358,7 @@ def test_second_export_build_fetches_nothing(cache_runs):
 
 def test_partial_cache_is_repaired(cache_runs):
     r = cache_runs["repaired"]
-    assert r.returncode == 0, r.stderr[-1500:]
+    assert r.returncode == 0, (r.stdout[-800:], r.stderr[-800:])
     assert "failed verification" in r.stderr and "Fetching iPlug2" in r.stderr, r.stderr[-1500:]
     assert cache_runs["base_back"], "the VST3 SDK's base folder is not back"
 
