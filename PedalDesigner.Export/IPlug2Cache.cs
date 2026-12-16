@@ -99,9 +99,14 @@ public static class IPlug2Cache
                     return "the VST3 SDK lacks " + file;
             if (Git(git, environment, sdk, null, "rev-parse", "HEAD").Trim() != Vst3SdkCommit)
                 return "the VST3 SDK is not at " + Vst3SdkCommit;
-            string sdkChanged = Git(git, environment, sdk, null, "status", "--porcelain").Trim();
+            // The SDK's own files; its submodules are checked against the commits it records (below), not by their working trees,
+            // which Windows checkouts report as modified for reasons of line endings and timestamps (observed on windows-2022).
+            string sdkChanged = Git(git, environment, sdk, null, "status", "--porcelain", "--ignore-submodules=all").Trim();
             if (sdkChanged.Length > 0)
                 return "the VST3 SDK has local changes: " + Head(sdkChanged);
+            foreach (string line in Git(git, environment, sdk, null, "submodule", "status", "base", "pluginterfaces", "public.sdk", "cmake").Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                if (line.Length == 0 || line[0] != ' ')
+                    return "a VST3 SDK submodule is not at its recorded commit: " + line.Trim();
             return null;
         }
         catch (InvalidOperationException ex)
