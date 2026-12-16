@@ -42,3 +42,9 @@
 - Planned: the codes of the D-007 table only.
 - Done: LiveSPICE's own build problems that have no code in the table are reported as `BUILD_ERROR` (error) and `BUILD_WARNING` (warning), and an exception while solving for the operating point as `SOLVE_FAILED` (error), so that no problem is dropped. `NEWTON_CAPPED`, `BENCH_FAILED` and `BENCH_SKIPPED` belong to S-010 (the bench exists from then; PLAN.md S-010 action 4) and are not produced yet.
 - Reason: D-007 lists what is checked, not what LiveSPICE's check may otherwise say; dropping those would hide faults.
+
+## DEV-008 Frozen fixture generator corrected by the owner's approval (TC-001)
+- Planned: the implementer never edits `tests/` or the manifest; a test amendment runs through the planning agent (plan/DECISIONS.md, frozen-test amendments).
+- Done: with the repository owner's explicit approval in chat on 2026-12-16 (answer to the question in TEST_CHALLENGE.md's report: "Yes, approved"), the regex in `elements()` of `tests/fixtures/make_fixtures.py` was changed to take a whole element, the generator was run, and exactly five lines of `tests/FROZEN_MANIFEST.sha256` were updated: `make_fixtures.py`, `pf_no_ground.schx`, `pf_no_input.schx`, `pf_no_output.schx`, `pf_bjt_cutoff.schx`. No test file was touched, and the other 40 manifest lines are unchanged.
+- Reason: the old pattern left a stray `</Element>` in four fixtures, so they were not well-formed XML (TEST_CHALLENGE.md, TC-001). The planning agent's amendment process (re-research, cold read, pre-mortem) was not run; the owner's approval replaced it, and the planner should be told when the plan is reviewed (S-RETRO).
+- Check: `sha256sum -c tests/FROZEN_MANIFEST.sha256` exits 0; every `tests/fixtures/circuits/*.schx` parses as XML; the other `pf_*.schx` files and `ts9_log.schx` are byte-identical to before.

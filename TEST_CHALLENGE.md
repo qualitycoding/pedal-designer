@@ -26,3 +26,7 @@ Checked in a scratch copy outside the repository: exactly the four files above c
 ## State of work
 
 S-007's code (`Preflight`, `PreflightService`, `pd preflight`, the `preflight.run` op) is committed and compiled in CI. T-012, T-018, T-043 and T-044 pass on both runners, and so do the S-008 tests T-040, T-041, T-042, T-045 and T-052. S-007 cannot be marked done until the five items above can pass, so the step is halted here. Whether `BJT_CUTOFF` fires on the corrected `pf_bjt_cutoff` is not yet known.
+
+## Resolution (2026-12-16)
+
+The owner approved the proposed fix in chat ("Yes, approved"). It was applied as described, recorded as DEV-008, and only the five affected manifest lines changed. The check is the next CI run: T-013, T-014, T-015, T-019 and T-051 must pass on both runners.

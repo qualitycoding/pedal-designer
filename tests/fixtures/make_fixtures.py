@@ -6,7 +6,7 @@ import re, pathlib
 C = pathlib.Path('circuits')
 T = 'Circuit, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'
 def elements(text):
-    return re.findall(r'  <Element .*?(?:/>|</Element>)\n', text, re.S)
+    return re.findall(r'  <Element [^\n]*/>\n|  <Element [^\n]*[^/]>\n.*?\n  </Element>\n', text, re.S)
 def without(text, component_type=None, name=None):
     out = text
     for e in elements(text):

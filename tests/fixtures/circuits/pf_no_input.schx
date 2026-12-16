@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Schematic Name="" Description="" PartNumber="">
-  </Element>
   <Element Type="Circuit.Symbol, Circuit, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" Rotation="-1" Flip="false" Position="-250,-100">
     <Component _Type="Circuit.Resistor, Circuit, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" Resistance="100 Ω" Name="R1" />
   </Element>
