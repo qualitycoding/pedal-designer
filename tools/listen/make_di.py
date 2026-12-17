@@ -135,6 +135,12 @@ def main(argv=None):
         x = make(rng)
         if not np.all(np.isfinite(x)) or np.max(np.abs(x)) < 1e-3:
             sys.exit(f"phrase {name} is silent or not finite")
+        # Every phrase starts from exact silence with a 5 ms raised-cosine fade-in. The ngspice references begin at the DC
+        # operating point of the source's first value, the exported engine at its export-time DC state (input 0): a phrase whose
+        # first sample is not 0 gives the two a different charge on a capacitor (rc2 then differed by -27 to -52 dB; lesson
+        # L-20261217T010000Z).
+        ramp = int(0.005 * FS)
+        x[:ramp] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(ramp) / ramp)
         x = x * (PEAK / np.max(np.abs(x)))
         x.astype("<f8").tofile(out / f"{name}.f64")
         sf.write(out / f"{name}.wav", x, FS, subtype="PCM_24")
