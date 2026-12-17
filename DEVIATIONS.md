@@ -138,3 +138,11 @@ editor's live preview) are recorded as "not asked". What stands in their place i
 listening answers on the demos (questions 2 to 5, no defect). The real VST3 has been built and loaded by pluginval in CI (G-004), not played
 in a DAW. Check: README limitations; the pull request lists this risk.
 
+
+## DEV-018: the pre-integration marker is a branch, not a tag (S-INTEGRATE)
+
+PLAN S-INTEGRATE action 2 tags the head as `pre-integrate-20261210T175941Z` and pushes the tag; S-RETRO branches from it. The push of the tag was
+refused by the session's egress proxy with HTTP 403 (twice, with and without `push.negotiate`); it was not tried a third time. The same commit,
+d86714ea7e1ac0df3d3b77828edc46ff32910b72 (the last commit that still holds research/, premortem/, lessons/, knowledge/ and the planning scripts), is
+pushed as the branch `pre-integrate-20261210T175941Z`. S-RETRO and S-KNOW use that branch where the plan says the tag. Check:
+`git ls-remote origin refs/heads/pre-integrate-20261210T175941Z`.

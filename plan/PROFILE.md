@@ -32,4 +32,4 @@ Fallback when a fresh-context agent cannot run (429 or no output): retry once af
 
 ## Not applicable sections
 
-2A, 2C, 2D, 0.3.3, 0.3.4, 0.3.5, R2b, 1.5, 3.4 `[computational]` item, 3.11, `plan/OPERATIONS.md`, `research/NOVELTY.md`, `math/`, `figures/`, `manuscript/`, G-001 (math/computational inactive).
+2A, 2C, 2D, 0.3.3, 0.3.4, 0.3.5, R2b, 1.5, 3.4 `[computational]` item, 3.11, `plan/OPERATIONS.md`, [`research/NOVELTY.md`](https://github.com/qualitycoding/pedal-designer/tree/gen-20261210T175941Z-pedal-designer/research/NOVELTY.md), `math/`, `figures/`, `manuscript/`, G-001 (math/computational inactive).

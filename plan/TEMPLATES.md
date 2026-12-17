@@ -70,7 +70,7 @@ recorded_at: 2026-11-05T21:30:00Z
 | 1 | Central Portal publishing guide, Sonatype | https://central.sonatype.org/publish/ | 2026-09 | 2026-11-05 | 1 | used | How to publish through the Portal, and the plugin goals involved. | C-001 | Publisher terms, https://www.sonatype.com/terms (page footer) | read only | none |
 ```
 
-The statement carries the counts so the knowledge-store index (`knowledge/INDEX.md`) shows them without opening the item. Rows are in the order first checked. The body holds summaries in the agent's own words, never extracts of a source whose licence does not permit copying it.
+The statement carries the counts so the knowledge-store index ([`knowledge/INDEX.md`](https://github.com/qualitycoding/pedal-designer/tree/gen-20261210T175941Z-pedal-designer/knowledge/INDEX.md)) shows them without opening the item. Rows are in the order first checked. The body holds summaries in the agent's own words, never extracts of a source whose licence does not permit copying it.
 
 ## Appendix C: Lesson & Knowledge Stores `[All]`
 
@@ -81,7 +81,7 @@ The statement carries the counts so the knowledge-store index (`knowledge/INDEX.
 <lessons-repo>/
   TAXONOMY.md                        Controlled vocabulary of tags, with aliases
   lessons/<primary-tag>/L-*.md       One file per lesson; <primary-tag> is its first tech: or domain: tag with ':' replaced by '-', else "general"
-  lessons/INDEX.md                   Generated: tag -> lesson IDs, titles, severity (run `python scripts/build_index.py`; never edited by hand)
+  [lessons/INDEX.md](https://github.com/qualitycoding/pedal-designer/tree/gen-20261210T175941Z-pedal-designer/lessons/INDEX.md)                   Generated: tag -> lesson IDs, titles, severity (run `python scripts/build_index.py`; never edited by hand)
   scripts/                           Index/schema helpers (`python scripts/check_knowledge_schema.py`)
 ```
 
@@ -90,7 +90,7 @@ The statement carries the counts so the knowledge-store index (`knowledge/INDEX.
 <knowledge-repo>/
   TAXONOMY.md                        Controlled vocabulary of tags, with aliases
   knowledge/<subject>/K-*.md         One file per item, filed under its first subject: tag
-  knowledge/INDEX.md                 Generated: tag -> item IDs and statements (run `python scripts/build_index.py`; never edited by hand)
+  [knowledge/INDEX.md](https://github.com/qualitycoding/pedal-designer/tree/gen-20261210T175941Z-pedal-designer/knowledge/INDEX.md)                 Generated: tag -> item IDs and statements (run `python scripts/build_index.py`; never edited by hand)
   scripts/                           Index/schema helpers (`python scripts/check_knowledge_schema.py`)
 ```
 

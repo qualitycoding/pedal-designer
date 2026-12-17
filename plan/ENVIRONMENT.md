@@ -27,7 +27,7 @@ Every pin below was looked up on 2026-12-10 (protocol 1.3.6). "Planning sandbox 
 | soundfile (Python) | 0.14.0 (PyPI, SP04) | S-LISTEN only, installed separately from tests/requirements.txt | installed and used in SP04 |
 | Playwright for Python | pinned in tests/requirements.txt; browsers installed with `python -m playwright install --with-deps chromium` in CI only | CI | planning sandbox cannot download browsers (host not probed: S-012 On failure) |
 
-`tests/requirements.txt` (exact pins, looked up on PyPI on 2026-12-10 by the commands in research/spikes/sp03-pins/pins.out):
+`tests/requirements.txt` (exact pins, looked up on PyPI on 2026-12-10 by the commands in [research/spikes/sp03-pins/pins.out](https://github.com/qualitycoding/pedal-designer/tree/gen-20261210T175941Z-pedal-designer/research/spikes/sp03-pins/pins.out)):
 
 ```
 numpy==2.5.5
@@ -72,7 +72,7 @@ Every workflow step that pipes uses `shell: bash` with `set -euo pipefail` (skil
 
 ## Setup commands
 
-Planning sandbox (executed 2026-12-10, exit 0): `apt-get update && apt-get install -y dotnet-sdk-10.0 ngspice`; `python3 -m pip install --break-system-packages numpy==2.5.5 pytest==9.2.0` (see research/spikes/sp03-pins/pins.out).
+Planning sandbox (executed 2026-12-10, exit 0): `apt-get update && apt-get install -y dotnet-sdk-10.0 ngspice`; `python3 -m pip install --break-system-packages numpy==2.5.5 pytest==9.2.0` (see [research/spikes/sp03-pins/pins.out](https://github.com/qualitycoding/pedal-designer/tree/gen-20261210T175941Z-pedal-designer/research/spikes/sp03-pins/pins.out)).
 
 Implementer (S-000, Linux). Required everywhere (each must exit 0):
 
