@@ -176,11 +176,15 @@ jobs:
               git worktree add --detach "$wt" "refs/remotes/origin/$branch"
             else
               git worktree add --detach "$wt"
-              ( cd "$wt" && git checkout --orphan "evidence-new-$$" && git rm -rf -q . )
+              ( cd "$wt" && git checkout --orphan "evidence-new-$(echo "$branch" | tr '/' '-')" && git rm -rf -q . )
             fi
             find "$wt" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
             cp -a "$tree"/. "$wt"/
-            ( cd "$wt" && git add -A -f && git commit -q -m "Listening evidence for gate G-LISTEN from ${GITHUB_SHA}" -m "Built by run ${GITHUB_RUN_ID} from the implementation branch at ${GITHUB_SHA}." \
+            if ( cd "$wt" && git add -A -f && git diff --cached --quiet ) && git ls-remote --exit-code --heads origin "refs/heads/$branch" > /dev/null 2>&1; then
+              echo "$branch is unchanged at $(cd "$wt" && git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+              return 0
+            fi
+            ( cd "$wt" && git commit -q -m "Listening evidence for gate G-LISTEN from ${GITHUB_SHA}" -m "Built by run ${GITHUB_RUN_ID} from the implementation branch at ${GITHUB_SHA}." \
                 && git push origin "HEAD:refs/heads/$branch" && echo "$branch $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY" \
                 && echo "::notice title=evidence::branch=$branch sha=$(git rev-parse HEAD) source=${GITHUB_SHA}" )
           }
