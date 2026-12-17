@@ -104,3 +104,13 @@ reads only, the publish job writes only) needs one. `actions/download-artifact` 
 PLAN.md S-LISTEN action 6 writes `jump <param-id> ...` and `sweep <param-id> ...` with an id. render_demos.py also accepts a
 control's name (resolved against export.json), and makes, besides the event files, one sweep demo per pot of each pedal from the
 manifest, so that no pot of the TS-9 or the Fuzz Face goes unswept whichever ids the export gives them.
+
+## R-LISTEN-01 (accepted risk, G-005 answer `accept-as-risk`): the exported engine misses -80 dB on rc2 with the lead phrase
+
+On the listening stem rc2-lead the exported engine (BDF2 at the fixed 8x step, D-003) differs from the ngspice reference by -77.1 dB
+against the -80 dB limit; the other eleven stems are within it (METRICS.md of the evidence). tools/listen/bdf2_model.py predicts the
+figure from the method alone (-77.5 dB), so it is the truncation error of the scheme on a quiet, bright phrase through a low-pass,
+not a defect. Accepted by the repository owner on 2026-12-17 (GATE-G-005-r1.md). By the plan's rule for this trigger (plan/GATES.md,
+G-005) there is no `ci/accepted_red.txt` entry; instead `ci/listen_accepted.txt` names the stem, and make_listen_cands.py marks it
+"accepted (R-LISTEN-01)" in METRICS.md and fails on any other stem above -80 dB, and on a listed stem that is within the limit.
+Check: METRICS.md of the evidence build; the pull request lists this risk.

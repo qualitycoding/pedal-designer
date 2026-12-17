@@ -1,5 +1,5 @@
 # GATE G-005 (round 1 of 2)
-- Status: OPEN
+- Status: ANSWERED
 - Opened: 2026-12-17, step S-LISTEN (the evidence commit of this round is e8672492231a4120cd83527a9d7d7ecd3fb814f8; this record is committed on top of the commit that adds tools/listen/bdf2_model.py)
 - Blocks: S-LISTEN and S-INTEGRATE (and so S-RETRO and S-KNOW)
 - Continues meanwhile: nothing that is left; every step before S-LISTEN is done
@@ -36,4 +36,8 @@ My reading: question 1. The error is -77 dB on the quietest, brightest phrase th
 ## Allowed responses
 `accept-as-risk`, `relax: <test-id> <new-threshold> <reason>`, `rescope: <text>`, `stop`.
 ## Response
-(none yet)
+- Response: accept-as-risk
+- Given by: repository owner, 2026-12-17 08:12 (Europe/London), via chat
+- Verbatim: "Accept as risk"
+- Recorded by: implementer, this commit
+- Consequence: R-LISTEN-01 in DEVIATIONS.md; ci/listen_accepted.txt names rc2-lead; no `ci/accepted_red.txt` entry (plan/GATES.md G-005, S-LISTEN case); the pull request lists the risk.
