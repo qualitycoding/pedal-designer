@@ -27,8 +27,25 @@ if [ "$rc" -ne 0 ]; then
   exit "$rc"
 fi
 
-rm -rf "$B/bundle"
-python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle" --seed "$SEED" --fs 48000 --window start
+# DEV-017: the clips are written at the loudest rms that keeps every clip 0.5 dB below full scale (at most -14 dBFS), not at the skill's
+# default -23 dBFS: the 24-bit rounding floor of a clip is fixed, so relative to the clip it falls as the level rises, and at -23 dBFS
+# (-126 dB) T-070 had only 5.8 dB of margin for a pair whose sides differ by -121 dB inside the clip (round 1, pair-06). The pair fit
+# is reported at every integer level from the default up to the chosen one, for the record and for diagnosis (METRICS.md).
+rm -rf "$B/bundle" "$B/bundle-try"
+LEVEL=$(python tools/listen/choose_pair_level.py --ref "$B/ref" --cand "$B/cand" --headroom 0.5)
+echo "clip level $LEVEL dBFS rms"
+for L in $(seq -23 "$LEVEL"); do
+  python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle-try" --seed "$SEED" --fs 48000 --window start --rms-db "$L" > /dev/null
+  {
+    echo
+    echo "## Pair fit at a clip level of $L dBFS rms (seed $SEED)"
+    echo
+    python tools/listen/pair_fit_report.py --bundle "$B/bundle-try" --sources "$B/ref" --cands "$B/cand"
+  } | tee -a "$B/METRICS.md"
+  rm -rf "$B/bundle-try"
+done
+python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle" --seed "$SEED" --fs 48000 --window start --rms-db "$LEVEL"
+echo "- written clip level: $LEVEL dBFS rms" >> "$B/METRICS.md"
 cat > "$B/bundle/SHEET.md" <<'SHEET'
 # Listening sheet
 

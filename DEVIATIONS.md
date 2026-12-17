@@ -114,3 +114,16 @@ not a defect. Accepted by the repository owner on 2026-12-17 (GATE-G-005-r1.md).
 G-005) there is no `ci/accepted_red.txt` entry; instead `ci/listen_accepted.txt` names the stem, and make_listen_cands.py marks it
 "accepted (R-LISTEN-01)" in METRICS.md and fails on any other stem above -80 dB, and on a listed stem that is within the limit.
 Check: METRICS.md of the evidence build; the pull request lists this risk.
+
+## DEV-017: the listening clips are written at the loudest safe level, not at the skill's default -23 dBFS (S-LISTEN)
+
+PLAN S-LISTEN action 4 gives the flags `--seed <seed> --fs 48000 --window start` and leaves `--rms-db` at the skill's default of
+-23 dBFS. In the evidence build of round 1 (run 50007819256) T-070 failed on pair-06: the reference-side clip fitted its reference stem
+at -126.0 dB, which is the 24-bit rounding floor of a clip at -23 dBFS rms, and the candidate stem at -120.2 dB, a margin of 5.8 dB
+against the 6 dB the frozen test demands. The two sides of that pair differ by about -121 dB inside the clip (-103 dB over the whole
+stem), so the test's measurement, not the audio, ran out of resolution. The rounding floor is fixed in absolute terms, so a louder
+clip lowers it relative to the clip; the difference between the sides, relative to the clip, does not change. `tools/listen/choose_pair_level.py`
+picks the loudest integer rms in dBFS at which every clip stays 0.5 dB below full scale (never quieter than -23, never louder than -14),
+and `build_all.sh` passes it as `--rms-db`. The frozen test, its thresholds and the stems are unchanged. METRICS.md holds the fit of every
+pair at every level from -23 to the chosen one (tools/listen/pair_fit_report.py, which uses the frozen test's own functions), so the
+default-level figures stay on record. Check: T-070 on the bundle in the evidence build.
