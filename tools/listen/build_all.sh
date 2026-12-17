@@ -27,25 +27,27 @@ if [ "$rc" -ne 0 ]; then
   exit "$rc"
 fi
 
-# DEV-017: the clips are written at the loudest rms that keeps every clip 0.5 dB below full scale (at most -14 dBFS), not at the skill's
-# default -23 dBFS: the 24-bit rounding floor of a clip is fixed, so relative to the clip it falls as the level rises, and at -23 dBFS
-# (-126 dB) T-070 had only 5.8 dB of margin for a pair whose sides differ by -121 dB inside the clip (round 1, pair-06). The pair fit
-# is reported at every integer level from the default up to the chosen one, for the record and for diagnosis (METRICS.md).
+# DEV-017: the clips are 3 s long, not the skill's default 1 s. Over the first second of a phrase the clipper's candidate and reference
+# agree to the 24-bit rounding of the clips (round 1: pair-10 -126 dB inside the clip, -106 dB over the stem), so T-070, which needs
+# the reference side to fit its stem 6 dB better than the candidate's, cannot separate the sides there; a 3 s clip includes the loud
+# passages where the error is. The pair fit at the default length is kept in METRICS.md for the record, next to the written bundle's.
+SECONDS_PER_CLIP=${LISTEN_CLIP_SECONDS:-3}
 rm -rf "$B/bundle" "$B/bundle-try"
-LEVEL=$(python tools/listen/choose_pair_level.py --ref "$B/ref" --cand "$B/cand" --headroom 0.5)
-echo "clip level $LEVEL dBFS rms"
-for L in $(seq -23 "$LEVEL"); do
-  python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle-try" --seed "$SEED" --fs 48000 --window start --rms-db "$L" > /dev/null
-  {
-    echo
-    echo "## Pair fit at a clip level of $L dBFS rms (seed $SEED)"
-    echo
-    python tools/listen/pair_fit_report.py --bundle "$B/bundle-try" --sources "$B/ref" --cands "$B/cand"
-  } | tee -a "$B/METRICS.md"
-  rm -rf "$B/bundle-try"
-done
-python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle" --seed "$SEED" --fs 48000 --window start --rms-db "$LEVEL"
-echo "- written clip level: $LEVEL dBFS rms" >> "$B/METRICS.md"
+python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle-try" --seed "$SEED" --fs 48000 --window start > /dev/null
+{
+  echo
+  echo "## Pair fit with the skill's default clips (1 s, -23 dBFS rms; seed $SEED), for the record (DEV-017)"
+  echo
+  python tools/listen/pair_fit_report.py --bundle "$B/bundle-try" --sources "$B/ref" --cands "$B/cand"
+} | tee -a "$B/METRICS.md"
+rm -rf "$B/bundle-try"
+python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle" --seed "$SEED" --fs 48000 --window start --seconds "$SECONDS_PER_CLIP"
+{
+  echo
+  echo "## Pair fit of the written bundle ($SECONDS_PER_CLIP s clips, seed $SEED)"
+  echo
+  python tools/listen/pair_fit_report.py --bundle "$B/bundle" --sources "$B/ref" --cands "$B/cand"
+} | tee -a "$B/METRICS.md"
 cat > "$B/bundle/SHEET.md" <<'SHEET'
 # Listening sheet
 

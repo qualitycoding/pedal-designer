@@ -115,15 +115,15 @@ G-005) there is no `ci/accepted_red.txt` entry; instead `ci/listen_accepted.txt`
 "accepted (R-LISTEN-01)" in METRICS.md and fails on any other stem above -80 dB, and on a listed stem that is within the limit.
 Check: METRICS.md of the evidence build; the pull request lists this risk.
 
-## DEV-017: the listening clips are written at the loudest safe level, not at the skill's default -23 dBFS (S-LISTEN)
+## DEV-017: the listening clips are 3 s long, not the skill's default 1 s (S-LISTEN)
 
-PLAN S-LISTEN action 4 gives the flags `--seed <seed> --fs 48000 --window start` and leaves `--rms-db` at the skill's default of
--23 dBFS. In the evidence build of round 1 (run 50007819256) T-070 failed on pair-06: the reference-side clip fitted its reference stem
-at -126.0 dB, which is the 24-bit rounding floor of a clip at -23 dBFS rms, and the candidate stem at -120.2 dB, a margin of 5.8 dB
-against the 6 dB the frozen test demands. The two sides of that pair differ by about -121 dB inside the clip (-103 dB over the whole
-stem), so the test's measurement, not the audio, ran out of resolution. The rounding floor is fixed in absolute terms, so a louder
-clip lowers it relative to the clip; the difference between the sides, relative to the clip, does not change. `tools/listen/choose_pair_level.py`
-picks the loudest integer rms in dBFS at which every clip stays 0.5 dB below full scale (never quieter than -23, never louder than -14),
-and `build_all.sh` passes it as `--rms-db`. The frozen test, its thresholds and the stems are unchanged. METRICS.md holds the fit of every
-pair at every level from -23 to the chosen one (tools/listen/pair_fit_report.py, which uses the frozen test's own functions), so the
-default-level figures stay on record. Check: T-070 on the bundle in the evidence build.
+PLAN S-LISTEN action 4 gives the flags `--seed <seed> --fs 48000 --window start` and leaves `--seconds` at the skill's default of 1 s.
+In the evidence builds of round 1 (runs 50007819256 and 50022221679) T-070 failed on pair-06 (clipper-melody) and pair-10
+(clipper-arpeggio): the reference-side clip fitted its reference stem at -126 dB (the 24-bit rounding of a clip at -23 dBFS rms) and
+the candidate stem at -120.2 and -121.3 dB, margins of 5.8 and 5.0 dB against the 6 dB the frozen test demands. Over the first
+second of those phrases the clipper candidate and reference agree to the rounding of the clips (the stems differ by -103.3 and
+-106.1 dB over their whole length), so the test cannot separate the sides there, and raising the clip level would gain about 1 dB
+because the palm-riff clip leaves no more headroom (tried and dropped). A 3 s clip from the same onset (`--window start` is kept)
+takes in the loud passages where the clipper's small error is. The frozen test, its thresholds and the stems are unchanged;
+`tools/listen/pair_fit_report.py` (the frozen test's own functions) prints every pair's figures at the default and at the written
+length into METRICS.md. Check: T-070 on the bundle in the evidence build.
