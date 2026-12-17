@@ -256,6 +256,20 @@ jobs:
             echo "::notice title=listen-evidence::no evidence branches yet; T-070 stays accepted red (owner S-LISTEN)"
           fi
 
+      - name: The evidence circuits still emit the same projects (S-INTEGRATE)
+        # PM5-13: a different hash of an emitted project than at the evidence commit means the listening evidence is stale.
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          PD_CLI: dotnet artifacts/pd/pd.dll
+        run: |
+          set -euo pipefail
+          if [ -f build/listen/METRICS.md ]; then
+            python tools/listen/check_export_hashes.py build/listen/METRICS.md
+          else
+            echo "::notice title=listen-evidence::no evidence METRICS.md here; hashes not compared"
+          fi
+
       - name: Frozen suite and tests_extra
         if: always()
         run: |
