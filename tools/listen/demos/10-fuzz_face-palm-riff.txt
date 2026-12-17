@@ -1,0 +1,3 @@
+# palm-riff through the exported fuzz_face, controls at the schematic's positions
+phrase palm-riff
+circuit fuzz_face

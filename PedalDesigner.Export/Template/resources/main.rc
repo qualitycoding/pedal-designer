@@ -1,0 +1,5 @@
+// Windows resources: iPlug2's Windows build looks fonts up in the plug-in module itself, so the font is embedded here.
+// The font file is found through the include paths that the CMake project passes to the resource compiler.
+#include "../config.h"
+
+ROBOTO_FN TTF ROBOTO_FN

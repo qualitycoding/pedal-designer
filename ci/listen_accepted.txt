@@ -1,0 +1,3 @@
+# Listening stems accepted above -80 dB: <stem> <risk id> <gate record>. Read by tools/listen/make_listen_cands.py.
+# A listed stem that is within the limit, and any unlisted stem above it, fails the build.
+rc2-lead R-LISTEN-01 GATE-G-005-r1.md

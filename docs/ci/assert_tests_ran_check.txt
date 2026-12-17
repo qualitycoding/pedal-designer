@@ -1,0 +1,72 @@
+--- assert_tests_ran on a JUnit file with no testcases
+$ python scripts/assert_tests_ran.py empty.xml
+    testcases: 0
+    assert_tests_ran: empty.xml reports zero tests
+    exit code: 1
+--- assert_tests_ran on a JUnit file with one testcase
+$ python scripts/assert_tests_ran.py one.xml
+    testcases: 1
+    exit code: 0
+--- assert_tests_ran on a missing file
+$ python scripts/assert_tests_ran.py missing.xml
+    assert_tests_ran: missing.xml is missing
+    exit code: 1
+--- check_frozen_scope with a skipped frozen testcase
+$ python scripts/check_frozen_scope.py skipped.xml
+    check_frozen_scope: skipped frozen testcases: ['test_T005_x']
+    exit code: 1
+--- check_frozen_scope with 99 passing testcases
+$ python scripts/check_frozen_scope.py many.xml
+    frozen scope ok: 1 files, at least 99 testcases
+    exit code: 0
+--- check_frozen_scope with a root conftest.py
+$ python scripts/check_frozen_scope.py many.xml
+    check_frozen_scope: conftest.py at the root
+    exit code: 1
+--- check_allowed_red with a red testcase that is not listed
+$ python scripts/check_allowed_red.py red.xml none.txt
+    check_allowed_red: red and not accepted: tests/test_values.py::test_T001_x
+    exit code: 1
+--- check_allowed_red with the red testcase listed
+$ python scripts/check_allowed_red.py red.xml listed.txt
+    allowed red ok: 1 red testcases, all accepted
+    exit code: 0
+--- check_allowed_red with a listed testcase that passed (stale entry)
+$ python scripts/check_allowed_red.py pass.xml listed.txt
+    check_allowed_red: stale entry, the testcase passed: tests/test_values.py::test_T001_x
+    exit code: 1
+--- gate entry, the accepted failure within tolerance
+$ python scripts/check_allowed_red.py g_same.xml gate.txt
+    allowed red ok: 1 red testcases, all accepted
+    exit code: 0
+--- gate entry, a different assertion of the same test
+$ python scripts/check_allowed_red.py g_other.xml gate.txt
+    check_allowed_red: tests/test_perf.py::test_T030_live_engine_budget: a different assertion fails now: AssertionError: ('ubuntu-24.04', {'mean_us_per_sample': #})
+    exit code: 1
+--- gate entry, a second figure that regressed
+$ python scripts/check_allowed_red.py g_second.xml gate.txt
+    check_allowed_red: tests/test_perf.py::test_T030_live_engine_budget: over_half_fraction 0.01 is worse than the accepted 0.0002 by more than 0.0005
+    exit code: 1
+--- gate entry, a failure with no figure
+$ python scripts/check_allowed_red.py g_nofigure.xml gate.txt
+    check_allowed_red: tests/test_perf.py::test_T030_live_engine_budget: the failure message has no figure to compare (a compile error, say), so it is never accepted
+    exit code: 1
+--- gate entry, the right failure on another runner
+$ python scripts/check_allowed_red.py g_same.xml gate.txt
+    check_allowed_red: tests/test_perf.py::test_T030_live_engine_budget: accepted only on ubuntu-24.04, failing on windows-2022
+    exit code: 1
+--- check_required_extra with a required testcase skipped
+$ python scripts/check_required_extra.py extra_skip.xml req.txt
+    check_required_extra: required testcase is skipped on ubuntu-24.04: tests_extra.test_a::test_one
+    exit code: 1
+--- check_required_extra with a required testcase passed
+$ python scripts/check_required_extra.py extra_ok.xml req.txt
+    tests_extra ok on ubuntu-24.04: 1 testcases, 1 required lines
+    exit code: 0
+--- check_required_extra with a skip-ok line without a reason
+$ python scripts/check_required_extra.py extra_skip.xml skipok_noreason.txt
+    check_required_extra: skipok_noreason.txt:1: skip-ok needs a runner and a reason
+    check_required_extra: skipped without a skip-ok line for ubuntu-24.04: tests_extra.test_a::test_one
+    exit code: 1
+
+every check behaved as expected

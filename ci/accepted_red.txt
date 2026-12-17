@@ -1,0 +1,2 @@
+# Frozen testcases that may fail until their owning step is done (plan/DECISIONS.md D-016, "Accepted red").
+# Format: <node id> owner-step: S-xxx. Remove a line when its testcase passes.

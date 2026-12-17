@@ -1,0 +1,168 @@
+{
+ "rkm": [
+  {
+   "text": "4k7",
+   "unit": "ohm",
+   "value": 4700.0
+  },
+  {
+   "text": "2M2",
+   "unit": "ohm",
+   "value": 2200000.0
+  },
+  {
+   "text": "4R7",
+   "unit": "ohm",
+   "value": 4.7
+  },
+  {
+   "text": "R47",
+   "unit": "ohm",
+   "value": 0.47
+  },
+  {
+   "text": "0R1",
+   "unit": "ohm",
+   "value": 0.1
+  },
+  {
+   "text": "1K5",
+   "unit": "ohm",
+   "value": 1500.0
+  },
+  {
+   "text": "47k",
+   "unit": "ohm",
+   "value": 47000.0
+  },
+  {
+   "text": "4k7Ω",
+   "unit": "ohm",
+   "value": 4700.0
+  },
+  {
+   "text": "4k7 ohm",
+   "unit": "ohm",
+   "value": 4700.0
+  },
+  {
+   "text": "100n",
+   "unit": "F",
+   "value": 1.0000000000000001e-07
+  },
+  {
+   "text": "47p",
+   "unit": "F",
+   "value": 4.7e-11
+  },
+  {
+   "text": "1u5",
+   "unit": "F",
+   "value": 1.5e-06
+  },
+  {
+   "text": "4µ7",
+   "unit": "F",
+   "value": 4.7e-06
+  },
+  {
+   "text": "2n2F",
+   "unit": "F",
+   "value": 2.2000000000000003e-09
+  },
+  {
+   "text": "220u",
+   "unit": "F",
+   "value": 0.00021999999999999998
+  },
+  {
+   "text": "1m5",
+   "unit": "H",
+   "value": 0.0015
+  },
+  {
+   "text": "1G",
+   "unit": "ohm",
+   "value": 1000000000.0
+  },
+  {
+   "text": "k47",
+   "unit": "ohm",
+   "value": 470.0
+  },
+  {
+   "text": "10M",
+   "unit": "ohm",
+   "value": 10000000.0
+  }
+ ],
+ "refused": [
+  {
+   "text": "",
+   "unit": "ohm",
+   "reason": "empty"
+  },
+  {
+   "text": "4k7k",
+   "unit": "ohm",
+   "reason": "two letters"
+  },
+  {
+   "text": "4k7F",
+   "unit": "ohm",
+   "reason": "wrong-unit"
+  },
+  {
+   "text": "4R7",
+   "unit": "F",
+   "reason": "R for a capacitor"
+  },
+  {
+   "text": "k",
+   "unit": "ohm",
+   "reason": "no digit"
+  },
+  {
+   "text": "-4k7",
+   "unit": "ohm",
+   "reason": "negative"
+  },
+  {
+   "text": "4x7",
+   "unit": "ohm",
+   "reason": "unknown letter"
+  },
+  {
+   "text": "1e999",
+   "unit": "ohm",
+   "reason": "non-finite"
+  }
+ ],
+ "si": [
+  {
+   "text": "4.7k",
+   "unit": "ohm",
+   "value": 4700.0
+  },
+  {
+   "text": "4.7 kΩ",
+   "unit": "ohm",
+   "value": 4700.0
+  },
+  {
+   "text": "100 nF",
+   "unit": "F",
+   "value": 1e-07
+  },
+  {
+   "text": "10 µF",
+   "unit": "F",
+   "value": 1e-05
+  },
+  {
+   "text": "9V",
+   "unit": "V",
+   "value": 9.0
+  }
+ ]
+}

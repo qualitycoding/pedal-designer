@@ -1,0 +1,3 @@
+# open-chord through the exported fuzz_face, controls at the schematic's positions
+phrase open-chord
+circuit fuzz_face

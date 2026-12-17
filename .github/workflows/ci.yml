@@ -1,0 +1,424 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUNNER_CLASS: ${{ matrix.os }}
+      PYTHONDONTWRITEBYTECODE: 1
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+
+      - name: Verify the frozen suite
+        run: |
+          set -euo pipefail
+          sha256sum -c tests/FROZEN_MANIFEST.sha256
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ngspice xvfb ninja-build pkg-config mesa-utils
+          # The iPlug2 Linux packages: plan/ENVIRONMENT.md (iPlug2 cmake-ci.yml 975-998 at 533d99d).
+          sudo apt-get install -y --no-install-recommends xauth xfonts-base libgl1-mesa-dri libgdk-pixbuf-2.0-dev libglib2.0-dev \
+            libgtk-3-dev libfreetype-dev libfontconfig-dev libasound2-dev libjack-jackd2-dev libpulse-dev libgl-dev libx11-dev \
+            libx11-xcb-dev libxcb1-dev libxi-dev libxext-dev libxrender-dev libxrandr-dev libxfixes-dev libxcursor-dev
+
+      - name: Build the web editor
+        working-directory: SpiceForgeWebUI
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Build (Windows, whole solution)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          dotnet build SpiceForge.slnx -c Release 2>&1 | tee artifacts/build-solution.log || { python scripts/build_errors.py artifacts/build-solution.log "build (solution)"; exit 1; }
+
+      - name: Build (Linux, server and validation tool)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          { dotnet build SpiceForgeServer -c Release && dotnet build SpiceForge.Validate -c Release; } 2>&1 | tee artifacts/build-linux.log || { python scripts/build_errors.py artifacts/build-linux.log "build (Linux)"; exit 1; }
+
+      - name: Publish the pd command
+        run: |
+          set -euo pipefail
+          if [ -d PedalDesigner.Cli ]; then
+            mkdir -p artifacts
+            dotnet publish PedalDesigner.Cli -c Release -o artifacts/pd 2>&1 | tee artifacts/publish-pd.log || { python scripts/build_errors.py artifacts/publish-pd.log "publish (pd)"; exit 1; }
+          fi
+
+      - name: Visual C++ environment (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          tools/ci/msvc_env.sh
+          echo "CXX=cl" >> "$GITHUB_ENV"
+
+      - name: C++ compiler (Linux)
+        if: runner.os == 'Linux'
+        run: echo "CXX=g++" >> "$GITHUB_ENV"
+
+      - name: Benchmark figures (S-011)
+        # Figures only: T-030 and T-031 are the gates, and a failing bench is shown in the notice with its exit code.
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          dotnet artifacts/pd/pd.dll export emit tests/fixtures/circuits/fuzz_face.schx --out "$RUNNER_TEMP/ff" --name FuzzFace > /dev/null
+          csharp=$(dotnet artifacts/pd/pd.dll bench tests/fixtures/circuits/fuzz_face.schx --seconds 10 --block 128 --pot-sweep 2>&1); rc1=$?
+          cpp=$(dotnet artifacts/pd/pd.dll bench tests/fixtures/circuits/fuzz_face.schx --seconds 10 --block 128 --pot-sweep --engine cpp --export-dir "$RUNNER_TEMP/ff" 2>&1); rc2=$?
+          echo "csharp (exit $rc1): $csharp"
+          echo "cpp (exit $rc2): $cpp"
+          echo "::notice title=bench::sha=$GITHUB_SHA run_attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_CLASS csharp_exit=$rc1 csharp=$csharp cpp_exit=$rc2 cpp=$cpp"
+          {
+            echo "### Fuzz Face bench ($RUNNER_CLASS)"
+            echo "- C# engine (exit $rc1): \`$csharp\`"
+            echo "- exported C++ engine (exit $rc2): \`$cpp\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Benchmark of the Big Muff Pi (informational, no threshold)
+        run: |
+          set -uo pipefail
+          muff=$(dotnet artifacts/pd/pd.dll bench tools/bench/big_muff.schx --seconds 4 --block 128 2>&1); rc=$?
+          echo "::notice title=bench-big-muff::sha=$GITHUB_SHA runner=$RUNNER_CLASS exit=$rc $muff"
+
+      - name: Python test dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install -r tests/requirements.txt
+
+      - name: Playwright browser (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python -m playwright install --with-deps chromium
+
+      - name: Playwright browser (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -m playwright install chromium
+
+      - name: iPlug2 cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/pedal-designer
+          key: iplug2-533d99d-vst3-v3.8.1_build_84-${{ matrix.os }}
+
+      - name: Fetch iPlug2 and the VST3 SDK
+        run: |
+          set -euo pipefail
+          tools/ci/fetch_iplug2.sh
+
+      - name: pluginval
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pluginval"
+          mkdir -p "$dir"
+          asset="pluginval_${RUNNER_OS}.zip"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sum=c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352
+          else
+            sum=c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab
+          fi
+          curl -fsSL -o "$dir/$asset" "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/$asset"
+          (cd "$dir" && echo "$sum  $asset" | sha256sum -c -)
+          python -m zipfile -e "$dir/$asset" "$dir/unpacked"
+          hits="$(find "$dir/unpacked" -type f \( -name pluginval -o -name pluginval.exe \))"
+          if [ "$(printf '%s\n' "$hits" | grep -c .)" -ne 1 ]; then
+            echo "expected exactly one pluginval binary, found: $hits" >&2
+            exit 1
+          fi
+          chmod +x "$hits"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            echo "PLUGINVAL_BIN=$hits" >> "$GITHUB_ENV"
+            echo "PLUGINVAL=$PWD/tools/ci/pluginval.sh" >> "$GITHUB_ENV"
+          else
+            echo "PLUGINVAL=$(cygpath -m "$hits")" >> "$GITHUB_ENV"
+          fi
+
+      - name: OpenGL version (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          text="$(xvfb-run -a glxinfo | grep -E 'OpenGL (version|renderer|vendor) string' | tr '\n' ';')"
+          echo "$text"
+          echo "::notice title=opengl::$text"
+
+      - name: Software OpenGL for the editor tests (Windows, Mesa llvmpipe; G-004 use-software-gl)
+        if: runner.os == 'Windows'
+        env:
+          MESA_VERSION: 26.2.4
+          # Recorded from the first download of this release; the step fails while it is empty, so that an unchecked file is never used.
+          MESA_SHA256: "351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695"
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mesa"
+          mkdir -p "$dir"
+          asset="mesa3d-${MESA_VERSION}-release-msvc.7z"
+          curl -fsSL -o "$dir/$asset" "https://github.com/pal1000/mesa-dist-win/releases/download/${MESA_VERSION}/$asset"
+          actual="$(sha256sum "$dir/$asset" | cut -d' ' -f1 | tr -d '\\')"
+          echo "::notice title=mesa download::$asset sha256=$actual"
+          if [ -z "$MESA_SHA256" ]; then
+            echo "::error title=mesa download::MESA_SHA256 is not pinned yet; sha256=$actual"
+            exit 1
+          fi
+          test "$actual" = "$MESA_SHA256"
+          7z x -y -o"$dir/x" "$dir/$asset" > /dev/null
+          src="$(find "$dir/x" -type f -name opengl32.dll -path '*x64*' | head -1)"
+          if [ -z "$src" ]; then
+            echo "::error title=mesa layout::no x64/opengl32.dll; found: $(find "$dir/x" -maxdepth 2 | head -30 | tr '\n' ';')"
+            exit 1
+          fi
+          srcdir="$(dirname "$src")"
+          echo "::notice title=mesa files::$(ls "$srcdir" | tr '\n' ' ')"
+          # The application directory comes first in the DLL search order, so Mesa's opengl32.dll next to pluginval.exe
+          # replaces the system one for pluginval and for the plug-in editor it loads. No test is skipped.
+          pvdir="$(dirname "$PLUGINVAL")"
+          for f in opengl32.dll libgallium_wgl.dll; do
+            test -f "$srcdir/$f" || { echo "::error title=mesa layout::missing $f in $srcdir"; exit 1; }
+            cp "$srcdir/$f" "$pvdir/"
+          done
+          # Older Mesa builds keep the GL dispatch in a separate library.
+          if [ -f "$srcdir/libglapi.dll" ]; then cp "$srcdir/libglapi.dll" "$pvdir/"; fi
+          echo "PD_MESA_DIR=$(cygpath -m "$srcdir")" >> "$GITHUB_ENV"
+          echo "GALLIUM_DRIVER=llvmpipe" >> "$GITHUB_ENV"
+
+      - name: OpenGL version (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: tools/ci/gl_version.ps1
+
+      - name: Fetch the listening evidence (S-LISTEN)
+        # When both evidence branches exist, the bundle, the sources and the candidates they hold are what T-070 checks (D-018).
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/evidence/G-LISTEN > /dev/null 2>&1 \
+             && git ls-remote --exit-code --heads origin refs/heads/evidence/G-LISTEN-key > /dev/null 2>&1; then
+            python -m pip install soundfile==0.14.0
+            mkdir -p build/listen
+            git fetch --depth 1 origin refs/heads/evidence/G-LISTEN:refs/remotes/origin/evidence/G-LISTEN
+            git fetch --depth 1 origin refs/heads/evidence/G-LISTEN-key:refs/remotes/origin/evidence/G-LISTEN-key
+            git archive refs/remotes/origin/evidence/G-LISTEN | tar -x -C build/listen
+            git archive refs/remotes/origin/evidence/G-LISTEN-key | tar -x -C build/listen
+            {
+              echo "LISTEN_BUNDLE=$GITHUB_WORKSPACE/build/listen/bundle"
+              echo "LISTEN_SOURCES=$GITHUB_WORKSPACE/build/listen/ref"
+              echo "LISTEN_CANDIDATES=$GITHUB_WORKSPACE/build/listen/cand"
+            } >> "$GITHUB_ENV"
+            echo "::notice title=listen-evidence::public=$(git rev-parse refs/remotes/origin/evidence/G-LISTEN) key=$(git rev-parse refs/remotes/origin/evidence/G-LISTEN-key)"
+          else
+            echo "::notice title=listen-evidence::no evidence branches yet; T-070 stays accepted red (owner S-LISTEN)"
+          fi
+
+      - name: The evidence circuits still emit the same projects (S-INTEGRATE)
+        # PM5-13: a different hash of an emitted project than at the evidence commit means the listening evidence is stale.
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          PD_CLI: dotnet artifacts/pd/pd.dll
+        run: |
+          set -euo pipefail
+          if [ -f build/listen/METRICS.md ]; then
+            python tools/listen/check_export_hashes.py build/listen/METRICS.md
+          else
+            echo "::notice title=listen-evidence::no evidence METRICS.md here; hashes not compared"
+          fi
+
+      - name: Frozen suite and tests_extra
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          unset PYTEST_ADDOPTS PYTEST_PLUGINS
+          rc=0
+          PD_CLI="dotnet artifacts/pd/pd.dll" python -m pytest tests -p no:cacheprovider --junitxml=artifacts/junit.xml || rc=$?
+          if [ -d tests_extra ]; then
+            WRAP=""
+            if [ "$RUNNER_OS" = "Linux" ]; then WRAP="setarch -R"; fi
+            PD_CLI="dotnet artifacts/pd/pd.dll" $WRAP python -m pytest tests_extra -p no:cacheprovider --junitxml=artifacts/junit-extra.xml || rc=$?
+          fi
+          if [ "$rc" -ne 0 ]; then
+            python scripts/check_allowed_red.py artifacts/junit.xml artifacts/junit-extra.xml ci/accepted_red.txt
+          fi
+          if [ -s ci/required_extra.txt ]; then
+            python scripts/check_required_extra.py artifacts/junit-extra.xml ci/required_extra.txt
+          fi
+
+      - name: xUnit (the non-frozen test projects)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          rm -f artifacts/xunit-*.trx
+          n=0
+          while IFS= read -r project; do
+            project=${project%$'\r'}
+            case "$project" in ''|'#'*) continue;; esac
+            n=$((n + 1))
+            dotnet test "$project" -c Release --results-directory artifacts --logger "trx;LogFileName=xunit-$n.trx" -- RunConfiguration.TreatNoTestsAsError=true 2>&1 | tee "artifacts/xunit-$n.log" || { python scripts/build_errors.py "artifacts/xunit-$n.log" "xunit ($project)"; exit 1; }
+          done < ci/test_projects.txt
+          if [ "$n" -gt 0 ]; then
+            python scripts/check_xunit.py ci/required_xunit.txt artifacts/xunit-*.trx
+          fi
+
+      - name: DC comparison notice (S-009 action 0a)
+        if: always()
+        run: |
+          if [ -f artifacts/dc-compare.txt ]; then
+            echo "::notice title=dc-compare::sha=$GITHUB_SHA $(tr '\n' ';' < artifacts/dc-compare.txt)"
+          fi
+
+      - name: Assert that tests ran
+        if: always()
+        run: |
+          set -euo pipefail
+          python scripts/assert_tests_ran.py artifacts/junit.xml
+
+      - name: Check the scope of the frozen suite
+        if: always()
+        run: |
+          set -euo pipefail
+          python scripts/check_frozen_scope.py artifacts/junit.xml
+
+      - name: Annotate test ids
+        if: always()
+        env:
+          # The step being worked on: the reasons its tests fail travel as annotations, as the logs cannot be read.
+          PD_FAIL_DETAIL: "test_export|test_server_ops"
+        run: |
+          set -euo pipefail
+          if [ -f artifacts/junit-extra.xml ]; then
+            python scripts/junit_annotations.py artifacts/junit.xml artifacts/junit-extra.xml
+          else
+            python scripts/junit_annotations.py artifacts/junit.xml
+          fi
+
+      - name: Record the SpiceForge validation baseline
+        if: always() && runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          scripts/validate_baseline.sh
+
+      - name: SpiceForge validation (blocking, new failures only)
+        if: always() && runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          scripts/validate_check.sh
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: junit-${{ matrix.os }}
+          path: |
+            artifacts/junit.xml
+            artifacts/junit-extra.xml
+            artifacts/xunit-*.trx
+            artifacts/validate-baseline.log
+            artifacts/validate-check.log
+          if-no-files-found: error
+
+  deps:
+    name: deps (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      - name: Restore
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          dotnet restore SpiceForge.slnx
+
+      - name: NuGet packages that are outdated
+        run: |
+          set -euo pipefail
+          dotnet list SpiceForge.slnx package --outdated | tee artifacts/outdated.txt
+
+      - name: NuGet packages with known vulnerabilities
+        run: |
+          set -euo pipefail
+          dotnet list SpiceForge.slnx package --vulnerable --include-transitive | tee artifacts/vulnerable.txt
+          if grep -Eq 'High|Critical' artifacts/vulnerable.txt; then exit 1; fi
+
+      - name: npm packages that are outdated
+        run: |
+          set -euo pipefail
+          cd SpiceForgeWebUI
+          npm ci
+          rc=0
+          npm outdated | tee ../artifacts/npm-outdated.txt || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+
+      - name: Upload the lists
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: deps
+          path: artifacts/*.txt

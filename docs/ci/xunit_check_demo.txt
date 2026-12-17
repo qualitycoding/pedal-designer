@@ -1,0 +1,30 @@
+    check_required_extra: required testcase is skipped on ubuntu-24.04: tests_extra.test_a::test_one
+    exit code: 1
+--- check_required_extra with a required testcase passed
+$ python scripts/check_required_extra.py extra_ok.xml req.txt
+    tests_extra ok on ubuntu-24.04: 1 testcases, 1 required lines
+    exit code: 0
+--- check_required_extra with a skip-ok line without a reason
+$ python scripts/check_required_extra.py extra_skip.xml skipok_noreason.txt
+    check_required_extra: skipok_noreason.txt:1: skip-ok needs a runner and a reason
+    check_required_extra: skipped without a skip-ok line for ubuntu-24.04: tests_extra.test_a::test_one
+    exit code: 1
+--- check_xunit on a TRX with no tests
+$ python scripts/check_xunit.py xreq.txt none.trx
+    ::notice title=xunit-passed::sha=unknown 
+    check_xunit: none.trx holds no test results
+    check_xunit: required test did not pass on ubuntu-24.04: A.B.Concurrent (missing)
+    exit code: 1
+--- check_xunit with the required test failed
+$ python scripts/check_xunit.py xreq.txt fail.trx
+    ::notice title=xunit-passed::sha=unknown 
+    check_xunit: Failed: A.B.Concurrent
+    check_xunit: required test did not pass on ubuntu-24.04: A.B.Concurrent (Failed)
+    exit code: 1
+--- check_xunit with the required test passed
+$ python scripts/check_xunit.py xreq.txt pass.trx
+    ::notice title=xunit-passed::sha=unknown A.B.Concurrent
+    xunit ok on ubuntu-24.04: 1 tests, 1 required
+    exit code: 0
+
+every check behaved as expected
