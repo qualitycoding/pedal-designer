@@ -1,5 +1,5 @@
 # GATE G-003 Lessons and knowledge push (S-KNOW)
-- Status: OPEN
+- Status: ANSWERED
 - Opened: 2026-12-17, step S-KNOW, on branch retro-20261210T175941Z-pedal-designer
 - Blocks: the pushes of S-KNOW. Continues meanwhile: nothing (it is the last step); implementation is complete and the pull request is https://github.com/qualitycoding/pedal-designer/pull/1
 ## Evidence
@@ -106,4 +106,7 @@
 ## Allowed responses
 `push-to-proposed`, `push-to: <lesson-target> [knowledge-target]`, `do-not-push`.
 ## Response
-(none yet)
+- Response: push-to-proposed
+- Answered: 2026-12-17 16:54 Europe/London, with the note that pull request #1 had been merged
+- Verbatim: "Push-to-proposed"
+- Result: 36 lessons pushed to qualitycoding/Lessons (commit 5aac82c2520071c7a17340546028316aa261c0dd), 50 knowledge items to qualitycoding/knowledge (commit e93231a3dac7894a0dcdb694e79d4fcc864f1fd0); 23 and 24 new tags added to the two TAXONOMY.md files; both indexes list every pushed ID; both schema checks print "all entries valid"; first push attempt succeeded in each store.
