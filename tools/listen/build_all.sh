@@ -30,7 +30,9 @@ fi
 # DEV-017: the clips are 3 s long, not the skill's default 1 s. Over the first second of a phrase the clipper's candidate and reference
 # agree to the 24-bit rounding of the clips (round 1: pair-10 -126 dB inside the clip, -106 dB over the stem), so T-070, which needs
 # the reference side to fit its stem 6 dB better than the candidate's, cannot separate the sides there; a 3 s clip includes the loud
-# passages where the error is. The pair fit at the default length is kept in METRICS.md for the record, next to the written bundle's.
+# passages where the error is. The pair fit at the default length is kept in PAIRS.md for the record, next to the written bundle's. PAIRS.md names the stem of each
+# pair, so it goes to the key branch, not to the listener's (D-018); METRICS.md has no pair numbers.
+rm -f "$B/PAIRS.md"
 SECONDS_PER_CLIP=${LISTEN_CLIP_SECONDS:-3}
 rm -rf "$B/bundle" "$B/bundle-try"
 python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle-try" --seed "$SEED" --fs 48000 --window start > /dev/null
@@ -39,7 +41,7 @@ python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$
   echo "## Pair fit with the skill's default clips (1 s, -23 dBFS rms; seed $SEED), for the record (DEV-017)"
   echo
   python tools/listen/pair_fit_report.py --bundle "$B/bundle-try" --sources "$B/ref" --cands "$B/cand"
-} | tee -a "$B/METRICS.md"
+} | tee -a "$B/PAIRS.md"
 rm -rf "$B/bundle-try"
 python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$B/bundle" --seed "$SEED" --fs 48000 --window start --seconds "$SECONDS_PER_CLIP"
 {
@@ -47,7 +49,7 @@ python tools/listen/make_blind_pairs.py --ref "$B/ref" --cand "$B/cand" --out "$
   echo "## Pair fit of the written bundle ($SECONDS_PER_CLIP s clips, seed $SEED)"
   echo
   python tools/listen/pair_fit_report.py --bundle "$B/bundle" --sources "$B/ref" --cands "$B/cand"
-} | tee -a "$B/METRICS.md"
+} | tee -a "$B/PAIRS.md"
 cat > "$B/bundle/SHEET.md" <<'SHEET'
 # Listening sheet
 

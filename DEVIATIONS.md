@@ -126,4 +126,4 @@ second of those phrases the clipper candidate and reference agree to the roundin
 because the palm-riff clip leaves no more headroom (tried and dropped). A 3 s clip from the same onset (`--window start` is kept)
 takes in the loud passages where the clipper's small error is. The frozen test, its thresholds and the stems are unchanged;
 `tools/listen/pair_fit_report.py` (the frozen test's own functions) prints every pair's figures at the default and at the written
-length into METRICS.md. Check: T-070 on the bundle in the evidence build.
+length into PAIRS.md (round 1's public METRICS.md, evidence commit 44882fc, held these tables and so named each pair's source stem; no side was named; from round 2 they are on the key branch). Check: T-070 on the bundle in the evidence build.

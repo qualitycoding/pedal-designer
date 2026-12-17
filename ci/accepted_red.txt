@@ -1,3 +1,2 @@
 # Frozen testcases that may fail until their owning step is done (plan/DECISIONS.md D-016, "Accepted red").
 # Format: <node id> owner-step: S-xxx. Remove a line when its testcase passes.
-tests/test_listen_bundle.py::test_T070_bundle_references_match_sources owner-step: S-LISTEN

@@ -102,6 +102,7 @@ jobs:
           cp -r "$B/demos" "$P/demos"
           cp "$B/METRICS.md" "$P/METRICS.md"
           cp "$B/bundle/key.json.b64" "$B/bundle/sources.json.b64" "$K/bundle/"
+          cp "$B/PAIRS.md" "$K/PAIRS.md"
           cp -r "$B/ref" "$K/ref"
           cp -r "$B/cand" "$K/cand"
           cat > "$P/ATTRIBUTION.md" <<'ATTRIBUTION'
