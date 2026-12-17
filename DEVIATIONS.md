@@ -127,3 +127,14 @@ because the palm-riff clip leaves no more headroom (tried and dropped). A 3 s cl
 takes in the loud passages where the clipper's small error is. The frozen test, its thresholds and the stems are unchanged;
 `tools/listen/pair_fit_report.py` (the frozen test's own functions) prints every pair's figures at the default and at the written
 length into PAIRS.md (round 1's public METRICS.md, evidence commit 44882fc, held these tables and so named each pair's source stem; no side was named; from round 2 they are on the key branch). Check: T-070 on the bundle in the evidence build.
+
+
+## R-LISTEN-02 (accepted risk, G-LISTEN answer `proceed-without-build`): the exported plug-in has not been built and played in a DAW by a person
+
+The owner cannot build on their computer (GATE-G-LISTEN-r1.md, 2026-12-17), so questions 6 and 7 of gate G-LISTEN (a local `pd export build`
+of TS9Export played at 44.1 and 48 kHz with the pots at extremes and the transport stopped and started; the exported pedals against the
+editor's live preview) are recorded as "not asked". What stands in their place is the CI evidence: the exported engine against ngspice
+(T-020 to T-029, T-070's bundle, METRICS.md of the evidence), the compiled-harness thump and hostile-value tests in tests_extra, and the
+listening answers on the demos (questions 2 to 5, no defect). The real VST3 has been built and loaded by pluginval in CI (G-004), not played
+in a DAW. Check: README limitations; the pull request lists this risk.
+

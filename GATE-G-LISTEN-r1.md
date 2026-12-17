@@ -1,5 +1,5 @@
 # GATE G-LISTEN (round 1 of 3)
-- Status: OPEN
+- Status: ANSWERED
 - Opened: 2026-12-17, step S-LISTEN, evidence commit 44882fcf29472e81dbe7307b2ba92935a9c4f7ec on branch evidence/G-LISTEN (this record is committed on the implementation branch afterwards)
 - Blocks: S-INTEGRATE, S-RETRO, S-KNOW
 - Continues meanwhile: none
@@ -74,4 +74,31 @@ At most 8 of 12 pairs correct, and no demo answer that names a defect, unless yo
 ## Allowed responses
 `proceed`, `proceed-without-build` (as `proceed`, recording questions 6 and 7 as "not asked" and a risk in DEVIATIONS.md), `iterate: <notes>`, `proceed-with-rescope: <text>`, `stop`. Please give the letters for question 1 and your answers to 2 to 5 (and 6 and 7 if you build) with the response.
 ## Response
-(none yet)
+- Response: proceed-without-build
+- Given by: repository owner, 2026-12-17 14:53 (Europe/London), via chat; the first message (14:50) held remarks but no allowed response and no letters, and was not taken as one
+- Verbatim, first message: "The pairs all sound identical to each other. The demos all sound ok"
+- Verbatim, second message: "Aaaaaaaaaaaa" and "Proceed without build"
+- Question 0: cannot build locally (hence `proceed-without-build`)
+- Question 1: twelve times A. Seed 1. Scored by tools/listen/score_blind.py with the key from evidence/G-LISTEN-key (ccc6f24): **7/12 correct; chance 6; one-sided p = 0.3872**. Pass condition (at most 8 of 12 correct): met; the owner could not tell the reference from the plug-in.
+- Questions 2 to 5: the owner's remark is that the demos "all sound ok"; no defect is named (no objection to the sweeps, the jump at 2 s or the start of any demo was raised). Recorded as: no defect named.
+- Questions 6 and 7: not asked (R-LISTEN-02 in DEVIATIONS.md).
+- Round limit: round 1 of 3 used; no iteration.
+- Recorded by: implementer, 2026-12-17
+
+Per-pair scoring output:
+
+```
+pair-01: picked A, reference was A -> correct
+pair-02: picked A, reference was B -> wrong
+pair-03: picked A, reference was A -> correct
+pair-04: picked A, reference was B -> wrong
+pair-05: picked A, reference was A -> correct
+pair-06: picked A, reference was A -> correct
+pair-07: picked A, reference was B -> wrong
+pair-08: picked A, reference was A -> correct
+pair-09: picked A, reference was B -> wrong
+pair-10: picked A, reference was B -> wrong
+pair-11: picked A, reference was A -> correct
+pair-12: picked A, reference was A -> correct
+7/12 correct; chance 6; one-sided p = 0.3872
+```
