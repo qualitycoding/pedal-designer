@@ -23,7 +23,7 @@ def pd_command():
 
 def emit(circuit, folder, name):
     """`pd export emit` of tests/fixtures/circuits/<circuit>.schx into <folder>; returns the manifest."""
-    folder = pathlib.Path(folder)
+    folder = pathlib.Path(folder).resolve()
     r = subprocess.run(pd_command() + ["export", "emit", str(CIRCUITS / f"{circuit}.schx"), "--out", str(folder), "--name", name],
                        capture_output=True, text=True, cwd=ROOT)
     if r.returncode != 0:
@@ -33,7 +33,7 @@ def emit(circuit, folder, name):
 
 def compile_harness(folder):
     """The generated engine and pd_engine_render, compiled with the C++ compiler directly (as tests/test_export.py does)."""
-    folder = pathlib.Path(folder)
+    folder = pathlib.Path(folder).resolve()
     exe = folder / "pd_engine_render"
     cxx = os.environ.get("CXX", "g++")
     cmd = [cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror", "-I", str(folder / "src"),
@@ -46,7 +46,7 @@ def compile_harness(folder):
 
 def render(exe, in_path, out_path, *extra):
     """Runs the harness; returns (samples, report) where report is the JSON object on its last standard-error line."""
-    r = subprocess.run([str(exe), "--in", str(in_path), "--out", str(out_path), *extra], capture_output=True, text=True, timeout=3600)
+    r = subprocess.run([str(pathlib.Path(exe).resolve()), "--in", str(pathlib.Path(in_path).resolve()), "--out", str(pathlib.Path(out_path).resolve()), *extra], capture_output=True, text=True, timeout=3600)
     if r.returncode != 0:
         sys.exit(f"pd_engine_render exited {r.returncode}: {r.stderr[-800:]}")
     last = [l for l in r.stderr.strip().splitlines() if l.strip()][-1]

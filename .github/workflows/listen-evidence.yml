@@ -79,6 +79,17 @@ jobs:
           set -euo pipefail
           tools/listen/build_all.sh
 
+      - name: Upload what was built (for diagnosis)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: listen-build
+          path: |
+            build/listen/ref
+            build/listen/cand
+            build/listen/METRICS.md
+          if-no-files-found: ignore
+
       - name: Lay out the two branches
         run: |
           set -euo pipefail
